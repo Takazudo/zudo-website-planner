@@ -1,4 +1,4 @@
-import { defineConfig } from "zfb/config";
+import { defineConfig } from "@takazudo/zfb/config";
 import { plannerPreset } from "@takazudo/zudo-website-planner/preset";
 
 export default defineConfig({

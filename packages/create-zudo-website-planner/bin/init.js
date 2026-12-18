@@ -189,7 +189,8 @@ export async function main(argv, io) {
   let parsed;
   try {
     parsed = parseArgs({
-      args: argv,
+      // `npm create x dir -- --sample zzmod` can forward a literal "--"; options after it still count.
+      args: argv.filter((arg) => arg !== "--"),
       allowPositionals: true,
       options: {
         sample: { type: "string", default: "minimal" },
