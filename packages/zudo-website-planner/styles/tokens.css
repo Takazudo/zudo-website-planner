@@ -55,6 +55,8 @@
     --zwp-shadow-raised: 0 1px 2px #1923330a, 0 3px 10px #19233308;
     --zwp-shadow-overlay: 0 8px 28px #1923331f, 0 2px 6px #1923330f;
     --zwp-backdrop: #1d1f2459;
+    --zwp-shadow-float: 0 3px 8px #11182810, 0 16px 45px #11182821;
+    --zwp-shadow-recall: 0 3px 4px #90341235;
   }
 
   :root[data-theme="dark"] {
@@ -117,5 +119,10 @@
     --zwp-right-width: clamp(300px, 23vw, 380px);
     --zwp-node-width-default: 190px;
     --zwp-recall-threshold: 32px;
+    /* Details panel (R07 inspector.css): docked width, floating corner radius, recall balloon. */
+    --zwp-details-right-width: clamp(345px, 26.6vw, 425px);
+    --zwp-details-head-height: 54px;
+    --zwp-float-radius: 13px;
+    --zwp-recall-size: 46px;
   }
 }

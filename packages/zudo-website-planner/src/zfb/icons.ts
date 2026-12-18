@@ -74,6 +74,9 @@ export const UI_ICON_IDS = [
   "home",
   "ban",
   "link",
+  "type",
+  "braces",
+  "calculator",
 ] as const;
 
 export async function buildUiIcons(): Promise<Record<string, string>> {
