@@ -1,2 +1,236 @@
 @layer zwp-components {
+  /* Header: local save state / published change count (R07 #saveState). */
+  .zwp-save-state {
+    gap: 7px;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-save-state:disabled {
+    opacity: 1;
+  }
+  .zwp-save-state--pending {
+    background: var(--zwp-color-accent-pale);
+    color: var(--zwp-color-accent-strong);
+    font-weight: 600;
+  }
+  .zwp-save-state--pending::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--zwp-color-accent);
+  }
+  .zwp-save-state--error::before {
+    background: var(--zwp-color-danger);
+  }
+
+  .zwp-data-button .zwp-glyph-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Modal dialogs (R07 dialog / .dialogBody). */
+  .zwp-dialog {
+    width: min(750px, 95vw);
+    max-width: 95vw;
+    max-height: 92dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--zwp-color-line);
+    border-radius: 16px;
+    background: var(--zwp-color-surface);
+    color: var(--zwp-color-fg);
+    box-shadow: var(--zwp-shadow-overlay);
+  }
+  .zwp-dialog::backdrop {
+    background: var(--zwp-backdrop);
+  }
+  .zwp-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-height: 88dvh;
+    padding: 24px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .zwp-dialog__head {
+    display: flex;
+    align-items: center;
+    gap: var(--zwp-hsp-xs);
+  }
+  .zwp-dialog__head h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .zwp-dialog__help {
+    margin: 0;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-dialog__feedback {
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-dialog__feedback:empty {
+    display: none;
+  }
+
+  .zwp-tabbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zwp-hsp-xs);
+  }
+  .zwp-tabbar button {
+    font-size: var(--zwp-text-base);
+  }
+
+  .zwp-primary {
+    min-height: 36px;
+    padding: 0 14px;
+    background: var(--zwp-color-accent);
+    color: var(--zwp-color-accent-fg);
+  }
+  .zwp-primary:hover {
+    background: var(--zwp-color-accent-strong);
+    color: var(--zwp-color-accent-fg);
+  }
+
+  /* Review dialog (R07 #review). */
+  .zwp-review {
+    width: min(550px, 95vw);
+  }
+  .zwp-review__help {
+    margin: 0;
+    font-size: var(--zwp-text-lg);
+    line-height: 1.7;
+  }
+  .zwp-review__list {
+    max-height: 40vh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-block: 1px solid var(--zwp-color-line);
+    list-style: none;
+  }
+  .zwp-review__item {
+    display: grid;
+    gap: 3px;
+    padding-block: 12px;
+    overflow-wrap: anywhere;
+  }
+  .zwp-review__item + .zwp-review__item {
+    border-top: 1px solid var(--zwp-color-line);
+  }
+  .zwp-review__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--zwp-hsp-xs);
+  }
+  .zwp-review__path,
+  .zwp-review__fields,
+  .zwp-review__note {
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-review__note {
+    margin: 0 0 var(--zwp-vsp-2xs);
+  }
+  .zwp-review__diff {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px var(--zwp-hsp-sm);
+    margin: 2px 0 0;
+    font-size: var(--zwp-text-xs);
+  }
+  .zwp-review__diff dt {
+    color: var(--zwp-color-muted);
+  }
+  .zwp-review__diff dd {
+    margin: 0;
+  }
+  .zwp-review__before {
+    color: var(--zwp-color-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--zwp-color-edge);
+  }
+  .zwp-review__arrow {
+    margin-inline: 6px;
+    color: var(--zwp-color-muted);
+  }
+  .zwp-review__drafts h3 {
+    margin: 0 0 var(--zwp-vsp-2xs);
+    font-weight: 700;
+    font-size: var(--zwp-text-lg);
+  }
+  .zwp-review__open {
+    justify-self: start;
+    color: var(--zwp-color-accent-strong);
+  }
+
+  /* Sitemap data dialog (R07 #editor). */
+  .zwp-data__source {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48vh;
+    padding: 14px;
+    border: 1px solid var(--zwp-color-border);
+    border-radius: 8px;
+    background: var(--zwp-color-paper);
+    color: var(--zwp-color-fg);
+    font: 13px/1.6 var(--zwp-font-mono);
+    tab-size: 2;
+    resize: none;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--zwp-color-border) transparent;
+    scrollbar-width: thin;
+  }
+  .zwp-data__source:read-only {
+    color: var(--zwp-color-fg);
+  }
+  .zwp-data__feedback {
+    max-height: 65px;
+    overflow: auto;
+    color: var(--zwp-color-accent-strong);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-data__feedback--error {
+    color: var(--zwp-color-danger);
+  }
+  .zwp-data__feedback:empty {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .zwp-save-state {
+      padding: 0 5px;
+      font-size: var(--zwp-text-xs);
+    }
+    .zwp-save-state:disabled {
+      display: none;
+    }
+    .zwp-save-state,
+    .zwp-data-button {
+      flex: none;
+    }
+    .zwp-data-button {
+      width: 30px;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+    .zwp-data-button__label {
+      display: none;
+    }
+    .zwp-dialog__body {
+      padding: 16px;
+    }
+  }
 }

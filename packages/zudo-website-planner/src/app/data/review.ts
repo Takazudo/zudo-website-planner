@@ -1,0 +1,138 @@
+import type { ChangeSet, FlatNode, JsonValue, NodeProp, PageChange, ProjectSettings } from "../../model/index.js";
+import { draftKey, type PlannerStore } from "../state/store.js";
+
+export interface ReviewField {
+  label: "ノート" | "プロパティ" | "アイコン" | "プロパティ定義" | "定義にないキー";
+  before: string;
+  after: string;
+}
+
+export interface ReviewEntry {
+  key: string;
+  /** Page id, or null for the project settings entry. */
+  id: string | null;
+  title: string;
+  path: string;
+  fields: ReviewField[];
+}
+
+export interface DraftEntry {
+  id: string;
+  title: string;
+  path: string;
+  length: number;
+}
+
+const NONE = "なし";
+const LIMIT = 48;
+
+const clip = (text: string, limit = LIMIT) => (text.length > limit ? text.slice(0, limit - 1) + "…" : text);
+const firstLine = (text: string) =>
+  text
+    .split("\n")
+    .find((line) => line.trim())
+    ?.trim() ?? "";
+
+function noteSummary(body: string | undefined): string {
+  if (body === undefined || body === "") return NONE;
+  return body.length + " 文字 · " + clip(firstLine(body), 28);
+}
+
+function valueSummary(value: JsonValue | undefined): string {
+  if (value === undefined) return NONE;
+  if (typeof value === "string") return clip(value, 32);
+  return clip(JSON.stringify(value), 32);
+}
+
+function propsSummary(before: NodeProp[] | undefined, after: NodeProp[] | undefined): { before: string; after: string } {
+  const old = new Map((before ?? []).map((p) => [p.key, p.value] as const));
+  const next = new Map((after ?? []).map((p) => [p.key, p.value] as const));
+  const lines: { before: string[]; after: string[] } = { before: [], after: [] };
+  const keys = [...new Set([...old.keys(), ...next.keys()])];
+  for (const key of keys) {
+    const a = old.get(key);
+    const b = next.get(key);
+    if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    lines.before.push(key + ": " + valueSummary(a));
+    lines.after.push(key + ": " + valueSummary(b));
+  }
+  if (!lines.before.length) {
+    // Same keys and values in a different order.
+    lines.before.push((before ?? []).map((p) => p.key).join("、") || NONE);
+    lines.after.push((after ?? []).map((p) => p.key).join("、") || NONE);
+  }
+  return { before: lines.before.join(" / "), after: lines.after.join(" / ") };
+}
+
+function pageFields(change: PageChange): ReviewField[] {
+  const fields: ReviewField[] = [];
+  const has = (key: "body" | "props" | "icon") => key in change.before || key in change.after;
+  if (has("body")) fields.push({ label: "ノート", before: noteSummary(change.before.body), after: noteSummary(change.after.body) });
+  if (has("props")) fields.push({ label: "プロパティ", ...propsSummary(change.before.props, change.after.props) });
+  if (has("icon")) fields.push({ label: "アイコン", before: change.before.icon ?? NONE, after: change.after.icon ?? NONE });
+  return fields;
+}
+
+function settingsFields(before: ProjectSettings | undefined, after: ProjectSettings | undefined): ReviewField[] {
+  const fields: ReviewField[] = [];
+  const defs = (s: ProjectSettings | undefined) =>
+    (s?.properties ?? []).map((d) => d.key + (d.required ? "*" : "") + ":" + d.type).join("、");
+  if (defs(before) !== defs(after))
+    fields.push({
+      label: "プロパティ定義",
+      before: (before?.properties?.length ?? 0) + " 件" + (before?.properties?.length ? " · " + clip(defs(before)) : ""),
+      after: (after?.properties?.length ?? 0) + " 件" + (after?.properties?.length ? " · " + clip(defs(after)) : ""),
+    });
+  const unknown = (s: ProjectSettings | undefined) => (s?.allowUnknown === false ? "許可しない" : "許可する");
+  if (unknown(before) !== unknown(after)) fields.push({ label: "定義にないキー", before: unknown(before), after: unknown(after) });
+  if (!fields.length)
+    fields.push({
+      label: "プロパティ定義",
+      before: JSON.stringify(before ?? {}).slice(0, LIMIT),
+      after: JSON.stringify(after ?? {}).slice(0, LIMIT),
+    });
+  return fields;
+}
+
+/** One review entry per affected page (plus プロジェクト設定), with before/after summaries. */
+export function reviewEntries(changes: ChangeSet, index: ReadonlyMap<string, FlatNode>): ReviewEntry[] {
+  const entries: ReviewEntry[] = [];
+  if (changes.projectChanges)
+    entries.push({
+      key: "\u0000settings",
+      id: null,
+      title: "プロジェクト設定",
+      path: "プロジェクト全体",
+      fields: settingsFields(changes.projectChanges.before.settings, changes.projectChanges.after.settings),
+    });
+  for (const change of changes.pages) {
+    const node = index.get(change.id)?.node;
+    entries.push({ key: change.id, id: change.id, title: node?.title ?? change.id, path: change.path, fields: pageFields(change) });
+  }
+  return entries;
+}
+
+/** Unconfirmed Markdown drafts of the active project, in tree order. */
+export function draftEntries(store: PlannerStore): DraftEntry[] {
+  const drafts = store.drafts.value;
+  const file = store.activeFile.value;
+  const out: DraftEntry[] = [];
+  for (const [id, flat] of store.index.value) {
+    const text = drafts.get(draftKey(file, id));
+    if (text !== undefined) out.push({ id, title: flat.node.title, path: flat.node.path, length: text.length });
+  }
+  return out;
+}
+
+/** Download file name from the project name, keeping readable characters. */
+export function projectFileName(name: string): string {
+  const base = name
+    .normalize("NFKC")
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\\/:*?"<>|]+/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/^\.+/, "")
+    .slice(0, 80);
+  return (base || "sitemap") + ".json";
+}
