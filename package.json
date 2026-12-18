@@ -16,7 +16,8 @@
     "test": "npm run test -w @takazudo/zudo-website-planner",
     "typecheck": "npm run typecheck -w @takazudo/zudo-website-planner",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:public": "npm run build && node scripts/prepare-public.mjs"
   },
   "devDependencies": {
     "prettier": "3.10.3"

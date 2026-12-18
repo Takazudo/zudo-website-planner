@@ -9,3 +9,4 @@ out/
 .wrangler/
 test-results/
 playwright-report/
+public-dist/

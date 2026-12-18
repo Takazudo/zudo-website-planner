@@ -11,5 +11,8 @@
     "@takazudo/zfb": "9.2.0",
     "@takazudo/zfb-runtime": "9.2.0",
     "@takazudo/zudo-website-planner": "0.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
   }
 }
