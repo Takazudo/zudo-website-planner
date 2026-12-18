@@ -1,0 +1,77 @@
+{
+  "name": "@takazudo/zudo-website-planner",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./app": {
+      "types": "./dist/app/index.d.ts",
+      "default": "./dist/app/index.js"
+    },
+    "./page": {
+      "types": "./dist/app/page.d.ts",
+      "default": "./dist/app/page.js"
+    },
+    "./model": {
+      "types": "./dist/model/index.d.ts",
+      "default": "./dist/model/index.js"
+    },
+    "./config": {
+      "types": "./dist/config/index.d.ts",
+      "default": "./dist/config/index.js"
+    },
+    "./preset": {
+      "types": "./dist/zfb/index.d.ts",
+      "default": "./dist/zfb/index.js"
+    },
+    "./styles.css": {
+      "style": "./styles/planner.css",
+      "default": "./styles/planner.css"
+    },
+    "./schema/sitemap.schema.json": "./schema/sitemap.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "styles"
+  ],
+  "peerDependencies": {
+    "@takazudo/zfb": "9.2.0"
+  },
+  "devDependencies": {
+    "@takazudo/zfb": "9.2.0",
+    "@types/node": "24.19.5",
+    "ajv": "8.20.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@replit/codemirror-vim": "6.4.0",
+    "@takazudo/zudo-editor": "0.1.5",
+    "@takazudo/zudo-icons": "0.1.0",
+    "marked": "18.4.2"
+  },
+  "description": "AI-assisted website sitemap planner on ZFB: data model, validator, planner UI and ZFB integration.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Takazudo/zudo-website-planner.git",
+    "directory": "packages/zudo-website-planner"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

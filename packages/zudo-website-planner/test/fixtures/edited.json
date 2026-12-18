@@ -1,0 +1,600 @@
+{
+  "version": 2,
+  "name": "Takazudo Modular",
+  "settings": {
+    "allowUnknown": true,
+    "properties": [
+      {
+        "key": "pageType",
+        "label": "ページ種別",
+        "type": "select",
+        "options": [
+          "トップページ",
+          "一覧ページ",
+          "商品詳細",
+          "ガイド記事",
+          "固定ページ",
+          "ツール",
+          "カテゴリ"
+        ]
+      },
+      {
+        "key": "status",
+        "label": "ステータス",
+        "type": "select",
+        "options": [
+          "未着手",
+          "検討中",
+          "レビュー中",
+          "確定"
+        ]
+      },
+      {
+        "key": "prototypeUrl",
+        "label": "プロトタイプURL",
+        "type": "url"
+      },
+      {
+        "key": "sourceUrl",
+        "label": "参照元",
+        "type": "url"
+      },
+      {
+        "key": "owner",
+        "label": "担当者",
+        "type": "text"
+      },
+      {
+        "key": "priority",
+        "label": "優先度",
+        "type": "number"
+      },
+      {
+        "key": "reviewed",
+        "label": "確認済み",
+        "type": "boolean"
+      }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "icon": "home",
+    "title": "トップページ",
+    "path": "/",
+    "props": [
+      {
+        "key": "pageType",
+        "value": "トップページ"
+      },
+      {
+        "key": "status",
+        "value": "検討中"
+      },
+      {
+        "key": "sourceUrl",
+        "value": "https://takazudomodular.com/"
+      }
+    ],
+    "body": "モジュラーシンセのショップと読みものの入口。新着記事や入荷情報と、注目の商品を並べて紹介する。\n\n## ページ構成\n- サイト紹介\n- 新着情報\n- 注目の商品\n- 更新情報\n- 取り扱いブランド",
+    "children": [
+      {
+        "id": "about",
+        "title": "Takazudo Modularについて",
+        "path": "/s/about/",
+        "icon": "info",
+        "label": "サイトについて",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "固定ページ"
+          },
+          {
+            "key": "status",
+            "value": "未着手"
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/s/about/"
+          }
+        ],
+        "body": "ショップと読みものというサイトの2つの軸と、運営者のTakazudoを紹介する。\n\n## ページ構成\n- ショップと読みもの\n- Takazudoについて\n- DiscordとメルカリShops\n- YouTubeチャンネル"
+      },
+      {
+        "id": "products",
+        "title": "商品一覧",
+        "path": "/products/",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "確定"
+          },
+          {
+            "key": "prototypeUrl",
+            "value": "https://takazudomodular.com/products/"
+          },
+          {
+            "key": "extra",
+            "value": {
+              "items": [
+                false,
+                null,
+                0
+              ]
+            }
+          }
+        ],
+        "body": "モジュラーシンセや周辺機器、DIYキットを一覧で紹介する。**ブランド・タグ・キーワード**で商品を絞り込める。\n\n## ページ構成\n- ページ見出し・紹介文\n- 絞り込み・検索\n- 商品グリッド\n- ページネーション\n\n## 確認事項\n- [x] 一覧から商品詳細への導線\n- [ ] 検索結果が0件のときの表示\n\n> このデモでは、公開中の商品一覧をプロトタイプの例として参照しています。\n\n## 確認\n\n- [ ] 導線を確認する",
+        "children": [
+          {
+            "id": "oxi-one",
+            "title": "OXI Instruments: OXI ONE MKII",
+            "path": "/products/oxi-one-mk2-intro/",
+            "label": "OXI ONE MKII",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "商品詳細"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/products/oxi-one-mk2-intro/"
+              }
+            ],
+            "body": "8パートのシーケンサーを搭載したOXI ONE MKIIの機能や同梱物を紹介する。\n\n## ページ構成\n- 商品写真\n- マニュアルとガイド\n- 新機能\n- 同梱物\n- FAQ\n- 製品の保証"
+          },
+          {
+            "id": "coral",
+            "title": "OXI Instruments: OXI Coral",
+            "path": "/products/oxi-coral-intro/",
+            "label": "OXI Coral",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "商品詳細"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/products/oxi-coral-intro/"
+              }
+            ],
+            "body": "マルチティンバーのシンセモジュール「OXI Coral」の音源構成や演奏機能を紹介する。\n\n## ページ構成\n- 商品写真\n- マニュアルとガイド\n- エンジンの選択\n- パート機能\n- 参考動画\n- 仕様"
+          },
+          {
+            "id": "vector",
+            "title": "RYK Modular: Vector Wave",
+            "path": "/products/vector-wave-intro/",
+            "label": "Vector Wave",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "商品詳細"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/products/vector-wave-intro/"
+              }
+            ],
+            "body": "FMシンセシスとベクトルシンセシスを組み合わせたモジュールの紹介。\n\n## ページ構成\n- 商品写真\n- マニュアルとガイド\n- オシレーターとバンク\n- MIDI制御\n- 参考動画\n- 仕様"
+          }
+        ]
+      },
+      {
+        "id": "brands",
+        "title": "ブランド一覧",
+        "path": "/brands/",
+        "icon": "grid",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "検討中"
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/brands/"
+          }
+        ],
+        "body": "取り扱いブランドごとに、製品や関連記事を探せるようにする。\n\n## ページ構成\n- ブランド一覧\n- 各ブランドへのリンク",
+        "children": [
+          {
+            "id": "brand-oxi",
+            "title": "OXI Instruments",
+            "path": "/brands/oxi/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/brands/oxi/"
+              }
+            ],
+            "body": "OXI Instrumentsのブランド紹介と取り扱い製品をまとめる。\n\n## ページ構成\n- ブランド紹介\n- 取り扱い商品\n- 関連リンク"
+          },
+          {
+            "id": "brand-ryk",
+            "title": "RYK Modular",
+            "path": "/brands/ryk/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/brands/ryk/"
+              }
+            ],
+            "body": "RYK Modularのブランド紹介と取り扱い製品をまとめる。\n\n## ページ構成\n- ブランド紹介\n- 取り扱い商品\n- 関連リンク"
+          },
+          {
+            "id": "brand-4ms",
+            "title": "4ms",
+            "path": "/brands/4ms/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/brands/4ms/"
+              }
+            ],
+            "body": "4msのブランド紹介と取り扱い製品をまとめる。\n\n## ページ構成\n- ブランド紹介\n- 取り扱い商品\n- 関連リンク"
+          },
+          {
+            "id": "brand-meng-qi",
+            "title": "Meng Qi",
+            "path": "/brands/meng-qi/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/brands/meng-qi/"
+              }
+            ],
+            "body": "Meng Qiのブランド紹介と取り扱い製品をまとめる。\n\n## ページ構成\n- ブランド紹介\n- 取り扱い商品\n- 関連リンク"
+          }
+        ]
+      },
+      {
+        "id": "notes",
+        "title": "記事一覧",
+        "path": "/notes/",
+        "icon": "newspaper",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "未着手"
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/notes/"
+          }
+        ],
+        "body": "記事やガイド、入荷のお知らせを時系列でたどれる一覧。\n\n## ページ構成\n- 最新記事\n- 過去の記事へのナビゲーション"
+      },
+      {
+        "id": "guides",
+        "title": "ガイド",
+        "path": "/guides/",
+        "icon": "book-open",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "検討中"
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/"
+          }
+        ],
+        "body": "モジュラーシンセや周辺機器の使い方を、製品別の連載から探せるガイドの入口。\n\n## ページ構成\n- ガイドの紹介\n- 絞り込み\n- シリーズ別の記事一覧",
+        "children": [
+          {
+            "id": "leqa-guide-ep1",
+            "title": "4ms LEQAガイド EP.1: 公式チュートリアルで見るステレオ幅・EQ・コンプレッサー",
+            "label": "4ms LEQA EP.1",
+            "path": "/guides/leqa-guide-ep1/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "ガイド記事"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/guides/leqa-guide-ep1/"
+              }
+            ],
+            "body": "4ms LEQAガイドシリーズ EP.1です。公式チュートリアル動画に沿って、ステレオ幅プロセッサー、4バンドEQ、光学式コンプレッサーという3つのセクションの機能と操作を解説します。\n\n## ページ構成\n- 全体構成\n- ステレオ幅プロセッサー\n- EQセクション\n- コンプレッサーセクション\n- EQとコンプレッサーのルーティング\n- パッチ例\n- Leveling EQ Amplifier 商品詳細"
+          },
+          {
+            "id": "mordax-data-guide-ep1",
+            "title": "Mordax DATA 解説 EP.1: モジュール概要とオシロスコープ",
+            "label": "DATA EP.1",
+            "path": "/guides/mordax-data-guide-ep1/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "ガイド記事"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/guides/mordax-data-guide-ep1/"
+              }
+            ],
+            "body": "Mordax DATAの解説シリーズ EP.1です。複数の計測・信号生成機能を1台に収めたマルチファンクションモジュールの全体像と、ベンチオシロスコープを再現したオシロスコーププログラムの操作（チャンネル表示、AC/DCカップリング、トリガー、タイムスケール、カーソル測定、4チャンネルでのCV経路の可視化）を解説します。\n\n## ページ構成\n- Mordax DATAとは\n- オシロスコープの基本\n- 4チャンネルの表示（スケールとポジション）\n- AC / DC カップリング\n- トリガー（レベルとエッジ）\n- タイムスケール（横軸）\n- RUN / STOP\n- カーソルによる測定\n- 4チャンネルでCV・オーディオ経路を可視化する\n- Mordax DATA 商品詳細"
+          },
+          {
+            "id": "oxi-coral-guide-ep1",
+            "title": "OXI Coral 解説 EP.1: パネルコントロールとMIDIの基本",
+            "label": "OXI Coral EP.1",
+            "path": "/guides/oxi-coral-guide-ep1/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "ガイド記事"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep1/"
+              }
+            ],
+            "body": "OXI Coralの解説シリーズEP.1。パネル上のエンコーダー、ノブ群の役割と、MIDIの基本的な使い方を解説します。\n\n## ページ構成\n- OXI Coralとは\n- センターエンコーダー\n- プライマリーコントロール\n- セカンダリーコントロール\n- MIDIチャンネルの変更\n- パラメーターのキャッチアップ\n- ヒント\n- OXI Coral 商品詳細"
+          }
+        ]
+      },
+      {
+        "id": "support",
+        "title": "サポート",
+        "path": "/support/",
+        "icon": "headphones",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "カテゴリ"
+          },
+          {
+            "key": "status",
+            "value": "検討中"
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/support/"
+          }
+        ],
+        "body": "購入前の確認事項や、購入後のサポート情報をまとめて案内する。\n\n## ページ構成\n- 購入に関する案内\n- マニュアル\n- お問い合わせ",
+        "children": [
+          {
+            "id": "warranty",
+            "title": "製品の保証と返品について",
+            "path": "/s/warranty/",
+            "label": "保証と返品",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/s/warranty/"
+              }
+            ],
+            "body": "製品の保証と初期不良対応、返品の条件を説明する。\n\n## ページ構成\n- 製品の保証\n- 返品\n- お問い合わせ"
+          },
+          {
+            "id": "reservation",
+            "title": "ご予約の流れについて",
+            "path": "/s/reservation/",
+            "label": "ご予約の流れ",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/s/reservation/"
+              }
+            ],
+            "body": "予約の申し込みから支払い、配送までの流れを案内する。\n\n## ページ構成\n- ご予約の流れ\n- お支払い方法\n- 長期のご予約"
+          },
+          {
+            "id": "airpay",
+            "title": "AirPayでのお支払い方法",
+            "path": "/s/airpay/",
+            "label": "AirPay決済",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/s/airpay/"
+              }
+            ],
+            "body": "AirPayを使った決済手順を案内する。\n\n## ページ構成\n- お支払い手順"
+          },
+          {
+            "id": "contact",
+            "title": "お問い合わせ",
+            "path": "/contact/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/contact/"
+              }
+            ],
+            "body": "商品や購入についての相談を受け付ける。\n\n## ページ構成\n- 問い合わせフォーム"
+          }
+        ]
+      },
+      {
+        "id": "ref",
+        "title": "リファレンス",
+        "path": "/ref/",
+        "icon": "library",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "カテゴリ"
+          },
+          {
+            "key": "status",
+            "value": "検討中"
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/ref/"
+          }
+        ],
+        "body": "日本語で読めるマニュアルやモジュールの資料、ブラウザで試せるツールを案内する。\n\n## ページ構成\n- マニュアル\n- ツール",
+        "children": [
+          {
+            "id": "manuals",
+            "title": "日本語訳付きマニュアル一覧",
+            "path": "/support/manuals/",
+            "label": "マニュアル一覧",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/support/manuals/"
+              }
+            ],
+            "body": "ブランド別に、製品マニュアルの日本語訳へのリンクをまとめる。\n\n## ページ構成\n- ブランド別マニュアル一覧"
+          },
+          {
+            "id": "meta",
+            "title": "4ms MetaModule サポートドキュメント",
+            "path": "/metamodule-doc/",
+            "label": "MetaModule",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "固定ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/metamodule-doc/"
+              }
+            ],
+            "body": "MetaModuleの使い方を調べるための資料。"
+          },
+          {
+            "id": "synth",
+            "title": "Zudo Web Synth",
+            "path": "/zudo-web-synth/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "ツール"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              },
+              {
+                "key": "sourceUrl",
+                "value": "https://takazudomodular.com/zudo-web-synth/"
+              }
+            ],
+            "body": "ブラウザ上でシンセサイザーを試せるツール。"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+@layer zwp-components {
+  .zwp-root {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .zwp-header {
+    position: relative;
+    z-index: var(--zwp-z-header);
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: var(--zwp-header-height);
+    padding: 0 var(--zwp-hsp-lg);
+    border-bottom: 1px solid var(--zwp-color-line);
+    background: var(--zwp-color-surface);
+  }
+
+  .zwp-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font:
+      650 18px/1.1 Arial,
+      sans-serif;
+    letter-spacing: -0.65px;
+    white-space: nowrap;
+  }
+  .zwp-brand__mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .zwp-sep {
+    flex-shrink: 0;
+    width: 1px;
+    height: 21px;
+    margin: 0 7px;
+    background: var(--zwp-color-line);
+  }
+  .zwp-sep--brand {
+    height: 24px;
+    margin: 0 12px 0 18px;
+  }
+  .zwp-spacer {
+    flex: 1;
+  }
+  .zwp-ellipsis {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .zwp-project {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .zwp-project__select {
+    min-width: 0;
+    max-width: 32ch;
+    height: var(--zwp-control-height);
+    padding: 0 30px 0 9px;
+    border: 0;
+    border-radius: var(--zwp-radius-md);
+    background: transparent;
+    font-weight: 600;
+    appearance: none;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  .zwp-project__select:hover {
+    background: var(--zwp-color-soft);
+  }
+  .zwp-project__caret {
+    position: absolute;
+    right: 8px;
+    width: 16px;
+    color: var(--zwp-color-muted);
+    pointer-events: none;
+  }
+  .zwp-project--single {
+    padding: 0 9px;
+  }
+
+  .zwp-glyph {
+    display: inline-flex;
+    flex: none;
+  }
+  .zwp-glyph-svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .zwp-icon-button {
+    width: 32px;
+    padding: 0;
+    color: var(--zwp-color-muted);
+  }
+  .zwp-icon-button:hover {
+    color: var(--zwp-color-fg);
+  }
+  .zwp-panel-toggle {
+    color: var(--zwp-color-fg);
+  }
+  .zwp-panel-toggle[aria-pressed="false"] {
+    color: var(--zwp-color-muted);
+  }
+
+  .zwp-outlined {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--zwp-color-border);
+    background: var(--zwp-color-surface);
+    box-shadow: 0 1px 2px #00000006;
+    font-size: var(--zwp-text-sm);
+  }
+
+  .zwp-segmented {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--zwp-color-soft);
+  }
+  .zwp-segmented button {
+    min-height: 30px;
+    padding: 0 11px;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-segmented button[aria-pressed="true"] {
+    background: var(--zwp-color-surface);
+    color: var(--zwp-color-fg);
+    box-shadow: var(--zwp-shadow-raised);
+    font-weight: 650;
+  }
+  .zwp-mode button[aria-pressed="true"]:last-child {
+    color: var(--zwp-color-accent-strong);
+  }
+  .zwp-segmented .zwp-glyph-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .zwp-main {
+    position: relative;
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "left stage details"
+      "left bottom bottom";
+  }
+  .zwp-left {
+    position: relative;
+    z-index: var(--zwp-z-panel);
+    display: flex;
+    flex-direction: column;
+    grid-area: left;
+    width: var(--zwp-left-width);
+    min-height: 0;
+    border-right: 1px solid var(--zwp-color-line);
+    background: var(--zwp-color-surface);
+  }
+  .zwp-stage {
+    position: relative;
+    grid-area: stage;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--zwp-color-paper);
+  }
+  .zwp-main--dock-bottom .zwp-stage,
+  .zwp-main:not(.zwp-main--details) .zwp-stage,
+  .zwp-main--dock-float .zwp-stage,
+  .zwp-main--dock-minimized .zwp-stage {
+    grid-column: stage / details;
+  }
+}
