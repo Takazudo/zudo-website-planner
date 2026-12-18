@@ -9,7 +9,7 @@
 | `@takazudo/zudo-website-planner`        | アプリ本体、ZFB プリセット、スキーマ、CLI |
 | `@takazudo/create-zudo-website-planner` | `npm create` 用の初期化パッケージ         |
 
-初期化パッケージは `bin/create.js` の `RUNTIME_VERSION` で本体のバージョンを指定します。テストが両者の一致を確認します。
+初期化パッケージは `bin/init.js` の `RUNTIME_VERSION` で本体のバージョンを指定します。テストが両者の一致を確認します。
 
 ## 手順
 
