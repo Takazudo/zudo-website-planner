@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zudo-website-planner.zudolab.dev/schema/sitemap-v2.schema.json",
+  "title": "zudo-website-planner project (version 2)",
+  "description": "Structural shape of planner/sitemap.json. Cross-page rules (unique ids and paths, property types and required values, strict keys, 500 pages and 12 levels) are enforced by the runtime validator: npx zudo-website-planner validate.",
+  "type": "object",
+  "required": ["version", "name", "root"],
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "allowUnknown": {
+          "type": "boolean",
+          "default": true
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "type"],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^\\S(?:.*\\S)?$"
+              },
+              "type": {
+                "enum": ["text", "url", "select", "number", "boolean", "json"]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "select"
+                }
+              }
+            },
+            "then": {
+              "required": ["options"]
+            }
+          }
+        }
+      }
+    },
+    "root": {
+      "$ref": "#/$defs/page"
+    }
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "required": ["id", "title", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/(?!/)[^\\s\\\\]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Optional zudo-icons subject ID. Omit the field for a text-only node."
+        },
+        "body": {
+          "type": "string"
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "value"],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^\\S(?:.*\\S)?$"
+              },
+              "value": {
+                "description": "Any JSON value. Defined keys are checked against settings.properties by the runtime validator."
+              }
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/page"
+          }
+        }
+      }
+    }
+  }
+}

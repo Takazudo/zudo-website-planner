@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "accessibility",
+    "ja": "アクセシビリティ",
+    "en": "Accessibility"
+  },
+  {
+    "id": "activity",
+    "ja": "監視",
+    "en": "Monitoring"
+  },
+  {
+    "id": "alert",
+    "ja": "注意事項",
+    "en": "Warnings"
+  },
+  {
+    "id": "align-center",
+    "ja": "中央揃え",
+    "en": "Center"
+  },
+  {
+    "id": "align-left",
+    "ja": "左揃え",
+    "en": "Align left"
+  },
+  {
+    "id": "align-right",
+    "ja": "右揃え",
+    "en": "Align right"
+  },
+  {
+    "id": "archive",
+    "ja": "アーカイブ",
+    "en": "Archive"
+  },
+  {
+    "id": "arrow-down",
+    "ja": "下へ",
+    "en": "Down"
+  },
+  {
+    "id": "arrow-left",
+    "ja": "戻る",
+    "en": "Back"
+  },
+  {
+    "id": "arrow-right",
+    "ja": "進む",
+    "en": "Forward"
+  },
+  {
+    "id": "arrow-up",
+    "ja": "上へ",
+    "en": "Up"
+  },
+  {
+    "id": "audio",
+    "ja": "オーディオ",
+    "en": "Audio"
+  },
+  {
+    "id": "badge",
+    "ja": "認定",
+    "en": "Certification"
+  },
+  {
+    "id": "ban",
+    "ja": "制限事項",
+    "en": "Restrictions"
+  },
+  {
+    "id": "bell",
+    "ja": "通知",
+    "en": "Notifications"
+  },
+  {
+    "id": "bezier",
+    "ja": "パス",
+    "en": "Paths"
+  },
+  {
+    "id": "bold",
+    "ja": "太字",
+    "en": "Bold"
+  },
+  {
+    "id": "book",
+    "ja": "ハンドブック",
+    "en": "Handbook"
+  },
+  {
+    "id": "book-open",
+    "ja": "開いた本",
+    "en": "Open book"
+  },
+  {
+    "id": "bookmark",
+    "ja": "ブックマーク",
+    "en": "Bookmarks"
+  },
+  {
+    "id": "boolean-union",
+    "ja": "合体",
+    "en": "Boolean union"
+  },
+  {
+    "id": "bot",
+    "ja": "AIアシスタント",
+    "en": "AI assistant"
+  },
+  {
+    "id": "box",
+    "ja": "在庫",
+    "en": "Inventory"
+  },
+  {
+    "id": "braces",
+    "ja": "波括弧",
+    "en": "Braces"
+  },
+  {
+    "id": "brain",
+    "ja": "ナレッジ",
+    "en": "Knowledge"
+  },
+  {
+    "id": "briefcase",
+    "ja": "仕事",
+    "en": "Work"
+  },
+  {
+    "id": "brush",
+    "ja": "ペイント",
+    "en": "Painting"
+  },
+  {
+    "id": "bug",
+    "ja": "不具合",
+    "en": "Bug"
+  },
+  {
+    "id": "building",
+    "ja": "組織",
+    "en": "Organization"
+  },
+  {
+    "id": "cable",
+    "ja": "パッチング",
+    "en": "Patching"
+  },
+  {
+    "id": "calculator",
+    "ja": "見積もり",
+    "en": "Estimates"
+  },
+  {
+    "id": "calendar",
+    "ja": "カレンダー",
+    "en": "Calendar"
+  },
+  {
+    "id": "calendar-range",
+    "ja": "日程",
+    "en": "Schedule"
+  },
+  {
+    "id": "camera",
+    "ja": "撮影",
+    "en": "Photography"
+  },
+  {
+    "id": "canvas",
+    "ja": "キャンバス",
+    "en": "Canvas"
+  },
+  {
+    "id": "cart",
+    "ja": "カート",
+    "en": "Cart"
+  },
+  {
+    "id": "chart-bar",
+    "ja": "レポート",
+    "en": "Reports"
+  },
+  {
+    "id": "chart-line",
+    "ja": "分析",
+    "en": "Analytics"
+  },
+  {
+    "id": "chart-pie",
+    "ja": "内訳",
+    "en": "Breakdown"
+  },
+  {
+    "id": "check",
+    "ja": "確認",
+    "en": "Confirm"
+  },
+  {
+    "id": "chevron-down",
+    "ja": "展開",
+    "en": "Expand"
+  },
+  {
+    "id": "chevron-left",
+    "ja": "前の項目",
+    "en": "Previous"
+  },
+  {
+    "id": "chevron-right",
+    "ja": "次の項目",
+    "en": "Next"
+  },
+  {
+    "id": "chevron-up",
+    "ja": "折りたたむ",
+    "en": "Collapse"
+  },
+  {
+    "id": "chevrons-left",
+    "ja": "前へジャンプ",
+    "en": "Jump back"
+  },
+  {
+    "id": "chevrons-right",
+    "ja": "次へジャンプ",
+    "en": "Jump forward"
+  },
+  {
+    "id": "circle",
+    "ja": "円",
+    "en": "Circle"
+  },
+  {
+    "id": "circuit",
+    "ja": "電子回路",
+    "en": "Electronics"
+  },
+  {
+    "id": "clipboard",
+    "ja": "クリップボード",
+    "en": "Clipboard"
+  },
+  {
+    "id": "clipboard-list",
+    "ja": "要件",
+    "en": "Requirements"
+  },
+  {
+    "id": "clock",
+    "ja": "最近",
+    "en": "Recent"
+  },
+  {
+    "id": "close",
+    "ja": "閉じる",
+    "en": "Close"
+  },
+  {
+    "id": "cloud",
+    "ja": "クラウド",
+    "en": "Cloud"
+  },
+  {
+    "id": "cloud-download",
+    "ja": "復元",
+    "en": "Restore"
+  },
+  {
+    "id": "cloud-upload",
+    "ja": "公開処理",
+    "en": "Publication"
+  },
+  {
+    "id": "code",
+    "ja": "コード",
+    "en": "Code"
+  },
+  {
+    "id": "code-block",
+    "ja": "コードブロック",
+    "en": "Code blocks"
+  },
+  {
+    "id": "columns",
+    "ja": "カラム",
+    "en": "Columns"
+  },
+  {
+    "id": "command",
+    "ja": "コマンドパレット",
+    "en": "Command palette"
+  },
+  {
+    "id": "comments",
+    "ja": "コメント",
+    "en": "Comments"
+  },
+  {
+    "id": "compass",
+    "ja": "探索",
+    "en": "Explore"
+  },
+  {
+    "id": "components",
+    "ja": "コンポーネント",
+    "en": "Components"
+  },
+  {
+    "id": "contact",
+    "ja": "連絡先",
+    "en": "Directory"
+  },
+  {
+    "id": "copy",
+    "ja": "コピー",
+    "en": "Copy"
+  },
+  {
+    "id": "credit-card",
+    "ja": "お支払い",
+    "en": "Billing"
+  },
+  {
+    "id": "crop",
+    "ja": "切り抜き",
+    "en": "Crop"
+  },
+  {
+    "id": "cube",
+    "ja": "立体モデル",
+    "en": "3D models"
+  },
+  {
+    "id": "cursor",
+    "ja": "選択",
+    "en": "Select"
+  },
+  {
+    "id": "dashboard",
+    "ja": "ダッシュボード",
+    "en": "Dashboard"
+  },
+  {
+    "id": "database",
+    "ja": "データベース",
+    "en": "Database"
+  },
+  {
+    "id": "dictionary",
+    "ja": "用語集",
+    "en": "Glossary"
+  },
+  {
+    "id": "distribute",
+    "ja": "均等配置",
+    "en": "Distribute"
+  },
+  {
+    "id": "download",
+    "ja": "ダウンロード",
+    "en": "Download"
+  },
+  {
+    "id": "drive",
+    "ja": "ローカル保存",
+    "en": "Local storage"
+  },
+  {
+    "id": "error",
+    "ja": "エラー",
+    "en": "Errors"
+  },
+  {
+    "id": "external-link",
+    "ja": "外部リンク",
+    "en": "External link"
+  },
+  {
+    "id": "eye",
+    "ja": "プレビュー",
+    "en": "Preview"
+  },
+  {
+    "id": "eye-off",
+    "ja": "非表示",
+    "en": "Hidden"
+  },
+  {
+    "id": "eyedropper",
+    "ja": "スポイト",
+    "en": "Color picker"
+  },
+  {
+    "id": "file-signature",
+    "ja": "契約",
+    "en": "Contracts"
+  },
+  {
+    "id": "file-text",
+    "ja": "文書",
+    "en": "Document"
+  },
+  {
+    "id": "filter",
+    "ja": "フィルター",
+    "en": "Filters"
+  },
+  {
+    "id": "flag",
+    "ja": "マイルストーン",
+    "en": "Milestones"
+  },
+  {
+    "id": "flask",
+    "ja": "研究",
+    "en": "Research"
+  },
+  {
+    "id": "flip",
+    "ja": "反転",
+    "en": "Flip"
+  },
+  {
+    "id": "folder",
+    "ja": "フォルダー",
+    "en": "Folder"
+  },
+  {
+    "id": "folder-open",
+    "ja": "開いたフォルダー",
+    "en": "Open folder"
+  },
+  {
+    "id": "folder-tree",
+    "ja": "ディレクトリ構成",
+    "en": "Directory tree"
+  },
+  {
+    "id": "frame",
+    "ja": "フレーム",
+    "en": "Frame"
+  },
+  {
+    "id": "fullscreen",
+    "ja": "全画面",
+    "en": "Full screen"
+  },
+  {
+    "id": "gallery",
+    "ja": "ギャラリー",
+    "en": "Gallery"
+  },
+  {
+    "id": "git-branch",
+    "ja": "ブランチ",
+    "en": "Branches"
+  },
+  {
+    "id": "git-compare",
+    "ja": "差分",
+    "en": "Differences"
+  },
+  {
+    "id": "git-merge",
+    "ja": "マージ",
+    "en": "Merge"
+  },
+  {
+    "id": "git-pull-request",
+    "ja": "プルリクエスト",
+    "en": "Pull requests"
+  },
+  {
+    "id": "globe",
+    "ja": "公開",
+    "en": "Public"
+  },
+  {
+    "id": "gradient",
+    "ja": "グラデーション",
+    "en": "Gradient"
+  },
+  {
+    "id": "graduation-cap",
+    "ja": "学習",
+    "en": "Learning"
+  },
+  {
+    "id": "grid",
+    "ja": "グリッド",
+    "en": "Grid"
+  },
+  {
+    "id": "grip",
+    "ja": "ドラッグハンドル",
+    "en": "Drag handle"
+  },
+  {
+    "id": "hammer",
+    "ja": "ビルド",
+    "en": "Build"
+  },
+  {
+    "id": "handshake",
+    "ja": "協力",
+    "en": "Partnerships"
+  },
+  {
+    "id": "heading",
+    "ja": "見出し",
+    "en": "Headings"
+  },
+  {
+    "id": "headphones",
+    "ja": "リスニング",
+    "en": "Listening"
+  },
+  {
+    "id": "heart",
+    "ja": "いいね",
+    "en": "Likes"
+  },
+  {
+    "id": "hexagon",
+    "ja": "六角形",
+    "en": "Hexagon"
+  },
+  {
+    "id": "history",
+    "ja": "変更履歴",
+    "en": "Change history"
+  },
+  {
+    "id": "home",
+    "ja": "ホーム",
+    "en": "Home"
+  },
+  {
+    "id": "hourglass",
+    "ja": "保留",
+    "en": "Pending"
+  },
+  {
+    "id": "image",
+    "ja": "画像",
+    "en": "Images"
+  },
+  {
+    "id": "inbox",
+    "ja": "受信箱",
+    "en": "Inbox"
+  },
+  {
+    "id": "info",
+    "ja": "概要",
+    "en": "About"
+  },
+  {
+    "id": "italic",
+    "ja": "斜体",
+    "en": "Italic"
+  },
+  {
+    "id": "kanban",
+    "ja": "カンバンボード",
+    "en": "Kanban board"
+  },
+  {
+    "id": "key",
+    "ja": "認証情報",
+    "en": "Credentials"
+  },
+  {
+    "id": "keyboard",
+    "ja": "キーボード",
+    "en": "Keyboard"
+  },
+  {
+    "id": "knob",
+    "ja": "パラメーター",
+    "en": "Parameters"
+  },
+  {
+    "id": "languages",
+    "ja": "言語",
+    "en": "Languages"
+  },
+  {
+    "id": "layers",
+    "ja": "レイヤー",
+    "en": "Layers"
+  },
+  {
+    "id": "leaf",
+    "ja": "環境",
+    "en": "Environment"
+  },
+  {
+    "id": "library",
+    "ja": "ライブラリ",
+    "en": "Library"
+  },
+  {
+    "id": "life-ring",
+    "ja": "サポート",
+    "en": "Support"
+  },
+  {
+    "id": "lightbulb",
+    "ja": "ヒント",
+    "en": "Tips"
+  },
+  {
+    "id": "line",
+    "ja": "直線",
+    "en": "Line"
+  },
+  {
+    "id": "link",
+    "ja": "リンク",
+    "en": "Link"
+  },
+  {
+    "id": "list",
+    "ja": "リスト",
+    "en": "List"
+  },
+  {
+    "id": "list-checks",
+    "ja": "チェックリスト",
+    "en": "Checklist"
+  },
+  {
+    "id": "list-ordered",
+    "ja": "番号付きリスト",
+    "en": "Numbered list"
+  },
+  {
+    "id": "lock",
+    "ja": "非公開",
+    "en": "Private"
+  },
+  {
+    "id": "login",
+    "ja": "ログイン",
+    "en": "Sign in"
+  },
+  {
+    "id": "logout",
+    "ja": "ログアウト",
+    "en": "Sign out"
+  },
+  {
+    "id": "mail",
+    "ja": "メール",
+    "en": "Email"
+  },
+  {
+    "id": "map",
+    "ja": "サイトマップ",
+    "en": "Site map"
+  },
+  {
+    "id": "map-pin",
+    "ja": "場所",
+    "en": "Locations"
+  },
+  {
+    "id": "markdown",
+    "ja": "Markdown",
+    "en": "Markdown"
+  },
+  {
+    "id": "mask",
+    "ja": "マスク",
+    "en": "Mask"
+  },
+  {
+    "id": "megaphone",
+    "ja": "お知らせ",
+    "en": "Announcements"
+  },
+  {
+    "id": "menu",
+    "ja": "メニュー",
+    "en": "Menu"
+  },
+  {
+    "id": "message",
+    "ja": "メッセージ",
+    "en": "Messages"
+  },
+  {
+    "id": "microphone",
+    "ja": "録音",
+    "en": "Recording"
+  },
+  {
+    "id": "mind-map",
+    "ja": "マインドマップ",
+    "en": "Mind map"
+  },
+  {
+    "id": "minus",
+    "ja": "取り除く",
+    "en": "Remove"
+  },
+  {
+    "id": "mixer",
+    "ja": "ミキサー",
+    "en": "Mixer"
+  },
+  {
+    "id": "monitor",
+    "ja": "デスクトップ",
+    "en": "Desktop"
+  },
+  {
+    "id": "moon",
+    "ja": "ダークモード",
+    "en": "Dark mode"
+  },
+  {
+    "id": "more",
+    "ja": "その他の操作",
+    "en": "More actions"
+  },
+  {
+    "id": "move",
+    "ja": "移動",
+    "en": "Move"
+  },
+  {
+    "id": "music",
+    "ja": "音楽",
+    "en": "Music"
+  },
+  {
+    "id": "mute",
+    "ja": "消音",
+    "en": "Mute"
+  },
+  {
+    "id": "network",
+    "ja": "ネットワーク",
+    "en": "Network"
+  },
+  {
+    "id": "newspaper",
+    "ja": "ニュース",
+    "en": "News"
+  },
+  {
+    "id": "noise",
+    "ja": "ノイズ",
+    "en": "Noise"
+  },
+  {
+    "id": "notebook",
+    "ja": "ノート",
+    "en": "Notes"
+  },
+  {
+    "id": "package",
+    "ja": "パッケージ",
+    "en": "Packages"
+  },
+  {
+    "id": "palette",
+    "ja": "カラー",
+    "en": "Colors"
+  },
+  {
+    "id": "panel-left",
+    "ja": "左サイドバー",
+    "en": "Left sidebar"
+  },
+  {
+    "id": "panel-right",
+    "ja": "右サイドバー",
+    "en": "Right sidebar"
+  },
+  {
+    "id": "paperclip",
+    "ja": "添付",
+    "en": "Attachments"
+  },
+  {
+    "id": "paragraph",
+    "ja": "段落",
+    "en": "Paragraphs"
+  },
+  {
+    "id": "pattern",
+    "ja": "パターン",
+    "en": "Pattern"
+  },
+  {
+    "id": "pause",
+    "ja": "一時停止",
+    "en": "Pause"
+  },
+  {
+    "id": "pen",
+    "ja": "執筆",
+    "en": "Writing"
+  },
+  {
+    "id": "phone",
+    "ja": "電話",
+    "en": "Phone"
+  },
+  {
+    "id": "pin",
+    "ja": "ピン留め",
+    "en": "Pinned"
+  },
+  {
+    "id": "play",
+    "ja": "再生",
+    "en": "Playback"
+  },
+  {
+    "id": "plug",
+    "ja": "接続",
+    "en": "Connections"
+  },
+  {
+    "id": "plus",
+    "ja": "追加",
+    "en": "Add"
+  },
+  {
+    "id": "presentation",
+    "ja": "プレゼンテーション",
+    "en": "Presentation"
+  },
+  {
+    "id": "printer",
+    "ja": "印刷",
+    "en": "Printing"
+  },
+  {
+    "id": "puzzle",
+    "ja": "拡張機能",
+    "en": "Extensions"
+  },
+  {
+    "id": "question",
+    "ja": "よくある質問",
+    "en": "FAQ"
+  },
+  {
+    "id": "quote",
+    "ja": "引用",
+    "en": "Quotes"
+  },
+  {
+    "id": "receipt",
+    "ja": "領収書",
+    "en": "Receipts"
+  },
+  {
+    "id": "redo",
+    "ja": "やり直し",
+    "en": "Redo"
+  },
+  {
+    "id": "refresh",
+    "ja": "更新",
+    "en": "Refresh"
+  },
+  {
+    "id": "repeat",
+    "ja": "繰り返し",
+    "en": "Repeat"
+  },
+  {
+    "id": "replace",
+    "ja": "置換",
+    "en": "Replace"
+  },
+  {
+    "id": "rocket",
+    "ja": "開始",
+    "en": "Launch"
+  },
+  {
+    "id": "rotate",
+    "ja": "回転",
+    "en": "Rotate"
+  },
+  {
+    "id": "route",
+    "ja": "ロードマップ",
+    "en": "Roadmap"
+  },
+  {
+    "id": "rows",
+    "ja": "行レイアウト",
+    "en": "Rows"
+  },
+  {
+    "id": "rss",
+    "ja": "フィード",
+    "en": "Feed"
+  },
+  {
+    "id": "ruler",
+    "ja": "寸法",
+    "en": "Measurements"
+  },
+  {
+    "id": "save",
+    "ja": "保存",
+    "en": "Save"
+  },
+  {
+    "id": "scale",
+    "ja": "規約",
+    "en": "Policies"
+  },
+  {
+    "id": "search",
+    "ja": "検索",
+    "en": "Search"
+  },
+  {
+    "id": "send",
+    "ja": "送信",
+    "en": "Send"
+  },
+  {
+    "id": "sequencer",
+    "ja": "シーケンス",
+    "en": "Sequencing"
+  },
+  {
+    "id": "server",
+    "ja": "サーバー",
+    "en": "Server"
+  },
+  {
+    "id": "settings",
+    "ja": "設定",
+    "en": "Settings"
+  },
+  {
+    "id": "shapes",
+    "ja": "シェイプ",
+    "en": "Shapes"
+  },
+  {
+    "id": "share",
+    "ja": "共有",
+    "en": "Sharing"
+  },
+  {
+    "id": "sheet",
+    "ja": "表計算",
+    "en": "Spreadsheets"
+  },
+  {
+    "id": "shield",
+    "ja": "セキュリティ",
+    "en": "Security"
+  },
+  {
+    "id": "sitemap",
+    "ja": "組織図",
+    "en": "Organization chart"
+  },
+  {
+    "id": "sliders",
+    "ja": "調整",
+    "en": "Controls"
+  },
+  {
+    "id": "smartphone",
+    "ja": "モバイル",
+    "en": "Mobile"
+  },
+  {
+    "id": "sort",
+    "ja": "並び替え",
+    "en": "Sort"
+  },
+  {
+    "id": "sparkles",
+    "ja": "提案",
+    "en": "Suggestions"
+  },
+  {
+    "id": "spell-check",
+    "ja": "校正",
+    "en": "Proofreading"
+  },
+  {
+    "id": "square",
+    "ja": "正方形",
+    "en": "Square"
+  },
+  {
+    "id": "star",
+    "ja": "お気に入り",
+    "en": "Favorites"
+  },
+  {
+    "id": "sticky-note",
+    "ja": "付箋",
+    "en": "Quick notes"
+  },
+  {
+    "id": "stop",
+    "ja": "停止",
+    "en": "Stop"
+  },
+  {
+    "id": "store",
+    "ja": "ストア",
+    "en": "Store"
+  },
+  {
+    "id": "success",
+    "ja": "成功",
+    "en": "Success"
+  },
+  {
+    "id": "sun",
+    "ja": "ライトモード",
+    "en": "Light mode"
+  },
+  {
+    "id": "synth",
+    "ja": "シンセサイザー",
+    "en": "Synthesizers"
+  },
+  {
+    "id": "table",
+    "ja": "表",
+    "en": "Tables"
+  },
+  {
+    "id": "tabs",
+    "ja": "タブ",
+    "en": "Tabs"
+  },
+  {
+    "id": "tag",
+    "ja": "タグ",
+    "en": "Tags"
+  },
+  {
+    "id": "target",
+    "ja": "目標",
+    "en": "Goals"
+  },
+  {
+    "id": "team",
+    "ja": "チーム",
+    "en": "Team"
+  },
+  {
+    "id": "template",
+    "ja": "テンプレート",
+    "en": "Templates"
+  },
+  {
+    "id": "terminal",
+    "ja": "コマンドライン",
+    "en": "Command line"
+  },
+  {
+    "id": "test-tube",
+    "ja": "テスト",
+    "en": "Tests"
+  },
+  {
+    "id": "timer",
+    "ja": "タイマー",
+    "en": "Timer"
+  },
+  {
+    "id": "toc",
+    "ja": "目次",
+    "en": "Contents"
+  },
+  {
+    "id": "transparency",
+    "ja": "不透明度",
+    "en": "Opacity"
+  },
+  {
+    "id": "trash",
+    "ja": "ゴミ箱",
+    "en": "Trash"
+  },
+  {
+    "id": "tree",
+    "ja": "ページツリー",
+    "en": "Page tree"
+  },
+  {
+    "id": "triangle",
+    "ja": "三角形",
+    "en": "Triangle"
+  },
+  {
+    "id": "truck",
+    "ja": "配送",
+    "en": "Delivery"
+  },
+  {
+    "id": "type",
+    "ja": "タイポグラフィ",
+    "en": "Typography"
+  },
+  {
+    "id": "underline",
+    "ja": "下線",
+    "en": "Underline"
+  },
+  {
+    "id": "undo",
+    "ja": "元に戻す",
+    "en": "Undo"
+  },
+  {
+    "id": "upload",
+    "ja": "アップロード",
+    "en": "Upload"
+  },
+  {
+    "id": "user",
+    "ja": "プロフィール",
+    "en": "Profile"
+  },
+  {
+    "id": "user-plus",
+    "ja": "招待",
+    "en": "Invitations"
+  },
+  {
+    "id": "video",
+    "ja": "動画",
+    "en": "Video"
+  },
+  {
+    "id": "volume",
+    "ja": "音量",
+    "en": "Volume"
+  },
+  {
+    "id": "wallet",
+    "ja": "予算",
+    "en": "Budget"
+  },
+  {
+    "id": "waves",
+    "ja": "波",
+    "en": "Waves"
+  },
+  {
+    "id": "wifi",
+    "ja": "無線",
+    "en": "Wireless"
+  },
+  {
+    "id": "window",
+    "ja": "ウィンドウ",
+    "en": "Window"
+  },
+  {
+    "id": "workflow",
+    "ja": "ワークフロー",
+    "en": "Workflow"
+  },
+  {
+    "id": "wrap-text",
+    "ja": "折り返し",
+    "en": "Word wrap"
+  },
+  {
+    "id": "wrench",
+    "ja": "ツール",
+    "en": "Tools"
+  },
+  {
+    "id": "zoom-in",
+    "ja": "拡大",
+    "en": "Zoom in"
+  },
+  {
+    "id": "zoom-out",
+    "ja": "縮小",
+    "en": "Zoom out"
+  }
+]

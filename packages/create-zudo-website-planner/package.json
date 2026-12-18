@@ -1,0 +1,29 @@
+{
+  "name": "@takazudo/create-zudo-website-planner",
+  "version": "0.1.0",
+  "description": "Creates a zudo-website-planner project: a ZFB sitemap planner that AI coding agents can author.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-zudo-website-planner": "./bin/create.js"
+  },
+  "files": [
+    "bin",
+    "template",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Takazudo/zudo-website-planner.git",
+    "directory": "packages/create-zudo-website-planner"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
