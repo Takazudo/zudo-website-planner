@@ -224,9 +224,9 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
         const before = record.value.current;
         const next = applySettingsChange(before, settings, options);
         updateRecord(file, (r) => ({ ...r, current: next }));
-        const renamed = Object.keys(options?.renames ?? {}).length > 0;
-        // Renames rewrite page props, so those pages travel with the settings in one write.
-        const pages: PagePatchInput[] = renamed
+        const rewritesPages = Object.keys(options?.renames ?? {}).length > 0 || (options?.removeKeys?.length ?? 0) > 0;
+        // Renames and removals rewrite page props, so those pages travel with the settings in one write.
+        const pages: PagePatchInput[] = rewritesPages
           ? [...indexTree(next.root).values()]
               .filter(({ node }) => JSON.stringify(node.props) !== JSON.stringify(findNode(before.root, node.id)?.props))
               .map(({ node }) => ({ id: node.id, props: node.props ?? null }))

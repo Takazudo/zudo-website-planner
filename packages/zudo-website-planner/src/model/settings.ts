@@ -4,6 +4,8 @@ import { validateProject } from "./validate.js";
 export interface SettingsChangeOptions {
   /** Renamed definition keys, old key → new key. Matching prop keys migrate across the project. */
   renames?: Readonly<Record<string, string>>;
+  /** Property keys whose values are removed from every page, on explicit request (strict-mode conflicts). */
+  removeKeys?: readonly string[];
 }
 
 const visit = (node: PlannerNode, fn: (node: PlannerNode) => void) => {
@@ -31,6 +33,14 @@ export function applySettingsChange(
         const target = renames.find(([from]) => from === prop.key);
         if (target) prop.key = target[1];
       }
+    });
+  }
+  const drop = new Set(options.removeKeys ?? []);
+  if (drop.size) {
+    visit(next.root, (node) => {
+      if (!node.props) return;
+      node.props = node.props.filter((prop) => !drop.has(prop.key));
+      if (!node.props.length) delete node.props;
     });
   }
   next.settings = structuredClone(settings);

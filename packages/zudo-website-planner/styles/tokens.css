@@ -126,3 +126,17 @@
     --zwp-recall-size: 46px;
   }
 }
+
+@layer zwp-tokens {
+  /* Compact desktop sidebars (R07: 226px tree panel at 1160px and below). */
+  @media (max-width: 1160px) {
+    :root {
+      --zwp-left-width: 226px;
+    }
+  }
+  @media (max-width: 650px) {
+    :root {
+      --zwp-header-height: 53px;
+    }
+  }
+}

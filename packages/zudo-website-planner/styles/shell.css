@@ -185,4 +185,105 @@
   .zwp-main--dock-minimized .zwp-stage {
     grid-column: stage / details;
   }
+
+  .zwp-shade {
+    display: none;
+  }
+
+  @media (max-width: 1050px) {
+    .zwp-brand span {
+      display: none;
+    }
+    .zwp-project__select {
+      max-width: 19vw;
+    }
+  }
+
+  /* Narrow screens: the tree becomes a drawer over the map. */
+  @media (max-width: 960px) {
+    .zwp-left {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: min(320px, 88vw);
+      box-shadow: var(--zwp-shadow-overlay);
+      z-index: var(--zwp-z-drawer);
+    }
+    .zwp-stage {
+      grid-column: 1 / -1;
+    }
+    .zwp-shade {
+      position: absolute;
+      inset: 0;
+      z-index: calc(var(--zwp-z-drawer) - 1);
+      display: block;
+      background: var(--zwp-backdrop);
+    }
+    .zwp-sep--brand {
+      margin: 0 4px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .zwp-header {
+      gap: 3px;
+      padding: 0 8px;
+    }
+    .zwp-header .zwp-sep,
+    .zwp-data-button__label,
+    .zwp-mode .zwp-glyph {
+      display: none;
+    }
+    .zwp-data-button {
+      width: 30px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+    .zwp-mode button {
+      padding: 0 7px;
+    }
+    .zwp-header .zwp-icon-button {
+      width: 28px;
+    }
+    .zwp-save-state {
+      padding: 0 5px;
+      font-size: var(--zwp-text-xs);
+    }
+    .zwp-save-state:disabled {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .zwp-project__select {
+      max-width: 22vw;
+      padding-right: 6px;
+    }
+    .zwp-project__caret {
+      display: none;
+    }
+    .zwp-header:has(.zwp-save-state--pending) .zwp-project,
+    .zwp-header:has(.zwp-save-state--pending) .zwp-brand {
+      display: none;
+    }
+    .zwp-header .zwp-spacer {
+      min-width: 0;
+    }
+    .zwp-mode {
+      flex: none;
+    }
+    .zwp-mode button {
+      padding: 0 6px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .zwp-brand {
+      display: none;
+    }
+    .zwp-header {
+      gap: 1px;
+    }
+  }
 }

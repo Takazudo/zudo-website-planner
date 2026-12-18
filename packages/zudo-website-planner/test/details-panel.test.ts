@@ -171,7 +171,10 @@ describe("commitSettingsWithRemoval", () => {
     expect(after.settings?.allowUnknown).toBe(false);
     expect(findNode(after.root, "products")?.props?.some((p) => p.key === "status")).toBe(false);
     expect(findNode(before.root, "products")?.props?.some((p) => p.key === "status")).toBe(true);
-    expect(writes.length).toBeGreaterThan(1);
+    expect(writes).toHaveLength(1);
+    const [write] = writes as { change: { settings?: { allowUnknown?: boolean }; pages?: { id: string }[] } }[];
+    expect(write.change.settings?.allowUnknown).toBe(false);
+    expect(write.change.pages?.map((page) => page.id)).toContain("products");
   });
 
   it("removes a page icon field entirely with icon: null (アイコンなし)", () => {

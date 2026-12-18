@@ -1,4 +1,10 @@
 @layer zwp-base {
+  .zwp-root,
+  .zwp-root *,
+  .zwp-root *::before,
+  .zwp-root *::after {
+    box-sizing: border-box;
+  }
   html,
   body {
     height: 100%;

@@ -157,7 +157,8 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
 
   const autosave = () => {
     timer = undefined;
-    commit(textNow(), false);
+    // The idle delay has already elapsed here, so the adapter should write without waiting again.
+    commit(textNow(), true);
   };
 
   const onChange = (text: string) => {
@@ -277,7 +278,8 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
     // Leaving the editor (another page, read mode, panel moved) saves what autosave was waiting for.
     if (timer !== undefined) {
       stopTimer();
-      commit(textNow(), false);
+      // The idle delay has already elapsed here, so the adapter should write without waiting again.
+      commit(textNow(), true);
     }
     releasePending();
     handle?.destroy();

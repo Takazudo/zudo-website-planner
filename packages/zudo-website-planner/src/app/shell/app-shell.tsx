@@ -1,4 +1,4 @@
-import { computed, getScope, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
+import { computed, getScope, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
 import { DataControls } from "../data/data-controls.js";
 import { DetailsHost } from "../details/details-host.js";
 import { SettingsButton } from "../editor/settings-dialog.js";
@@ -131,6 +131,25 @@ export function AppShell(props: { store: PlannerStore }) {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   });
 
+  const narrow = signal(false);
+  scope.onActivate(() => {
+    const query = window.matchMedia("(max-width: 960px)");
+    const update = () => {
+      narrow.value = query.matches;
+      // The tree drawer starts closed on narrow screens so the map stays visible.
+      if (query.matches) store.leftOpen.value = false;
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  });
+  let lastSelected = store.selectedId.value;
+  scope.effect(() => {
+    const id = store.selectedId.value;
+    if (id !== lastSelected && narrow.value) store.leftOpen.value = false;
+    lastSelected = id;
+  });
+  const shadeHidden = computed(() => !(narrow.value && store.leftOpen.value));
   const leftHidden = computed(() => !store.leftOpen.value);
   const leftPressed = pressed(store.leftOpen);
   const rightPressed = pressed(store.rightOpen);
@@ -186,6 +205,13 @@ export function AppShell(props: { store: PlannerStore }) {
         </button>
       </header>
       <main class={mainClass}>
+        <div
+          class="zwp-shade"
+          hidden={shadeHidden}
+          on:click={() => {
+            store.leftOpen.value = false;
+          }}
+        />
         <aside id="zwp-left" class="zwp-left" aria-label="サイトツリー" hidden={leftHidden}>
           <TreePanel store={store} />
         </aside>

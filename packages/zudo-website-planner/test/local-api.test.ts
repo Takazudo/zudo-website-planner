@@ -128,13 +128,19 @@ describe("local API: PATCH", () => {
       patchPage(rev, { body: "## 日本語", icon: null, props: [{ key: "x", value: [true] }] }),
       patchPage(rev, { body: "stale" }),
     ]);
-    expect([a?.status, b?.status]).toEqual([200, 412]);
+    // Both requests carry the same revision; whichever reaches the write queue first wins.
+    expect([a?.status, b?.status].sort()).toEqual([200, 412]);
+    const winner = a?.status === 200 ? a : b;
     const saved = await onDisk();
-    expect(saved.root.body).toBe("## 日本語");
-    expect(saved.root.icon).toBeUndefined();
-    expect(saved.root.props[0].value).toEqual([true]);
-    const tag = a!.headers!.etag;
-    expect(JSON.parse(a!.body!).rev).toBe(tag);
+    if (winner === a) {
+      expect(saved.root.body).toBe("## 日本語");
+      expect(saved.root.icon).toBeUndefined();
+      expect(saved.root.props[0].value).toEqual([true]);
+    } else {
+      expect(saved.root.body).toBe("stale");
+    }
+    const tag = winner!.headers!.etag;
+    expect(JSON.parse(winner!.body!).rev).toBe(tag);
     expect(tag).toBe(await currentRev());
     expect((await patchPage(tag, { icon: "synth" }))?.status).toBe(200);
     expect((await onDisk()).root.icon).toBe("synth");
