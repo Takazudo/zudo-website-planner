@@ -1,2 +1,387 @@
 @layer zwp-components {
+  /* ノート section (rendered inside the details panel). */
+  .zwp-note__head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 29px;
+    margin: 0 0 7px;
+  }
+  .zwp-note__title {
+    margin: 0;
+    font-weight: 700;
+    font-size: var(--zwp-text-base);
+    line-height: 1.6;
+  }
+  .zwp-note__badge {
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: var(--zwp-color-accent-pale);
+    color: var(--zwp-color-accent-strong);
+    font-size: var(--zwp-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .zwp-note__quiet {
+    gap: 5px;
+    min-height: 26px;
+    padding: 0 5px;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-xs);
+  }
+  .zwp-note__quiet:hover {
+    color: var(--zwp-color-fg);
+  }
+  .zwp-note__quiet .zwp-glyph-svg {
+    width: 14px;
+    height: 14px;
+  }
+  .zwp-note__empty {
+    margin: 0;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-base);
+  }
+  .zwp-note__loading {
+    margin: 0;
+    padding: 10px 0;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+
+  /* Rendered Markdown (note view and note preview). */
+  .zwp-markdown {
+    font-size: var(--zwp-text-base);
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .zwp-markdown p {
+    margin: 0 0 12px;
+    color: color-mix(in srgb, var(--zwp-color-fg) 86%, var(--zwp-color-muted));
+    line-height: 1.85;
+  }
+  .zwp-markdown :is(h1, h2, h3, h4, h5, h6) {
+    display: block;
+    margin: 16px 0 6px;
+    font-size: var(--zwp-text-base);
+    font-weight: 650;
+    line-height: 1.55;
+  }
+  .zwp-markdown h1 {
+    font-size: 18px;
+  }
+  .zwp-markdown h2 {
+    font-size: var(--zwp-text-lg);
+  }
+  .zwp-markdown :is(ol, ul) {
+    margin: 0 0 12px;
+    padding-left: 21px;
+  }
+  .zwp-markdown ul {
+    list-style: disc;
+  }
+  .zwp-markdown ol {
+    list-style: decimal;
+  }
+  .zwp-markdown :is(strong, th) {
+    font-weight: 700;
+  }
+  .zwp-markdown li {
+    margin: 2px 0;
+    padding-left: 1px;
+  }
+  .zwp-markdown li::marker {
+    color: var(--zwp-color-muted);
+  }
+  .zwp-markdown li:has(> input) {
+    margin-left: -20px;
+    list-style: none;
+  }
+  .zwp-markdown input {
+    width: 14px;
+    height: 14px;
+    margin: 0 6px 0 0;
+    vertical-align: middle;
+    accent-color: var(--zwp-color-accent);
+  }
+  .zwp-markdown blockquote {
+    margin: 14px 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--zwp-color-border);
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-markdown blockquote p {
+    color: inherit;
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-markdown :is(code, pre) {
+    padding: 2px 4px;
+    border-radius: 5px;
+    background: var(--zwp-color-soft);
+    font-family: var(--zwp-font-mono);
+    font-size: var(--zwp-text-sm);
+    white-space: pre-wrap;
+  }
+  .zwp-markdown pre {
+    margin: 0 0 12px;
+    padding: 10px;
+  }
+  .zwp-markdown pre code {
+    padding: 0;
+    background: none;
+  }
+  .zwp-markdown table {
+    width: 100%;
+    margin: 0 0 12px;
+    border-collapse: collapse;
+    font-size: var(--zwp-text-sm);
+    table-layout: fixed;
+  }
+  .zwp-markdown :is(td, th) {
+    padding: 5px;
+    border: 1px solid var(--zwp-color-border);
+  }
+  .zwp-markdown hr {
+    border: 0;
+    border-top: 1px solid var(--zwp-color-line);
+  }
+  .zwp-markdown a {
+    color: var(--zwp-color-accent-strong);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+  }
+  .zwp-markdown a:hover {
+    text-decoration-color: currentColor;
+  }
+  .zwp-markdown > :first-child {
+    margin-top: 0;
+  }
+  .zwp-markdown > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* zudo-editor frames (note editor and settings preview). */
+  .zwp-note__editor,
+  .zwp-prefs__sample {
+    overflow: hidden;
+    border: 1px solid var(--zwp-color-border);
+    background: var(--zwp-color-paper);
+  }
+  .zwp-note__editor {
+    height: clamp(170px, 32vh, 470px);
+    min-height: 140px;
+    border-radius: 8px;
+    font-size: var(--zwp-text-base);
+    line-height: 1.75;
+    resize: vertical;
+  }
+  .zwp-note__editor:focus-within {
+    border-color: var(--zwp-color-accent);
+    box-shadow: 0 0 0 2px var(--zwp-color-accent-pale);
+  }
+  .zwp-prefs__sample {
+    height: 320px;
+    border-radius: 9px;
+  }
+  .zwp-editor-status {
+    padding-top: 5px;
+    color: var(--zwp-color-muted);
+    font: var(--zwp-text-xs) / 1.5 var(--zwp-font-mono);
+    text-align: right;
+  }
+
+  .zwp-note__error {
+    margin: 8px 0 0;
+    color: var(--zwp-color-danger);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-note__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .zwp-note__actions button {
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-note__actions .zwp-note__quiet {
+    font-size: var(--zwp-text-xs);
+  }
+  .zwp-note__done,
+  .zwp-prefs__save {
+    padding: 0 11px;
+    background: var(--zwp-color-accent);
+    color: var(--zwp-color-accent-fg);
+  }
+  .zwp-note__done {
+    height: 32px;
+  }
+  :is(.zwp-note__done, .zwp-prefs__save):hover {
+    background: var(--zwp-color-accent);
+    filter: brightness(0.92);
+  }
+
+  /* ユーザー設定 dialog. */
+  .zwp-prefs {
+    width: min(815px, 95vw);
+    max-width: 95vw;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--zwp-color-line);
+    border-radius: 16px;
+    background: var(--zwp-color-surface);
+    box-shadow: var(--zwp-shadow-overlay);
+    color: var(--zwp-color-fg);
+  }
+  .zwp-prefs::backdrop {
+    background: var(--zwp-backdrop);
+  }
+  .zwp-prefs__body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-height: 88dvh;
+    padding: 24px;
+    overflow: auto;
+  }
+  .zwp-prefs__head {
+    display: flex;
+    align-items: center;
+  }
+  .zwp-prefs__title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 19px;
+  }
+  .zwp-prefs__panes {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 24px;
+    padding-block: 18px;
+    border-block: 1px solid var(--zwp-color-line);
+  }
+  .zwp-prefs__heading {
+    margin: 0 0 12px;
+    font-weight: 700;
+    font-size: var(--zwp-text-lg);
+    line-height: 1.6;
+  }
+  .zwp-prefs__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 36px;
+    font-size: var(--zwp-text-base);
+    cursor: pointer;
+  }
+  .zwp-prefs__row :is(input, select) {
+    margin: 0 0 0 auto;
+  }
+  .zwp-prefs__row select {
+    padding: 4px 11px;
+    border: 1px solid var(--zwp-color-border);
+    border-radius: 6px;
+    background: var(--zwp-color-surface);
+    color: var(--zwp-color-fg);
+    font: inherit;
+  }
+  .zwp-prefs__row input[type="range"] {
+    width: 40%;
+    accent-color: var(--zwp-color-accent);
+  }
+  .zwp-prefs__row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--zwp-color-accent);
+  }
+  .zwp-prefs__row output {
+    min-width: 34px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .zwp-prefs__row--divided {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--zwp-color-line);
+  }
+  .zwp-prefs__demo {
+    min-width: 0;
+  }
+  .zwp-prefs__note {
+    margin: 13px 0 0;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+    line-height: 1.7;
+  }
+  .zwp-prefs__note--warning {
+    color: var(--zwp-color-danger);
+  }
+  .zwp-prefs__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .zwp-prefs__actions button {
+    font-size: var(--zwp-text-base);
+  }
+  .zwp-prefs__save {
+    min-height: 36px;
+    padding: 0 14px;
+  }
+
+  @media (max-width: 760px) {
+    .zwp-prefs__panes {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .zwp-prefs__body {
+      padding: 16px;
+    }
+    .zwp-prefs__sample {
+      height: 185px;
+    }
+  }
+}
+
+/*
+ * CodeMirror injects its own unlayered theme styles at runtime, and unlayered
+ * rules beat every cascade layer, so overrides of .cm-* rules must stay unlayered.
+ * [data-spacing] (always set by the editor wrapper) lifts specificity above the
+ * injected theme selectors.
+ */
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing] .cm-editor {
+  height: 100%;
+  outline: none;
+  background: transparent;
+  color: var(--zwp-color-fg);
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing] .cm-scroller {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing] .cm-editor .cm-content {
+  padding: 10px 7px;
+  outline: 0;
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing="compact"] .cm-editor .cm-content {
+  padding: 4px 1px;
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing="spacious"] .cm-editor .cm-content {
+  padding: 17px 15px;
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing] :is(.zudo-md-heading, .zudo-md-strong) {
+  font-weight: 700;
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing] :is(.zudo-md-heading, .zudo-md-link) {
+  color: var(--zwp-color-accent-strong);
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing] .zudo-md-code {
+  background: var(--zwp-color-soft);
+}
+:is(.zwp-note__editor, .zwp-prefs__sample)[data-spacing] :is(.zudo-md-url, .zudo-md-quote) {
+  color: var(--zwp-color-muted);
 }
