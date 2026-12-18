@@ -489,6 +489,7 @@
   .zwp-details-modal {
     width: min(750px, 95vw);
     max-width: 95vw;
+    margin: auto;
     padding: 0;
     border: 1px solid var(--zwp-color-line);
     border-radius: 16px;

@@ -174,6 +174,13 @@ describe("commitSettingsWithRemoval", () => {
     expect(writes.length).toBeGreaterThan(1);
   });
 
+  it("removes a page icon field entirely with icon: null (アイコンなし)", () => {
+    const { store } = makeStore();
+    expect(findNode(store.project.value.root, "products")?.icon).toBe("package");
+    expect(store.commitPage({ id: "products", icon: null }, { immediate: true })).toEqual({ ok: true });
+    expect(Object.hasOwn(findNode(store.project.value.root, "products")!, "icon")).toBe(false);
+  });
+
   it("leaves data untouched when the final result would be invalid", () => {
     const { store, writes } = makeStore();
     const rows = draftsFromSettings(store.project.value.settings).map((r) => (r.key === "owner" ? { ...r, required: true } : r));

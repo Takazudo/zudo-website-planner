@@ -217,7 +217,7 @@ function PropertyForm(props: FormProps) {
             input = <input ref={ref as never} class="zwp-input" type="number" step="any" placeholder="0" value={text} />;
           }
           return (
-            <label class="zwp-field">
+            <label class="zwp-field zwp-prop-form__value">
               <span class="zwp-field__label">{caption}</span>
               {input}
             </label>
