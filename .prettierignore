@@ -8,3 +8,4 @@ package-lock.json
 **/template/planner/*.json
 apps/docs/src/content/**
 apps/docs/public/**
+apps/demo/snapshot

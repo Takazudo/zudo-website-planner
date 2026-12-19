@@ -22,7 +22,10 @@
     "build:public": "npm run build && node scripts/prepare-public.mjs",
     "check:docs-examples": "node scripts/check-docs-examples.mjs",
     "docs:dev": "npm --prefix apps/docs run dev",
-    "docs:build": "npm --prefix apps/docs run build && npm --prefix apps/docs run check:dist"
+    "docs:build": "npm --prefix apps/docs run build && npm --prefix apps/docs run check:dist",
+    "demo:snapshot:crawl": "NODE_USE_ENV_PROXY=1 node scripts/demo-snapshot/crawl.mjs",
+    "demo:snapshot": "npm run build:package && node scripts/demo-snapshot/generate.mjs",
+    "demo:snapshot:check": "npm run build:package && node scripts/demo-snapshot/generate.mjs --check"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

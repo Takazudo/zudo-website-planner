@@ -21,7 +21,7 @@ npm run validate  # planner/sitemap.json の検証
 npm run build     # 閲覧用の静的サイトを出力
 ```
 
-`--sample zzmod` を付けると、25ページの zzmod サンプルと10ページのガイドサンプルが入ります。既存のファイルは上書きしません。生成されたプロジェクトには、AI エージェント向けの `AGENTS.md`、`.agents/skills/plan-sitemap/SKILL.md`、スキーマ、アイコン ID 一覧が含まれます。
+`--sample zzmod` を付けると、25ページの zzmod サンプルと10ページのガイドサンプルが入ります (公開デモの全ページ版とは別の軽いサンプルです)。既存のファイルは上書きしません。生成されたプロジェクトには、AI エージェント向けの `AGENTS.md`、`.agents/skills/plan-sitemap/SKILL.md`、スキーマ、アイコン ID 一覧が含まれます。
 
 ## リポジトリ構成
 
@@ -29,7 +29,7 @@ npm run build     # 閲覧用の静的サイトを出力
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `packages/zudo-website-planner`        | アプリ本体、データモデル、スキーマ、ZFB プリセット、`zudo-website-planner` CLI (`validate`, `icons`) |
 | `packages/create-zudo-website-planner` | `npm create` 用の初期化パッケージとテンプレート                                                      |
-| `apps/demo`                            | 公開デモ (zzmod サンプル)                                                                            |
+| `apps/demo`                            | 公開デモ。Takazudo Modular の全公開ページ ([データの作り方](docs/demo-snapshot.md))                  |
 | `apps/docs`                            | ドキュメントサイト (zudo-doc、英語と日本語。Node 26、独自の package-lock.json)                       |
 | `docs/`                                | [アーキテクチャ](docs/architecture.md)、[デプロイ](docs/deployment.md)、[リリース](docs/release.md)  |
 
