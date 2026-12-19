@@ -228,3 +228,27 @@ test.describe("floating window parking", () => {
     await expect.poll(async () => (await mapSnapshot(page)).camera).not.toBe(base.camera);
   });
 });
+
+// R07: stage resizes refit only while the camera is still auto-fitted; undocking keeps it.
+test("stage resizes refit an auto-fitted map and keep a moved one", async ({ page }) => {
+  const cam = async () => (await mapSnapshot(page)).camera;
+  const initial = await cam();
+  await page.keyboard.press("Alt+1");
+  await page.waitForTimeout(150);
+  expect(await cam(), "undocking keeps the camera").toBe(initial);
+  await page.keyboard.press("Alt+3");
+  await expect.poll(cam, { message: "docking at the bottom refits" }).not.toBe(initial);
+  await page.keyboard.press("Alt+2");
+  await expect.poll(cam, { message: "docking right refits back" }).toBe(initial);
+
+  const surface = (await page.locator(".zwp-map__surface").boundingBox())!;
+  await drag(page, { x: surface.x + 200, y: surface.y + 300 }, { x: surface.x + 260, y: surface.y + 340 }, 6);
+  const panned = await cam();
+  expect(panned).not.toBe(initial);
+  await page.keyboard.press("Alt+3");
+  await page.waitForTimeout(150);
+  expect(await cam(), "a panned camera survives docking").toBe(panned);
+  await page.getByRole("button", { name: "サイトツリーの表示切替" }).click();
+  await page.waitForTimeout(150);
+  expect(await cam(), "and panel toggles").toBe(panned);
+});
