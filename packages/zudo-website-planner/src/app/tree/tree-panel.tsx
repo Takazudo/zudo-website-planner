@@ -5,12 +5,23 @@ import { mapState, nodeName, type MapState } from "../map/map-state.js";
 import { ExtraGlyph } from "../map/map-glyphs.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
-import { highlight, searchTree, treeBranchIds, treeState, type SearchMatch, type TreeState } from "./tree-state.js";
+import {
+  broaderScope,
+  highlight,
+  scopeForSelection,
+  scopeRoot,
+  searchTree,
+  treeBranchIds,
+  treeState,
+  type SearchMatch,
+  type TreeState,
+} from "./tree-state.js";
 
 interface TreeContext {
   store: PlannerStore;
   map: MapState;
   tree: TreeState;
+  focusScope(id: string): void;
 }
 
 const isTyping = (target: EventTarget | null) =>
@@ -47,7 +58,6 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
   const branch = computed(() => kids.value.length > 0);
   const expanded = computed(() => !tree.closed.value.has(id));
   const showKids = computed(() => branch.value && expanded.value);
-  const collapsed = computed(() => !expanded.value);
   const active = computed(() => store.selectedId.value === id);
   const rowClass = computed(
     () => "zwp-tree__row" + (branch.value ? " zwp-tree__row--branch" : "") + (active.value ? " zwp-tree__row--active" : ""),
@@ -60,28 +70,13 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
   const expandedAttr = computed(() => (expanded.value ? "true" : "false"));
   const foldLabel = computed(() => item.value.title + "の下層");
   const icon = computed(() => item.value.icon);
+  const isScopeRoot = depth === 0;
+  const focusLabel = computed(() =>
+    isScopeRoot ? "すでに「" + name.value + "」だけを表示しています" : "サイドバーに「" + name.value + "」だけを表示",
+  );
   return (
-    <>
+    <div class="zwp-tree__item" style={{ "--zwp-tree-depth": depth }}>
       <div class={rowClass} data-tree-id={id}>
-        <Show when={branch} fallback={() => <span class="zwp-tree__indent" />}>
-          {() => (
-            <button
-              type="button"
-              class="zwp-tree__fold"
-              tabindex={-1}
-              aria-label={foldLabel}
-              aria-expanded={expandedAttr}
-              on:click={() => tree.toggle(id)}
-            >
-              <span class="zwp-tree__fold-icon" hidden={collapsed}>
-                <Glyph store={store} name="chevron-down" />
-              </span>
-              <span class="zwp-tree__fold-icon" hidden={expanded}>
-                <Glyph store={store} name="chevron-right" />
-              </span>
-            </button>
-          )}
-        </Show>
         <button
           type="button"
           class="zwp-tree__entry"
@@ -94,6 +89,35 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
           <span class="zwp-ellipsis">{name}</span>
         </button>
         <Show when={showCount}>{() => <span class="zwp-tree__count">{count}</span>}</Show>
+        <Show when={branch}>
+          {() => (
+            <>
+              <button
+                type="button"
+                class="zwp-tree__focus"
+                aria-label={focusLabel}
+                title={isScopeRoot ? "すでにここだけを表示しています" : "ここだけを表示"}
+                aria-disabled={isScopeRoot ? "true" : null}
+                tabindex={isScopeRoot ? -1 : null}
+                on:click={() => {
+                  if (!isScopeRoot) ctx.focusScope(id);
+                }}
+              >
+                <ExtraGlyph name="focus-frame" />
+              </button>
+              <button
+                type="button"
+                class="zwp-tree__fold"
+                tabindex={-1}
+                aria-label={foldLabel}
+                aria-expanded={expandedAttr}
+                on:click={() => tree.toggle(id)}
+              >
+                <Glyph store={store} name="chevron-right" />
+              </button>
+            </>
+          )}
+        </Show>
       </div>
       <Show when={showKids}>
         {() => (
@@ -102,7 +126,7 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
           </div>
         )}
       </Show>
-    </>
+    </div>
   );
 }
 
@@ -117,7 +141,6 @@ function SearchRow(props: { ctx: TreeContext; match: SearchMatch; query: string 
   const titleHidden = name === node.title || !match.titleMatch;
   return (
     <div class={rowClass} data-tree-id={node.id}>
-      <span class="zwp-tree__indent" />
       <button
         type="button"
         class="zwp-tree__entry"
@@ -145,22 +168,22 @@ function SearchRow(props: { ctx: TreeContext; match: SearchMatch; query: string 
   );
 }
 
-function SearchResults(props: { ctx: TreeContext }) {
+function SearchResults(props: { ctx: TreeContext; root: ReadonlySignal<PlannerNode> }) {
   const { ctx } = props;
   const { store, map } = ctx;
   // Rebuilt per query and name setting; selection updates inside stay live.
   const results = computed(() => [
     {
-      key: [store.activeFile.value, store.query.value.trim(), map.view.value.full].join("\u0000"),
+      key: [store.activeFile.value, props.root.value.id, store.query.value.trim(), map.view.value.full].join("\u0000"),
       query: store.query.value.trim(),
-      project: store.project.value,
+      root: props.root.value,
     },
   ]);
   return (
     <For each={results} by={(entry) => entry.key}>
       {(entry) => {
-        const { query, project } = entry.value;
-        const matches = searchTree(project.root, query);
+        const { query, root } = entry.value;
+        const matches = searchTree(root, query);
         if (!matches.length) return <p class="zwp-tree__empty">一致するページがありません</p>;
         return matches.map((match) => <SearchRow ctx={ctx} match={match} query={query} />);
       }}
@@ -189,26 +212,60 @@ export function TreePanel(props: { store: PlannerStore }) {
   const scope = getScope();
   const map = mapState(store);
   const tree = treeState(store);
-  const ctx: TreeContext = { store, map, tree };
   const listRef: { current: HTMLElement | null } = { current: null };
   const inputRef: { current: HTMLInputElement | null } = { current: null };
 
+  const visibleRoot = computed(() => scopeRoot(store.project.value.root, tree.scope.value));
+  const narrowed = computed(() => visibleRoot.value !== store.project.value.root);
   const searching = computed(() => store.query.value.trim() !== "");
-  const roots = computed(() => [store.project.value.root]);
-  const branches = computed(() => treeBranchIds(store.project.value.root));
-  const anyClosed = computed(() => tree.closed.value.size > 0);
+  const roots = computed(() => [visibleRoot.value]);
+  const branches = computed(() => treeBranchIds(visibleRoot.value));
+  const foldable = computed(() => [visibleRoot.value.id, ...branches.value]);
+  const anyClosed = computed(() => foldable.value.some((id) => tree.closed.value.has(id)));
   const foldDisabled = computed(() => searching.value || branches.value.length === 0);
   const foldTitle = computed(() => (anyClosed.value ? "ツリーをすべて展開" : "ツリーを折りたたむ"));
   const pageCount = computed(() => projectStats(store.project.value).pages + " ページ");
   const depthCount = computed(() => projectStats(store.project.value).depth + " 階層");
 
-  // Reveal the selection: open its ancestors and scroll its row into view.
+  const focusEntryOf = (id: string) =>
+    void flush().then(() => {
+      if (scope.abortSignal.aborted) return;
+      listRef.current?.querySelector<HTMLElement>(`[data-tree-entry="${CSS.escape(id)}"]`)?.focus();
+    });
+  const openRow = (id: string) => {
+    if (!tree.closed.value.has(id)) return;
+    const next = new Set(tree.closed.value);
+    next.delete(id);
+    tree.setClosed(next);
+  };
+  const ctx: TreeContext = {
+    store,
+    map,
+    tree,
+    focusScope(id) {
+      openRow(id);
+      tree.setScope(id);
+      focusEntryOf(id);
+    },
+  };
+  const broaden = () => {
+    const previous = visibleRoot.value.id;
+    const next = broaderScope(store.project.value.root, tree.scope.value);
+    openRow(scopeRoot(store.project.value.root, next).id);
+    tree.setScope(next);
+    focusEntryOf(previous);
+  };
+
+  // Reveal the selection: widen the scope to contain it, open its ancestors and scroll its row into view.
   let lastRevealed = "";
   scope.effect(() => {
     const id = store.selectedId.value;
     const entry = store.index.value.get(id);
     if (!entry || id === lastRevealed) return;
     lastRevealed = id;
+    const project = store.project.value.root;
+    const wider = scopeForSelection(project, tree.scope.value, id);
+    if (wider !== tree.scope.value) tree.setScope(wider);
     const closed = tree.closed.value;
     const blocked = entry.ancestry.slice(0, -1).filter((a) => closed.has(a));
     if (blocked.length) {
@@ -281,7 +338,12 @@ export function TreePanel(props: { store: PlannerStore }) {
           title={foldTitle}
           aria-label={foldTitle}
           disabled={foldDisabled}
-          on:click={() => tree.setClosed(new Set(anyClosed.value ? [] : branches.value))}
+          on:click={() => {
+            const next = new Set(tree.closed.value);
+            if (anyClosed.value) foldable.value.forEach((id) => next.delete(id));
+            else branches.value.forEach((id) => next.add(id));
+            tree.setClosed(next);
+          }}
         >
           <span class="zwp-tree__fold-all-icon" hidden={computed(() => !anyClosed.value)}>
             <ExtraGlyph name="expand-all" />
@@ -316,9 +378,19 @@ export function TreePanel(props: { store: PlannerStore }) {
         />
         <kbd class="zwp-tree__kbd">/</kbd>
       </label>
+      <Show when={narrowed}>
+        {() => (
+          <div class="zwp-tree__broaden">
+            <button type="button" class="zwp-tree__broaden-button" on:click={broaden}>
+              <span aria-hidden="true">↑</span>
+              ツリーを広げる
+            </button>
+          </div>
+        )}
+      </Show>
       <nav class="zwp-tree__list" id="zwp-tree-list" aria-label="ページ一覧" ref={listRef} on:keydown={onListKey}>
         <Show when={searching} fallback={() => <TreeRows ctx={ctx} nodes={roots} depth={0} />}>
-          {() => <SearchResults ctx={ctx} />}
+          {() => <SearchResults ctx={ctx} root={visibleRoot} />}
         </Show>
       </nav>
       <div class="zwp-tree__foot">
