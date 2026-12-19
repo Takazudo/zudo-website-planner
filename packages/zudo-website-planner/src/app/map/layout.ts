@@ -335,3 +335,20 @@ export function minimapViewport(camera: Camera, box: Size, stage: Size): { x: nu
 export function centerOn(camera: Camera, point: Point, view: Viewport): Camera {
   return { scale: camera.scale, x: view.cx - point.x * camera.scale, y: view.cy - point.y * camera.scale };
 }
+
+/** What a stage resize does to the camera (R07 workspace ResizeObserver). */
+export interface StageResize {
+  /** The camera is still the automatic fit: no pan, zoom, reveal or minimap jump since. */
+  autoFit: boolean;
+  /** The drawer breakpoint was crossed: the view returns to auto-fit. */
+  compactChanged: boolean;
+  /** This resize comes from undocking the details panel to float or minimized. */
+  undocking: boolean;
+  compact: boolean;
+}
+
+export function stageResizeAction(resize: StageResize): { autoFit: boolean; refit: boolean } {
+  const autoFit = resize.autoFit || resize.compactChanged;
+  if (resize.undocking && !resize.compact) return { autoFit, refit: false };
+  return { autoFit, refit: autoFit };
+}

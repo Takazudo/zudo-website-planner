@@ -11,6 +11,7 @@ import {
   fitCamera,
   minimapViewport,
   revealCamera,
+  stageResizeAction,
   viewportFor,
   zoomCamera,
   type Camera,
@@ -222,7 +223,8 @@ export function MapStage(props: { store: PlannerStore }) {
   let lastOrientation = "";
   let pendingReveal: string | null = null;
   let anchorId: string | null = null;
-  let windowResized = false;
+  // Set when the details panel leaves a docked mode: the canvas it uncovers keeps the current camera (R07).
+  let undocking = false;
 
   const viewport = () => {
     const el = rootRef.current;
@@ -287,6 +289,18 @@ export function MapStage(props: { store: PlannerStore }) {
 
   scope.effect(() => {
     map.ensure(store.activeFile.value);
+  });
+
+  let lastDock = store.dock.value;
+  scope.effect(() => {
+    const dock = store.dock.value;
+    const previous = lastDock;
+    lastDock = dock;
+    if (!store.rightOpen.value || (previous !== "right" && previous !== "bottom")) return;
+    if (dock !== "float" && dock !== "minimized") return;
+    undocking = true;
+    // Only the resize this undock causes is exempt; forget the mark if no resize follows.
+    requestAnimationFrame(() => requestAnimationFrame(() => (undocking = false)));
   });
 
   // Selection from anywhere: open the map path to it, then reveal it if it is off screen.
@@ -366,21 +380,23 @@ export function MapStage(props: { store: PlannerStore }) {
     });
     fonts?.addEventListener("loadingdone", bumpFonts);
 
-    const onWindowResize = () => {
-      windowResized = true;
-    };
-    window.addEventListener("resize", onWindowResize);
+    let compact = globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false;
     const observer = new ResizeObserver(() => {
       const w = root.clientWidth;
       const h = root.clientHeight;
       if (w === stageNow.w && h === stageNow.h) return;
       stageNow = { w, h };
       stage.value = stageNow;
+      const nowCompact = globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false;
+      // While the camera is still auto-fitted, any stage resize (window, panel toggle, dock,
+      // splitter) refits; once the user has panned or zoomed the camera is kept.
+      const action = stageResizeAction({ autoFit: map.autoFit, compactChanged: nowCompact !== compact, undocking, compact: nowCompact });
+      undocking = false;
+      compact = nowCompact;
+      map.autoFit = action.autoFit;
       const isNarrow = window.innerWidth <= NARROW_SCREEN;
       if (isNarrow !== narrow.value) narrow.value = isNarrow;
-      // Panel docking, floating and hiding keep the camera; only a window resize may refit.
-      if (windowResized && map.autoFit && current) writeCamera(autoCamera(current, viewport(), selectedNow, isNarrow));
-      windowResized = false;
+      if (action.refit && current) writeCamera(autoCamera(current, viewport(), selectedNow, isNarrow));
     });
     observer.observe(root);
 
@@ -457,7 +473,6 @@ export function MapStage(props: { store: PlannerStore }) {
 
     return () => {
       fonts?.removeEventListener("loadingdone", bumpFonts);
-      window.removeEventListener("resize", onWindowResize);
       observer.disconnect();
       surface.removeEventListener("wheel", onWheel);
       surface.removeEventListener("pointerdown", onPointerDown);
@@ -524,7 +539,7 @@ export function MapStage(props: { store: PlannerStore }) {
       <Minimap ctx={ctx} camera={camera} stage={stage} onJump={(point) => setCamera(centerOn(cam, point, viewport()))} />
       <div class="zwp-map__float zwp-zoom" role="group" aria-label="拡大縮小">
         <button type="button" class="zwp-icon-button" title="縮小" aria-label="縮小" on:click={() => zoomBy(1 / 1.2)}>
-          <Glyph store={store} name="minus" />
+          <Glyph store={store} name="minus" class="zwp-zoom__step" />
         </button>
         <button
           type="button"
@@ -538,7 +553,7 @@ export function MapStage(props: { store: PlannerStore }) {
           {scaleText}
         </button>
         <button type="button" class="zwp-icon-button" title="拡大" aria-label="拡大" on:click={() => zoomBy(1.2)}>
-          <Glyph store={store} name="plus" />
+          <Glyph store={store} name="plus" class="zwp-zoom__step" />
         </button>
         <i class="zwp-sep" />
         <button type="button" class="zwp-icon-button" title="全体を表示" aria-label="全体を表示" on:click={fit}>
