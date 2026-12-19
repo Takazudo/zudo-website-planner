@@ -132,6 +132,17 @@ test.describe("focusing a branch", () => {
     await query.fill("oxi");
     const ids = () => page.locator(".zwp-tree__row--result").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.treeId));
     expect(await ids()).toContain("brand-oxi");
+    await query.fill("商品");
+    const active = page.locator(".zwp-tree__row--result.zwp-tree__row--active .zwp-tree__entry");
+    await expect(active).toHaveCount(1);
+    const color = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).color);
+    expect(await color(".zwp-tree__row--result.zwp-tree__row--active .zwp-tree__entry")).toBe(
+      await color(".zwp-tree__row--result.zwp-tree__row--active .zwp-tree__icon"),
+    );
     await query.fill("");
     await focusButton(page, "guides").click();
     await query.fill("oxi");

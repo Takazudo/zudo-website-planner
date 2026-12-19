@@ -262,7 +262,7 @@
   .zwp-tree__row--result {
     padding-block: 5px;
   }
-  .zwp-tree__row--result .zwp-tree__entry {
+  .zwp-tree__row--result:not(.zwp-tree__row--active) .zwp-tree__entry {
     color: var(--zwp-color-fg);
   }
   .zwp-tree__result {
