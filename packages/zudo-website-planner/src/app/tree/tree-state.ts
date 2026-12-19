@@ -60,11 +60,49 @@ export function treeBranchIds(root: PlannerNode): string[] {
   return out;
 }
 
+/** Root-to-node chain of the page with this id, or null when the tree has no such page. */
+export function nodeTrail(root: PlannerNode, id: string): PlannerNode[] | null {
+  if (root.id === id) return [root];
+  for (const child of root.children ?? []) {
+    const trail = nodeTrail(child, id);
+    if (trail) return [root, ...trail];
+  }
+  return null;
+}
+
+/** The node the narrowed sidebar shows as its only root; the whole tree when the scope is unset or gone. */
+export function scopeRoot(root: PlannerNode, scope: string | null): PlannerNode {
+  if (scope === null) return root;
+  return nodeTrail(root, scope)?.at(-1) ?? root;
+}
+
+/** The scope one level above the current one; null once that reaches the project root. */
+export function broaderScope(root: PlannerNode, scope: string | null): string | null {
+  if (scope === null) return null;
+  const trail = nodeTrail(root, scope);
+  if (!trail || trail.length <= 2) return null;
+  return trail[trail.length - 2]!.id;
+}
+
+/** The narrowest scope at or above the current one whose subtree contains the selected page. */
+export function scopeForSelection(root: PlannerNode, scope: string | null, selected: string): string | null {
+  const scopeTrail = scope === null ? null : nodeTrail(root, scope);
+  if (!scopeTrail) return null;
+  const selectedTrail = nodeTrail(root, selected);
+  if (!selectedTrail) return scope;
+  let shared = 0;
+  while (shared < scopeTrail.length && scopeTrail[shared]!.id === selectedTrail[shared]?.id) shared++;
+  return shared <= 1 ? null : scopeTrail[shared - 1]!.id;
+}
+
 export interface TreeState {
   /** Collapsed rows of the active project's tree; independent of the map. */
   closed: ReadonlySignal<ReadonlySet<string>>;
   setClosed(closed: ReadonlySet<string>): void;
   toggle(id: string): void;
+  /** Id of the branch the sidebar is narrowed to, or null for the whole tree. */
+  scope: ReadonlySignal<string | null>;
+  setScope(scope: string | null): void;
 }
 
 const states = new WeakMap<PlannerStore, TreeState>();
@@ -75,6 +113,8 @@ export function treeState(store: PlannerStore): TreeState {
   if (existing) return existing;
   const byFile = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
   const closed = computed(() => byFile.value.get(store.activeFile.value) ?? EMPTY);
+  const scopeByFile = signal<ReadonlyMap<string, string | null>>(new Map());
+  const scope = computed(() => scopeByFile.value.get(store.activeFile.value) ?? null);
   const state: TreeState = {
     closed,
     setClosed(next) {
@@ -87,6 +127,12 @@ export function treeState(store: PlannerStore): TreeState {
       if (next.has(id)) next.delete(id);
       else next.add(id);
       state.setClosed(next);
+    },
+    scope,
+    setScope(next) {
+      const map = new Map(scopeByFile.value);
+      map.set(store.activeFile.value, next);
+      scopeByFile.value = map;
     },
   };
   states.set(store, state);

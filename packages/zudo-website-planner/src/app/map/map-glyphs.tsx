@@ -1,14 +1,16 @@
 /**
  * Interface glyphs that zudo-icons does not provide (fold-all arrows, the
- * horizontal and vertical trees, the circled chevron of select properties),
+ * horizontal and vertical trees, the circled chevron of select properties,
+ * the focus frame of tree branches),
  * drawn in the rounded family's stroke style. Decorative.
  */
-export type ExtraGlyphName = "collapse-all" | "expand-all" | "layout-horizontal" | "layout-vertical" | "circle-chevron";
+export type ExtraGlyphName = "collapse-all" | "expand-all" | "layout-horizontal" | "layout-vertical" | "circle-chevron" | "focus-frame";
 
 const PATHS: Record<ExtraGlyphName, string> = {
   "circle-chevron": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM8 11l4 4 4-4",
   "collapse-all": "M7 3l5 5 5-5M7 21l5-5 5 5M4 12h16",
   "expand-all": "M7 8l5-5 5 5M7 16l5 5 5-5M4 12h16",
+  "focus-frame": "M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3",
   "layout-horizontal":
     "M2 10a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zM16 4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM16 16a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM8 12h4m4-6h-4v12h4",
   "layout-vertical":
