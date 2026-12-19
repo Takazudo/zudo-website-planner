@@ -16,5 +16,5 @@
     "vim": false,
     "delay": 1
   },
-  "projects": [{ "file": "planner/sitemap.json" }, { "file": "planner/guides.json" }]
+  "projects": [{ "file": "planner/sitemap.json" }, { "file": "planner/sitemap-en.json" }, { "file": "planner/guides.json" }]
 }

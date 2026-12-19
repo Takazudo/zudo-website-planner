@@ -6,21 +6,27 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-export const DEMO_ROOT = join(REPO_ROOT, "apps/demo");
-export const CONFIG_FILE = join(DEMO_ROOT, "planner.config.json");
-export const SITEMAP_FILE = join(DEMO_ROOT, "planner/sitemap.json");
+/**
+ * The published and local suites run against a compact fixture site (the original 25-page zzmod
+ * sample and the guides sample) so their assertions do not depend on the full public demo data in
+ * apps/demo, which tests/e2e/demo covers separately.
+ */
+export const SITE_DIR = "tests/e2e/fixture-site";
+export const SITE_ROOT = join(REPO_ROOT, SITE_DIR);
+export const CONFIG_FILE = join(SITE_ROOT, "planner.config.json");
+export const SITEMAP_FILE = join(SITE_ROOT, "planner/sitemap.json");
 const BACKUP_DIR = join(tmpdir(), "zwp-e2e-backup-" + createHash("sha1").update(REPO_ROOT).digest("hex").slice(0, 10));
 
-/** Repo-relative demo files the local suite may write through the dev API. */
+/** Repo-relative fixture files the local suite may write through the dev API. */
 export function plannerFiles(): string[] {
-  const planner = readdirSync(join(DEMO_ROOT, "planner"))
+  const planner = readdirSync(join(SITE_ROOT, "planner"))
     .filter((name) => name.endsWith(".json"))
-    .map((name) => `apps/demo/planner/${name}`);
-  return ["apps/demo/planner.config.json", ...planner];
+    .map((name) => `${SITE_DIR}/planner/${name}`);
+  return [`${SITE_DIR}/planner.config.json`, ...planner];
 }
 
 export function backupPlannerFiles(): void {
-  mkdirSync(join(BACKUP_DIR, "apps/demo/planner"), { recursive: true });
+  mkdirSync(join(BACKUP_DIR, SITE_DIR, "planner"), { recursive: true });
   for (const file of plannerFiles()) copyFileSync(join(REPO_ROOT, file), join(BACKUP_DIR, file));
 }
 
@@ -42,7 +48,7 @@ export function restorePlannerFiles(): boolean {
 }
 
 export function gitDirtyPlannerFiles(): string {
-  return execFileSync("git", ["status", "--porcelain", "--", "apps/demo/planner.config.json", "apps/demo/planner"], {
+  return execFileSync("git", ["status", "--porcelain", "--", `${SITE_DIR}/planner.config.json`, `${SITE_DIR}/planner`], {
     cwd: REPO_ROOT,
     encoding: "utf8",
   }).trim();

@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@takazudo/zfb/zudo-react",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "@takazudo/zudo-website-planner/app": ["../../../packages/zudo-website-planner/src/app/index.ts"],
+      "@takazudo/zudo-website-planner/page": ["../../../packages/zudo-website-planner/src/app/page.tsx"]
+    }
+  },
+  "include": ["pages", "components", "zfb.config.ts"]
+}

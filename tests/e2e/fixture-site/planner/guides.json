@@ -1,0 +1,296 @@
+{
+  "version": 2,
+  "name": "Takazudo Modular / ガイド",
+  "settings": {
+    "allowUnknown": true,
+    "properties": [
+      {
+        "key": "series",
+        "label": "シリーズ",
+        "type": "text"
+      },
+      {
+        "key": "episode",
+        "label": "エピソード",
+        "type": "number"
+      },
+      {
+        "key": "sourceUrl",
+        "label": "記事URL",
+        "type": "url"
+      },
+      {
+        "key": "tags",
+        "label": "関連ワード",
+        "type": "json"
+      }
+    ]
+  },
+  "root": {
+    "id": "guides",
+    "title": "ガイド",
+    "path": "/guides/",
+    "icon": "book-open",
+    "props": [
+      {
+        "key": "sourceUrl",
+        "value": "https://takazudomodular.com/guides/"
+      }
+    ],
+    "body": "モジュラーシンセや周辺機器の使い方を、製品別の連載から探せるガイドの入口。\n\n## ページ構成\n- ガイドの紹介\n- 絞り込み\n- シリーズ別の記事一覧",
+    "children": [
+      {
+        "id": "leqa-guide-ep1",
+        "title": "4ms LEQAガイド EP.1: 公式チュートリアルで見るステレオ幅・EQ・コンプレッサー",
+        "label": "4ms LEQA EP.1",
+        "path": "/guides/leqa-guide-ep1/",
+        "props": [
+          {
+            "key": "series",
+            "value": "4ms LEQAガイド"
+          },
+          {
+            "key": "episode",
+            "value": 1
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/leqa-guide-ep1/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "4ms",
+              "解説"
+            ]
+          }
+        ],
+        "body": "4ms LEQAガイドシリーズ EP.1です。公式チュートリアル動画に沿って、ステレオ幅プロセッサー、4バンドEQ、光学式コンプレッサーという3つのセクションの機能と操作を解説します。\n\n## ページ構成\n- 全体構成\n- ステレオ幅プロセッサー\n- EQセクション\n- コンプレッサーセクション\n- EQとコンプレッサーのルーティング\n- パッチ例\n- Leveling EQ Amplifier 商品詳細"
+      },
+      {
+        "id": "mordax-data-guide-ep1",
+        "title": "Mordax DATA 解説 EP.1: モジュール概要とオシロスコープ",
+        "label": "DATA EP.1",
+        "path": "/guides/mordax-data-guide-ep1/",
+        "props": [
+          {
+            "key": "series",
+            "value": "Mordax DATA 解説"
+          },
+          {
+            "key": "episode",
+            "value": 1
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/mordax-data-guide-ep1/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "Mordax",
+              "解説"
+            ]
+          }
+        ],
+        "body": "Mordax DATAの解説シリーズ EP.1です。複数の計測・信号生成機能を1台に収めたマルチファンクションモジュールの全体像と、ベンチオシロスコープを再現したオシロスコーププログラムの操作（チャンネル表示、AC/DCカップリング、トリガー、タイムスケール、カーソル測定、4チャンネルでのCV経路の可視化）を解説します。\n\n## ページ構成\n- Mordax DATAとは\n- オシロスコープの基本\n- 4チャンネルの表示（スケールとポジション）\n- AC / DC カップリング\n- トリガー（レベルとエッジ）\n- タイムスケール（横軸）\n- RUN / STOP\n- カーソルによる測定\n- 4チャンネルでCV・オーディオ経路を可視化する\n- Mordax DATA 商品詳細"
+      },
+      {
+        "id": "oxi-coral-guide-ep1",
+        "title": "OXI Coral 解説 EP.1: パネルコントロールとMIDIの基本",
+        "label": "OXI Coral EP.1",
+        "path": "/guides/oxi-coral-guide-ep1/",
+        "props": [
+          {
+            "key": "series",
+            "value": "OXI Coral 解説"
+          },
+          {
+            "key": "episode",
+            "value": 1
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep1/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "OXI",
+              "解説"
+            ]
+          }
+        ],
+        "body": "OXI Coralの解説シリーズEP.1。パネル上のエンコーダー、ノブ群の役割と、MIDIの基本的な使い方を解説します。\n\n## ページ構成\n- OXI Coralとは\n- センターエンコーダー\n- プライマリーコントロール\n- セカンダリーコントロール\n- MIDIチャンネルの変更\n- パラメーターのキャッチアップ\n- ヒント\n- OXI Coral 商品詳細"
+      },
+      {
+        "id": "oxi-coral-guide-ep2",
+        "title": "OXI Coral 解説 EP.2: CV制御の基本",
+        "label": "OXI Coral EP.2",
+        "path": "/guides/oxi-coral-guide-ep2/",
+        "props": [
+          {
+            "key": "series",
+            "value": "OXI Coral 解説"
+          },
+          {
+            "key": "episode",
+            "value": 2
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep2/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "OXI",
+              "解説"
+            ]
+          }
+        ],
+        "body": "OXI Coralの解説シリーズEP.2。CV入力の基本的な使い方として、アンプ制御・Attack/Decay制御・フィルターカットオフ制御・ティンバー制御、そしてCVアテニュエーショントリマーについて解説します。\n\n## ページ構成\n- 基本的なパッチ構成\n- アンプ入力へのCVパッチ\n- LFO同士のモジュレーション\n- モジュレーションレーンの活用\n- Attack/DecayのCV制御\n- フィルターカットオフのCV制御\n- ティンバーのCV制御\n- CVアテニュエーショントリマー\n- OXI Coral 商品詳細"
+      },
+      {
+        "id": "oxi-coral-guide-ep3",
+        "title": "OXI Coral 解説 EP.3: ボイスエンジンの探求",
+        "label": "OXI Coral EP.3",
+        "path": "/guides/oxi-coral-guide-ep3/",
+        "props": [
+          {
+            "key": "series",
+            "value": "OXI Coral 解説"
+          },
+          {
+            "key": "episode",
+            "value": 3
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep3/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "OXI",
+              "解説"
+            ]
+          }
+        ],
+        "body": "OXI Coralの解説シリーズEP.3。当時の動画で使われている10種類のシンセエンジンを1つずつ解説します。各エンジンのサウンドキャラクターとコントロールパラメーターを詳しく紹介します。\n\n## ページ構成\n- エンジンの切り替え\n- エンジン1: 2 VCO バーチャルアナログ\n- エンジン2: ウェーブシェイパー\n- エンジン3: 2 OP FM\n- エンジン4: ウェーブテーブル\n- エンジン5: MDO（マルチプル・デチューン・オシレーター）\n- エンジン6: ストリング\n- エンジン7: ハイハット シンセ\n- エンジン8: スネア シンセ\n- エンジン9: バスドラム シンセ\n- エンジン10: ウェーブ プレイヤー\n- 実践的なヒント\n- OXI Coral 商品詳細"
+      },
+      {
+        "id": "oxi-coral-guide-ep4",
+        "title": "OXI Coral 解説 EP.4: MIDIチャンネルの設定",
+        "label": "OXI Coral EP.4",
+        "path": "/guides/oxi-coral-guide-ep4/",
+        "props": [
+          {
+            "key": "series",
+            "value": "OXI Coral 解説"
+          },
+          {
+            "key": "episode",
+            "value": 4
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep4/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "OXI",
+              "解説"
+            ]
+          }
+        ],
+        "body": "OXI Coral解説シリーズ EP.4です。ポリフォニックのデフォルト設定から始まり、全ボイス一括でのMIDIチャンネル変更、さらにボイスごとに異なるMIDIチャンネルを割り当ててパートを分割する方法まで解説します。\n\n## ページ構成\n- デフォルトのMIDIチャンネル設定\n- MIDIチャンネルの変更方法\n- ボイスごとのMIDIチャンネル設定\n- 実践的な活用例\n- OXI Coral 商品詳細"
+      },
+      {
+        "id": "oxi-coral-guide-ep5",
+        "title": "OXI Coral 解説 EP.5: ボイスセットアップとマルチティンバー",
+        "label": "OXI Coral EP.5",
+        "path": "/guides/oxi-coral-guide-ep5/",
+        "props": [
+          {
+            "key": "series",
+            "value": "OXI Coral 解説"
+          },
+          {
+            "key": "episode",
+            "value": 5
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep5/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "OXI",
+              "解説"
+            ]
+          }
+        ],
+        "body": "OXI Coralガイドシリーズ EP.5です。8つのボイスを複数のパートに分割してコード、ベース、ドラム、リードを組み合わせたマルチティンバーセットアップの構築方法と、CVモジュレーションおよびSDカードへの保存方法を解説します。\n\n## ページ構成\n- マルチパート構成の考え方\n- ボイスの選択とパートの作成\n- ベースサウンドの調整\n- ドラムパートの追加\n- MIDIによるCCモジュレーション\n- リードメロディーの追加\n- CVモジュレーションの割り当て\n- SDカードへの保存と読み込み\n- ヒント\n- OXI Coral 商品詳細"
+      },
+      {
+        "id": "oxi-coral-guide-ep6",
+        "title": "OXI Coral 解説 EP.6: Configuratorアプリの活用",
+        "label": "OXI Coral EP.6",
+        "path": "/guides/oxi-coral-guide-ep6/",
+        "props": [
+          {
+            "key": "series",
+            "value": "OXI Coral 解説"
+          },
+          {
+            "key": "episode",
+            "value": 6
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep6/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "OXI",
+              "解説"
+            ]
+          }
+        ],
+        "body": "OXI Coralガイドシリーズ EP.6です。PCブラウザから使える公式Configuratorアプリを使って、ファームウェアの選択からマルチパートプリセットの作成・保存・SDカードへの書き込みまでの手順を解説します。ドラムマシンセットアップの実例も紹介します。\n\n## ページ構成\n- Configuratorアプリとは\n- ファームウェアバージョンの選択\n- ボイスのパート割り当て\n- サウンドエンジンの設定\n- プリセットの保存\n- 設定ファイル（Options）のカスタマイズ\n- SDカードへの書き込みと読み込み\n- ドラムマシンのセットアップ\n- ヒント\n- OXI Coral 商品詳細"
+      },
+      {
+        "id": "oxi-coral-guide-ep7",
+        "title": "OXI Coral 解説 EP.7: MetaとのCVパッチング",
+        "label": "OXI Coral EP.7",
+        "path": "/guides/oxi-coral-guide-ep7/",
+        "props": [
+          {
+            "key": "series",
+            "value": "OXI Coral 解説"
+          },
+          {
+            "key": "episode",
+            "value": 7
+          },
+          {
+            "key": "sourceUrl",
+            "value": "https://takazudomodular.com/guides/oxi-coral-guide-ep7/"
+          },
+          {
+            "key": "tags",
+            "value": [
+              "OXI",
+              "解説"
+            ]
+          }
+        ],
+        "body": "OXI Coralガイドシリーズ EP.7です。CoralとMetaを組み合わせたゼロからのパッチ構築を解説します。Just FriendsやWogglebug、Planarなどの外部モジュールからのCV信号でフィルター、アンプ、エフェクトをモジュレートし、豊かな表情を持つパッチを作る手順を紹介します。\n\n## ページ構成\n- ゼロからのパッチ構築\n- エンジンとシーケンスの調整\n- クロッキングシステムの接続\n- エフェクトの設定\n- CVモジュレーション: フィルター\n- CVモジュレーション: アンプ\n- Planarによるエフェクトモジュレーション\n- 完成したパッチのパフォーマンス\n- OXI Coral 商品詳細"
+      }
+    ]
+  }
+}
