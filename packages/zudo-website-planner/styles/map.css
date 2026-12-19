@@ -58,7 +58,7 @@
     border: 1.4px solid var(--zwp-color-border);
     border-radius: 10px;
     background: var(--zwp-color-surface);
-    box-shadow: var(--zwp-shadow-raised);
+    box-shadow: var(--zwp-node-shadow);
   }
   .zwp-node:hover {
     border-color: var(--zwp-color-edge);
@@ -68,13 +68,13 @@
   }
   .zwp-map__world--width-max .zwp-node {
     width: max-content;
-    min-width: 140px;
+    min-width: 120px;
     max-width: var(--zwp-map-node-width);
   }
   .zwp-map__world--width-auto .zwp-node {
     width: max-content;
-    min-width: 140px;
-    max-width: 360px;
+    min-width: 120px;
+    max-width: 2600px;
   }
 
   .zwp-node__card {
@@ -110,15 +110,12 @@
     min-width: 0;
   }
   .zwp-node__label {
-    display: -webkit-box;
-    overflow: hidden;
+    display: block;
     font-size: var(--zwp-text-lg);
     font-weight: 650;
     line-height: 1.45;
     line-break: strict;
     overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
   }
   .zwp-node__path {
     display: block;
@@ -140,12 +137,10 @@
   }
   .zwp-node--chosen,
   .zwp-node--chosen:hover {
-    border-color: var(--zwp-color-accent);
+    border-color: var(--zwp-node-chosen-border);
     background: var(--zwp-color-accent);
     color: var(--zwp-color-accent-fg);
-    box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--zwp-color-accent) 14%, transparent),
-      0 2px 5px color-mix(in srgb, var(--zwp-color-accent-strong) 14%, transparent);
+    box-shadow: var(--zwp-node-chosen-shadow);
   }
   .zwp-node--chosen :is(.zwp-node__icon, .zwp-node__path) {
     color: var(--zwp-color-accent-fg);
@@ -248,7 +243,7 @@
     max-width: calc(100vw - 16px);
     padding: var(--zwp-hsp-md);
     border-radius: 13px;
-    box-shadow: var(--zwp-shadow-overlay);
+    box-shadow: var(--zwp-shadow-pop);
     font-size: var(--zwp-text-base);
     transform: translateX(-50%);
   }

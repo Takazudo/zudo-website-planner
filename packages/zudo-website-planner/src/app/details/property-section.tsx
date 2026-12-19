@@ -28,7 +28,7 @@ export const TYPE_GLYPHS: Record<PropertyType, string> = {
   select: "list",
   number: "calculator",
   boolean: "check",
-  json: "braces",
+  json: "code",
 };
 
 interface RowItem {

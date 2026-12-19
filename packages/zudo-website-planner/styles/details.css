@@ -495,7 +495,7 @@
     border-radius: 16px;
     background: var(--zwp-color-surface);
     color: var(--zwp-color-fg);
-    box-shadow: var(--zwp-shadow-overlay);
+    box-shadow: var(--zwp-shadow-dialog);
   }
   .zwp-details-modal::backdrop {
     background: var(--zwp-backdrop);

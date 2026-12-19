@@ -65,9 +65,6 @@
   .zwp-tree__query::placeholder {
     color: var(--zwp-color-muted);
   }
-  .zwp-tree__query::-webkit-search-cancel-button {
-    display: none;
-  }
   .zwp-tree__kbd {
     min-width: 18px;
     border: 1px solid var(--zwp-color-line);
@@ -160,7 +157,8 @@
   .zwp-tree__row--active:hover {
     background: var(--zwp-color-accent-pale);
   }
-  .zwp-tree__row--active .zwp-tree__entry {
+  /* R07 renders active branch rows at the branch weight; only active leaves turn bold. */
+  .zwp-tree__row--active:not(.zwp-tree__row--branch) .zwp-tree__entry {
     font-weight: 650;
   }
   .zwp-tree__row--active :is(.zwp-tree__icon, .zwp-tree__count, .zwp-tree__fold) {

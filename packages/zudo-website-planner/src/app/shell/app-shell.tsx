@@ -54,7 +54,17 @@ function ProjectSwitcher(props: { store: PlannerStore }) {
 
 function ModeSwitch(props: { store: PlannerStore }) {
   const { store } = props;
-  if (!store.config.allowEdit) return null;
+  if (!store.config.allowEdit) {
+    // R07 keeps the group with only the pressed 閲覧 segment when editing is not allowed.
+    return (
+      <div class="zwp-segmented zwp-mode-locked" role="group" aria-label="操作モード">
+        <span class="zwp-segmented__current" title="閲覧モード">
+          <Glyph store={store} name="eye" />
+          閲覧
+        </span>
+      </div>
+    );
+  }
   const isRead = computed(() => store.viewMode.value === "read");
   const isEdit = computed(() => store.viewMode.value === "edit");
   return (
@@ -172,9 +182,15 @@ export function AppShell(props: { store: PlannerStore }) {
         <i class="zwp-sep zwp-sep--brand" />
         <ProjectSwitcher store={store} />
         <div class="zwp-spacer" />
-        <DataControls store={store} />
-        <ModeSwitch store={store} />
-        <SettingsButton store={store} />
+        <DataControls
+          store={store}
+          between={
+            <>
+              <ModeSwitch store={store} />
+              <SettingsButton store={store} />
+            </>
+          }
+        />
         <ThemeToggle store={store} />
         <i class="zwp-sep" />
         <button

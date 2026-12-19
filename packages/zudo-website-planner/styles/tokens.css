@@ -53,10 +53,15 @@
     --zwp-color-danger: var(--zwp-palette-red-600);
     --zwp-color-success: var(--zwp-palette-green-600);
     --zwp-shadow-raised: 0 1px 2px #1923330a, 0 3px 10px #19233308;
-    --zwp-shadow-overlay: 0 8px 28px #1923331f, 0 2px 6px #1923330f;
-    --zwp-backdrop: #1d1f2459;
+    /* R07 uses the same drawer shade and dialog backdrop in both themes. */
+    --zwp-shade: #191b2350;
+    --zwp-backdrop: #11151d55;
     --zwp-shadow-float: 0 3px 8px #11182810, 0 16px 45px #11182821;
     --zwp-shadow-recall: 0 3px 4px #90341235;
+    /* R07 keeps these shadows in both themes. */
+    --zwp-shadow-pressed: 0 1px 4px #151a2521;
+    --zwp-shadow-pop: 0 5px 24px #17203418;
+    --zwp-shadow-dialog: 0 18px 90px #0003;
   }
 
   :root[data-theme="dark"] {
@@ -75,9 +80,6 @@
     --zwp-color-root: var(--zwp-palette-night-750);
     --zwp-color-danger: var(--zwp-palette-red-300);
     --zwp-color-success: var(--zwp-palette-green-300);
-    --zwp-shadow-raised: 0 1px 2px #0000002e, 0 3px 10px #00000024;
-    --zwp-shadow-overlay: 0 10px 32px #00000066, 0 2px 6px #00000040;
-    --zwp-backdrop: #0000008c;
   }
 
   /* Scale tokens: spacing (horizontal/vertical), type, radius, layers. */
@@ -118,6 +120,10 @@
     --zwp-left-width: clamp(245px, 19.5vw, 312px);
     --zwp-right-width: clamp(300px, 23vw, 380px);
     --zwp-node-width-default: 190px;
+    /* Sitemap node chrome (R07 .node / .node.chosen); unchanged in the dark theme. */
+    --zwp-node-shadow: 0 2px 4px #1820330a, 0 1px 1px #18203308;
+    --zwp-node-chosen-border: #de4d12;
+    --zwp-node-chosen-shadow: 0 0 0 4px #fa612024, 0 2px 5px #b43a1024;
     --zwp-recall-threshold: 32px;
     /* Details panel (R07 inspector.css): docked width, floating corner radius, recall balloon. */
     --zwp-details-right-width: clamp(345px, 26.6vw, 425px);

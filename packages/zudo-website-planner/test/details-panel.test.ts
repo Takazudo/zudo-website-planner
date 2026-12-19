@@ -64,7 +64,7 @@ describe("property display and input", () => {
     expect(valueText("boolean", true)).toBe("はい");
     expect(valueText("boolean", false)).toBe("いいえ");
     expect(valueText("text", "")).toBe("（空欄）");
-    expect(valueText("json", { a: 1 })).toBe('{\n  "a": 1\n}');
+    expect(valueText("json", { a: 1 })).toBe('{"a":1}');
     expect(inputText("json", ["x"], false)).toBe('[\n  "x"\n]');
     expect(inputText("number", 3, false)).toBe("3");
     expect(inputText("boolean", undefined, true)).toBe("true");

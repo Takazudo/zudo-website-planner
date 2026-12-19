@@ -25,11 +25,6 @@
     background: var(--zwp-color-danger);
   }
 
-  .zwp-data-button .zwp-glyph-svg {
-    width: 16px;
-    height: 16px;
-  }
-
   /* Modal dialogs (R07 dialog / .dialogBody). */
   .zwp-dialog {
     width: min(750px, 95vw);
@@ -41,7 +36,7 @@
     border-radius: 16px;
     background: var(--zwp-color-surface);
     color: var(--zwp-color-fg);
-    box-shadow: var(--zwp-shadow-overlay);
+    box-shadow: var(--zwp-shadow-dialog);
   }
   .zwp-dialog::backdrop {
     background: var(--zwp-backdrop);
@@ -224,7 +219,6 @@
       width: 30px;
       padding: 0;
       border: 0;
-      box-shadow: none;
     }
     .zwp-data-button__label {
       display: none;

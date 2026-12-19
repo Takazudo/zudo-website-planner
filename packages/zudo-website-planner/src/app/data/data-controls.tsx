@@ -1,4 +1,4 @@
-import { computed, For, getScope, Show, signal } from "@takazudo/zfb/zudo-react";
+import { computed, For, getScope, Show, signal, type Child } from "@takazudo/zfb/zudo-react";
 import {
   changeSetInstructions,
   createChangeSet,
@@ -50,8 +50,11 @@ function downloadJson(text: string, name: string) {
 
 const COPY_FAILED = "コピーできませんでした。ブラウザの権限を確認してください。";
 
-/** Save status (local), change count (published), the review dialog and the sitemap data dialog. */
-export function DataControls(props: { store: PlannerStore }) {
+/**
+ * Save status (local), change count (published), the review dialog and the sitemap data dialog.
+ * `between` renders between the status and the data button, matching the R07 header order.
+ */
+export function DataControls(props: { store: PlannerStore; between?: Child }) {
   const { store } = props;
   const scope = getScope();
   const local = store.environment === "local";
@@ -85,9 +88,8 @@ export function DataControls(props: { store: PlannerStore }) {
     if (local) {
       switch (status.value) {
         case "conflict":
-          return "ファイルが更新されました";
         case "failed":
-          return "保存に失敗しました";
+          return "保存できません";
         case "saving":
           return "保存中…";
         case "pending":
@@ -135,7 +137,7 @@ export function DataControls(props: { store: PlannerStore }) {
       if (status.value === "conflict")
         return "ファイルが更新されました。このタブの変更はまだ書き込まれていません。JSON を保存するか指示をコピーしてから、ディスクの内容を再読み込みしてください。";
       if (status.value === "failed")
-        return (message ?? "保存に失敗しました。") + " 入力はこのタブに残っています。再試行するか、JSON を保存してください。";
+        return (message ?? "保存に失敗しました。") + " 入力はこのタブに残っています。JSON を保存してから、最新データと照合してください。";
       return count.value ? "ローカルファイルに保存中です。" : "すべての変更をローカルファイルに保存しました。";
     }
     return count.value
@@ -154,7 +156,7 @@ export function DataControls(props: { store: PlannerStore }) {
   };
   const saveUpdated = () => {
     downloadJson(serializeProject(store.project.value), projectFileName(store.project.value.name));
-    reviewFeedback.value = "更新後のJSONを保存しました。";
+    reviewFeedback.value = "JSON を保存しました。";
   };
   const retry = async () => {
     working.value = true;
@@ -296,6 +298,7 @@ export function DataControls(props: { store: PlannerStore }) {
       <button type="button" class={stateClass} hidden={stateHidden} disabled={stateDisabled} title={stateTitle} on:click={openReview}>
         <span aria-live="polite">{stateText}</span>
       </button>
+      {props.between}
       <button type="button" class="zwp-outlined zwp-data-button" title="サイトマップのJSONデータ" on:click={openData}>
         <Glyph store={store} name="code" />
         <span class="zwp-data-button__label">データ</span>
@@ -377,12 +380,12 @@ export function DataControls(props: { store: PlannerStore }) {
               ディスクから再読み込み
             </button>
             <button type="button" class="zwp-outlined" hidden={noChanges} on:click={saveUpdated}>
-              更新後のJSONを保存
+              JSON を保存
             </button>
             <div class="zwp-spacer" />
             <button type="button" class="zwp-primary" hidden={noChanges} on:click={copyInstructions}>
               <Glyph store={store} name="copy" />
-              AI向けの指示をコピー
+              AI に渡す変更をコピー
             </button>
           </div>
         </div>
