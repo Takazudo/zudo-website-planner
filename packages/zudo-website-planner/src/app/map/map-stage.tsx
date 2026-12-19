@@ -40,14 +40,15 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisibleEntry
   const { ctx, item } = props;
   const { store, map } = ctx;
   const id = item.value.id;
-  const isRoot = item.value.parentId === null;
+  // Keyed by page id: the same id can be the root in one project and a child in another.
+  const isRoot = computed(() => item.value.parentId === null);
   const name = computed(() => nodeName(item.value.node, map.view.value.full));
   const title = computed(() => item.value.node.title + "  " + item.value.node.path);
   const accessibleName = computed(() => {
     const node = item.value.node;
     return name.value === node.title ? node.title : name.value + "（" + node.title + "）";
   });
-  const path = computed(() => relativePath(item.value.node.path, isRoot));
+  const path = computed(() => relativePath(item.value.node.path, isRoot.value));
   const hidePath = computed(() => !map.view.value.paths);
   const chosen = computed(() => store.selectedId.value === id);
   const pressed = computed(() => (chosen.value ? "true" : "false"));
@@ -55,7 +56,7 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisibleEntry
   const className = computed(
     () =>
       "zwp-node" +
-      (isRoot ? " zwp-node--root" : "") +
+      (isRoot.value ? " zwp-node--root" : "") +
       (chosen.value ? " zwp-node--chosen" : "") +
       (placed.value?.stack ? " zwp-node--stack" : "") +
       (ctx.hot.value.has(id) ? " zwp-node--path" : ""),
