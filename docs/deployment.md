@@ -16,14 +16,22 @@
 - カスタムドメインはダッシュボードで設定済みです。`wrangler.jsonc` には routes を書かず、デプロイは DNS やドメイン設定を変更しません。
 - `workers_dev` と `preview_urls` は無効です。公開先はカスタムドメインだけです。
 
+## 移行期間: デモ専用 Worker
+
+ドキュメントサイトへの切り替え (#14) に向けて、同じ検証済み出力を新しい Worker `zudo-website-planner-demo` (`apps/demo/wrangler.demo.jsonc`) にも `deploy-demo` ジョブでデプロイしています。
+
+- 既存の Worker `zudo-website-planner` は引き続きデモを配信します。
+- `zudo-website-planner-demo.zudolab.dev` はダッシュボードで割り当てます。割り当て前は確認ステップが通知を出すだけで、実行は失敗しません。
+- トークンが新しい Worker を編集できない場合は `deploy-demo` だけが失敗し、既存のデプロイには影響しません。
+
 ## シークレット
 
 リポジトリシークレットに次の2つが必要です。PR の実行には渡りません。
 
-| 名前                    | 内容                                         |
-| ----------------------- | -------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`  | この Worker だけに限定した編集権限のトークン |
-| `CLOUDFLARE_ACCOUNT_ID` | Worker のあるアカウント ID                   |
+| 名前                    | 内容                                           |
+| ----------------------- | ---------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | 対象の Worker だけに限定した編集権限のトークン |
+| `CLOUDFLARE_ACCOUNT_ID` | Worker のあるアカウント ID                     |
 
 トークンの期限が切れると `deploy` ジョブが失敗します。期限前に同じ権限で再発行し、シークレットを更新してください。
 
@@ -32,4 +40,5 @@
 ```sh
 npm run build:public
 cd apps/demo && npx wrangler deploy --dry-run
+npx wrangler deploy --dry-run --config wrangler.demo.jsonc
 ```
