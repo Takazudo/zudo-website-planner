@@ -169,6 +169,11 @@ test("note editor commits on 完了 and cancels on キャンセル", async ({ pa
   await openNoteEditor(page);
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" 破棄する");
+  // キャンセル asks before discarding typed text; dismissing keeps the editor open.
+  page.once("dialog", (dialog) => void dialog.dismiss());
+  await page.locator(".zwp-note__cancel").click();
+  await expect(page.locator(".zwp-note__cancel")).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
   await page.locator(".zwp-note__cancel").click();
   await expect(details(page).locator(".zwp-note__view")).toHaveText(before);
   await expect(saveState(page)).toHaveText("このタブのみ");

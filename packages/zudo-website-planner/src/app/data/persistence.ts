@@ -10,7 +10,14 @@ import {
   type ProjectSettings,
 } from "../../model/index.js";
 import { readStored } from "../state/storage.js";
-import { NULL_PERSISTENCE, type CommitResult, type PersistenceAdapter, type PlannerStore, type SaveStatus } from "../state/store.js";
+import {
+  draftKey,
+  NULL_PERSISTENCE,
+  type CommitResult,
+  type PersistenceAdapter,
+  type PlannerStore,
+  type SaveStatus,
+} from "../state/store.js";
 
 export const LOCAL_API_BASE = "/__zwp/api";
 const SESSION_HEADER = "x-zwp-session";
@@ -75,6 +82,10 @@ export function rebaseProject(store: PlannerStore, file: string, project: Planne
         : r,
     );
     if (file === store.activeFile.value && !findNode(project.root, store.selectedId.value)) store.selectedId.value = project.root.id;
+    // Drafts were written against the replaced content, so they are discarded with it.
+    const prefix = draftKey(file, "");
+    store.drafts.value = new Map([...store.drafts.value].filter(([key]) => !key.startsWith(prefix)));
+    store.rebases.value += 1;
   });
 }
 

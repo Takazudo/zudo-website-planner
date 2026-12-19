@@ -35,6 +35,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests
         run: npm run test:e2e
+      - name: Packed initializer consumer test
+        run: npm run test:packed-init
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
@@ -77,8 +79,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # No lifecycle scripts run on the runner that later holds the deploy token.
       - if: steps.head.outputs.current == 'true'
-        run: npm ci
+        run: npm ci --ignore-scripts
       - uses: actions/download-artifact@v8
         if: steps.head.outputs.current == 'true'
         with:

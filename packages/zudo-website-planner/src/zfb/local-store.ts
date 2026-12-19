@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, open, readFile, rename, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import {
   applyPagePatches,
@@ -131,7 +131,14 @@ export function createLocalStore(projectRoot: string) {
     const mode = (await lstat(current.path)).mode & 0o777;
     const temp = join(dirname(current.path), "." + basename(current.path) + "." + randomUUID() + ".tmp");
     try {
-      await writeFile(temp, text, { flag: "wx", mode });
+      const handle = await open(temp, "wx", mode);
+      try {
+        await handle.writeFile(text);
+        // Flush before the rename so a crash cannot leave an empty project file behind.
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
       // Another writer (an editor, git) may have replaced the file while we built the new text.
       const latest = await read(file);
       if (latest.rev !== current.rev || latest.path !== current.path)

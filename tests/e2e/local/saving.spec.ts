@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { SITEMAP_FILE, readJson, writeJson } from "../support/planner-files.js";
-import { details, expect, openPlanner, saveState, test } from "../support/fixtures.js";
-import { editSelectProperty, findNode, type ProjectJson } from "../support/editing.js";
+import { details, expect, openPlanner, saveState, setMode, test } from "../support/fixtures.js";
+import { editSelectProperty, findNode, openNoteEditor, type ProjectJson } from "../support/editing.js";
 
 const diskPageType = () => findNode(readJson<ProjectJson>(SITEMAP_FILE), "products").props?.find((p) => p.key === "pageType")?.value;
 
@@ -91,5 +91,15 @@ test.describe("local saving", () => {
     await expect(state).toHaveText("ローカル保存済み");
     await expect(page).toHaveTitle("Takazudo Modular (disk edit) · zudo-website-planner");
     await expect(details(page).locator(".zwp-prop").first()).toContainText("一覧ページ");
+  });
+
+  test("switching to read mode before autosave still writes the typed note", async ({ page }) => {
+    await openPlanner(page);
+    await openNoteEditor(page);
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" 閲覧へ切替");
+    await setMode(page, "read");
+    await expect.poll(() => findNode(readJson<ProjectJson>(SITEMAP_FILE), "products").body ?? "").toContain("閲覧へ切替");
+    await expect(saveState(page)).toHaveText("ローカル保存済み");
   });
 });

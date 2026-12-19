@@ -86,6 +86,8 @@ export interface PlannerStore {
   query: Signal<string>;
 
   saveState: Signal<SaveState>;
+  /** Counts wholesale project replacements from disk or import; open editors started before one must not write. */
+  rebases: Signal<number>;
   /** Unconfirmed Markdown drafts keyed by "file\u0000pageId". */
   drafts: Signal<ReadonlyMap<string, string>>;
   /** Published change set for the active project, against its immutable baseline. */
@@ -97,7 +99,8 @@ export interface PlannerStore {
 
   select(id: string): void;
   switchProject(file: string): void;
-  commitPage(patch: PagePatchInput, options?: { immediate?: boolean }): CommitResult;
+  /** flush lets an editor that is closing because the mode changed save text it already accepted. */
+  commitPage(patch: PagePatchInput, options?: { immediate?: boolean; flush?: boolean }): CommitResult;
   commitSettings(settings: ProjectSettings, options?: SettingsChangeOptions): CommitResult;
   /** Replaces a project's working copy, for example after a JSON import. Keeps the baseline. */
   replaceProject(file: string, project: PlannerProject, rev?: string): void;
@@ -153,6 +156,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   const canEdit = computed(() => init.config.allowEdit && viewMode.value === "edit");
   const theme = signal<Theme>(preferredTheme());
   const drafts = signal<ReadonlyMap<string, string>>(new Map());
+  const rebases = signal(0);
   const changes = computed(() => createChangeSet(record.value.baseline, record.value.current));
   const changeCount = computed(() => countChanges(changes.value));
   let persistence: PersistenceAdapter = NULL_PERSISTENCE;
@@ -182,6 +186,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
     query: signal(""),
     saveState: signal<SaveState>({ status: "idle" }),
     drafts,
+    rebases,
     changes,
     changeCount,
     get persistence() {
@@ -205,8 +210,8 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       });
       writeStored(SELECTION_KEY, { file, id: next.current.root.id });
     },
-    commitPage(patch, options) {
-      if (!canEdit.value) return { ok: false, message: "閲覧モードでは編集できません。" };
+    commitPage(patch, { flush = false, ...options } = {}) {
+      if (!init.config.allowEdit || (!canEdit.value && !flush)) return { ok: false, message: "閲覧モードでは編集できません。" };
       const file = activeFile.value;
       try {
         const next = applyPagePatches(record.value.current, [patch]);

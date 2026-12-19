@@ -26,7 +26,8 @@ const fail = (message: string): never => {
 };
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
-const isKey = (value: unknown): value is string => isText(value) && value === value.trim();
+// Matches the schema's key pattern, whose "." excludes line terminators.
+const isKey = (value: unknown): value is string => isText(value) && value === value.trim() && !/[\n\r\u2028\u2029]/.test(value);
 
 /** Validates project-level property definitions and returns them keyed by property key. */
 export function propertyDefinitions(settings: unknown = {}): Map<string, PropertyDefinition> {
@@ -36,7 +37,7 @@ export function propertyDefinitions(settings: unknown = {}): Map<string, Propert
   if ("properties" in record && !Array.isArray(record.properties)) fail("settings.properties は配列にしてください。");
   const map = new Map<string, PropertyDefinition>();
   for (const field of (record.properties as unknown[] | undefined) ?? []) {
-    if (!isRecord(field) || !isKey(field.key)) fail("空のキーや前後に空白のあるキーは使えません。");
+    if (!isRecord(field) || !isKey(field.key)) fail("空のキー、前後に空白のあるキー、改行を含むキーは使えません。");
     const def = field as unknown as PropertyDefinition;
     if (map.has(def.key)) fail("キーが重複しています → " + def.key);
     if (!(PROPERTY_TYPES as readonly string[]).includes(def.type)) fail(def.key + " の型を選んでください。");

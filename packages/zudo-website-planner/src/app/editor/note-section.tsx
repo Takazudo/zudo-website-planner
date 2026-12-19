@@ -127,7 +127,8 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
 
   const confirmedBody = () => store.index.value.get(id)?.node.body;
   const textNow = () => handle?.editor.getText() ?? store.drafts.value.get(key) ?? initial;
-  const sameProject = () => store.activeFile.value === file;
+  const epoch = store.rebases.value;
+  const sameProject = () => store.activeFile.value === file && store.rebases.value === epoch;
 
   const releasePending = () => {
     if (ownPending && store.saveState.value === ownPending) store.saveState.value = { status: "idle" };
@@ -139,11 +140,11 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
   };
 
   /** Confirms text as the page body. Empty text removes the body. */
-  const commit = (text: string, immediate: boolean): boolean => {
+  const commit = (text: string, immediate: boolean, flush = false): boolean => {
     if (!sameProject()) return false;
     const next = text.trim() === "" ? null : text;
     if ((confirmedBody() ?? null) !== next) {
-      const result = store.commitPage({ id, body: next }, { immediate });
+      const result = store.commitPage({ id, body: next }, { immediate, flush });
       if (!result.ok) {
         error.value = result.message;
         return false;
@@ -181,6 +182,13 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
     area.origins.delete(key);
     if (area.editing.value === key) area.editing.value = null;
   };
+
+  // A reload from disk or an import replaced the project: drop this session without writing.
+  scope.effect(() => {
+    if (store.rebases.value === epoch) return;
+    stopTimer();
+    close();
+  });
 
   const finish = () => {
     stopTimer();
@@ -278,8 +286,8 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
     // Leaving the editor (another page, read mode, panel moved) saves what autosave was waiting for.
     if (timer !== undefined) {
       stopTimer();
-      // The idle delay has already elapsed here, so the adapter should write without waiting again.
-      commit(textNow(), true);
+      // Switching to read mode closes the editor before autosave runs, so this write bypasses the mode check.
+      commit(textNow(), true, true);
     }
     releasePending();
     handle?.destroy();
@@ -310,7 +318,7 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
           {previewLabel}
         </button>
         <div class="zwp-spacer" />
-        <button type="button" class="zwp-note__cancel" on:click={cancel}>
+        <button type="button" class="zwp-note__cancel" on:click={cancelWithConfirm}>
           キャンセル
         </button>
         <button type="button" class="zwp-note__done" title="完了 (Ctrl/⌘+Enter)" on:click={finish}>
