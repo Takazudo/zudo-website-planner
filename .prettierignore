@@ -1,0 +1,8 @@
+node_modules
+dist
+out
+.zfb-build
+package-lock.json
+**/test/fixtures/**
+**/planner/*.json
+**/template/planner/*.json

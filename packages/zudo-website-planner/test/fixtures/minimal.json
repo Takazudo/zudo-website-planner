@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "name": "Fixture",
+  "root": {
+    "id": "index",
+    "path": "/",
+    "title": "トップページ",
+    "children": [
+      {
+        "id": "guide",
+        "title": "ガイド",
+        "path": "/guide/",
+        "props": [
+          {
+            "key": "arbitrary",
+            "value": {
+              "options": [
+                1,
+                2,
+                3
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

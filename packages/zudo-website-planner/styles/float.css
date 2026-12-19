@@ -1,0 +1,267 @@
+/*
+ * Details panel placement (R07 option A). Docked modes take a grid area of
+ * .zwp-main; floating and minimized panels are fixed overlays that never change
+ * the map's layout size, and only the window itself intercepts pointer input.
+ */
+@layer zwp-components {
+  .zwp-details {
+    position: relative;
+    z-index: var(--zwp-z-panel);
+  }
+
+  .zwp-details__grip,
+  .zwp-details__resizers {
+    display: none;
+  }
+
+  @media (min-width: 961px) and (max-width: 1180px) {
+    :root {
+      --zwp-details-right-width: 318px;
+    }
+  }
+
+  @media (min-width: 961px) {
+    .zwp-details[data-zwp-dock="right"] {
+      grid-area: details;
+      width: var(--zwp-details-right-width);
+      border-left: 1px solid var(--zwp-color-line);
+    }
+    .zwp-details[data-zwp-dock="bottom"] {
+      grid-area: bottom;
+      min-width: 0;
+      border-top: 1px solid var(--zwp-color-line);
+    }
+    .zwp-details:is([data-zwp-dock="right"], [data-zwp-dock="bottom"]) .zwp-details__grip {
+      position: absolute;
+      z-index: 2;
+      display: block;
+      touch-action: none;
+    }
+    .zwp-details[data-zwp-dock="right"] .zwp-details__grip {
+      top: 0;
+      bottom: 0;
+      left: -4px;
+      width: 8px;
+      cursor: col-resize;
+    }
+    .zwp-details[data-zwp-dock="right"] .zwp-details__grip:is(:hover, :focus-visible) {
+      outline: 0;
+      background: linear-gradient(90deg, transparent 3px, var(--zwp-color-accent) 3px 5px, transparent 5px);
+    }
+    .zwp-details[data-zwp-dock="bottom"] .zwp-details__grip {
+      top: -4px;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      cursor: row-resize;
+    }
+    .zwp-details[data-zwp-dock="bottom"] .zwp-details__grip:is(:hover, :focus-visible) {
+      outline: 0;
+      background: linear-gradient(transparent 3px, var(--zwp-color-accent) 3px 5px, transparent 5px);
+    }
+
+    .zwp-details:is([data-zwp-dock="float"], [data-zwp-dock="minimized"]) {
+      position: fixed;
+      z-index: var(--zwp-z-float);
+      border: 1px solid var(--zwp-color-border);
+      border-radius: var(--zwp-float-radius);
+      box-shadow: var(--zwp-shadow-float);
+    }
+    .zwp-details:is([data-zwp-dock="float"], [data-zwp-dock="minimized"]) .zwp-details__frame {
+      overflow: hidden;
+      border-radius: inherit;
+    }
+    .zwp-details[data-zwp-dock="float"] .zwp-details__handle {
+      display: flex;
+    }
+    .zwp-details[data-zwp-dock="float"] .zwp-details__head {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .zwp-details[data-zwp-dock="float"][data-zwp-dragging="true"] .zwp-details__head {
+      cursor: grabbing;
+    }
+
+    .zwp-details[data-zwp-dock="minimized"] {
+      right: 16px;
+      width: 285px;
+      max-width: 35vw;
+    }
+    .zwp-details[data-zwp-dock="minimized"] .zwp-details__head {
+      height: 45px;
+      border: 0;
+      cursor: pointer;
+    }
+    .zwp-details[data-zwp-dock="minimized"] .zwp-details__title-text {
+      font-size: var(--zwp-text-sm);
+    }
+    .zwp-details[data-zwp-dock="minimized"] .zwp-details__scroll {
+      display: none;
+    }
+
+    .zwp-details[data-zwp-dock="float"] .zwp-details__resizers {
+      display: contents;
+    }
+    .zwp-details__resize {
+      position: absolute;
+      z-index: 3;
+      touch-action: none;
+    }
+    .zwp-details__resize--n,
+    .zwp-details__resize--s {
+      right: 10px;
+      left: 10px;
+      height: 8px;
+      cursor: ns-resize;
+    }
+    .zwp-details__resize--e,
+    .zwp-details__resize--w {
+      top: 10px;
+      bottom: 10px;
+      width: 8px;
+      cursor: ew-resize;
+    }
+    .zwp-details__resize--n {
+      top: -4px;
+    }
+    .zwp-details__resize--s {
+      bottom: -4px;
+    }
+    .zwp-details__resize--e {
+      right: -4px;
+    }
+    .zwp-details__resize--w {
+      left: -4px;
+    }
+    .zwp-details__resize:is(.zwp-details__resize--ne, .zwp-details__resize--nw, .zwp-details__resize--se, .zwp-details__resize--sw) {
+      width: 20px;
+      height: 20px;
+    }
+    .zwp-details__resize--ne {
+      top: -4px;
+      right: -4px;
+      cursor: nesw-resize;
+    }
+    .zwp-details__resize--sw {
+      bottom: -4px;
+      left: -4px;
+      cursor: nesw-resize;
+    }
+    .zwp-details__resize--nw {
+      top: -4px;
+      left: -4px;
+      cursor: nwse-resize;
+    }
+    .zwp-details__resize--se {
+      right: -4px;
+      bottom: -4px;
+      cursor: nwse-resize;
+    }
+    .zwp-details__resize--se::after {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 9px;
+      height: 9px;
+      background: repeating-linear-gradient(135deg, transparent 0 2px, var(--zwp-color-edge) 2px 3px);
+      clip-path: polygon(0 100%, 100% 0, 100% 100%);
+      content: "";
+    }
+
+    /* Parked: the window gives way to the recall balloon and lets the map through. */
+    .zwp-details[data-zwp-parked="true"] {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .zwp-details[data-zwp-parked="true"] > .zwp-details__frame {
+      visibility: hidden;
+    }
+  }
+
+  .zwp-recall {
+    position: fixed;
+    z-index: var(--zwp-z-recall);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--zwp-recall-size);
+    height: var(--zwp-recall-size);
+    padding: 0;
+    border-radius: 50%;
+    background: var(--zwp-color-accent);
+    color: var(--zwp-color-accent-fg);
+    filter: drop-shadow(var(--zwp-shadow-recall));
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+  }
+  .zwp-root .zwp-recall:hover {
+    background: var(--zwp-color-accent);
+  }
+  .zwp-recall::before {
+    position: absolute;
+    inset: -5px;
+    background: inherit;
+    clip-path: polygon(34% 80%, 50% 100%, 66% 80%);
+    content: "";
+    transform: rotate(var(--zwp-recall-turn, 0deg));
+  }
+  .zwp-recall[data-side="top"] {
+    --zwp-recall-turn: 180deg;
+  }
+  .zwp-recall[data-side="left"] {
+    --zwp-recall-turn: 90deg;
+  }
+  .zwp-recall[data-side="right"] {
+    --zwp-recall-turn: -90deg;
+  }
+  .zwp-recall .zwp-glyph-svg {
+    position: relative;
+    width: 25px;
+    height: 25px;
+  }
+  .zwp-recall:is(:hover, :focus-visible) {
+    outline: 2px solid var(--zwp-color-accent-strong);
+    outline-offset: 2px;
+  }
+  .zwp-recall:active {
+    cursor: grabbing;
+  }
+
+  :root[data-zwp-dragging] {
+    user-select: none;
+  }
+
+  .zwp-details-backdrop {
+    display: none;
+  }
+
+  /* Narrow screens: a drawer over the map with a backdrop that closes it. */
+  @media (max-width: 960px) {
+    .zwp-details {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: var(--zwp-z-drawer);
+      width: min(420px, 93vw);
+      box-shadow: var(--zwp-shadow-raised);
+    }
+    .zwp-details__docks {
+      display: none;
+    }
+    .zwp-details__head .zwp-details__close {
+      margin-left: auto;
+    }
+    .zwp-details-backdrop:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      z-index: calc(var(--zwp-z-drawer) - 1);
+      display: block;
+      background: var(--zwp-shade);
+    }
+  }
+}

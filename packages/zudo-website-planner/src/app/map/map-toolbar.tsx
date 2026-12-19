@@ -1,0 +1,206 @@
+import { computed, getScope, Show, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
+import type { PlannerStore } from "../state/store.js";
+import { Glyph } from "../ui/glyph.js";
+import { ExtraGlyph } from "./map-glyphs.js";
+import { NODE_WIDTH_MAX, NODE_WIDTH_MIN, NODE_WIDTH_STEP, type MapState, type NodeWidthMode } from "./map-state.js";
+
+const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
+
+function DisplaySettings(props: { map: MapState; anyClosed: ReadonlySignal<boolean>; onFoldAll(open: boolean): void; onClose(): void }) {
+  const { map } = props;
+  const scope = getScope();
+  const rangeRef: { current: HTMLInputElement | null } = { current: null };
+  const pathsRef: { current: HTMLInputElement | null } = { current: null };
+  const mode = (value: NodeWidthMode) => pressed(computed(() => map.view.value.mode === value));
+  const auto = computed(() => map.view.value.mode === "auto");
+  const widthLabel = computed(() => (map.view.value.mode === "max" ? "最大幅" : "幅"));
+  const widthText = computed(() => map.view.value.width + " px");
+  const shortPressed = pressed(computed(() => !map.view.value.full));
+  const fullPressed = pressed(computed(() => map.view.value.full));
+  scope.effect(() => {
+    const view = map.view.value;
+    if (rangeRef.current) rangeRef.current.value = String(view.width);
+    if (pathsRef.current) pathsRef.current.checked = view.paths;
+  });
+  return (
+    <div class="zwp-map-settings" id="zwp-map-settings" role="dialog" aria-label="表示設定">
+      <div class="zwp-map-settings__row">
+        <strong>ノード幅</strong>
+        <button type="button" class="zwp-map-settings__reset" on:click={() => map.resetView()}>
+          初期設定に戻す
+        </button>
+      </div>
+      <div class="zwp-map-settings__segments" role="group" aria-label="ノード幅">
+        <button type="button" aria-pressed={mode("fixed")} on:click={() => map.setView({ mode: "fixed" })}>
+          固定
+        </button>
+        <button type="button" aria-pressed={mode("max")} on:click={() => map.setView({ mode: "max" })}>
+          上限あり
+        </button>
+        <button type="button" aria-pressed={mode("auto")} on:click={() => map.setView({ mode: "auto" })}>
+          自動
+        </button>
+      </div>
+      <div hidden={auto}>
+        <label class="zwp-map-settings__row" for="zwp-map-width">
+          <span>{widthLabel}</span>
+          <output for="zwp-map-width">{widthText}</output>
+        </label>
+        <input
+          ref={rangeRef}
+          id="zwp-map-width"
+          class="zwp-map-settings__range"
+          type="range"
+          min={String(NODE_WIDTH_MIN)}
+          max={String(NODE_WIDTH_MAX)}
+          step={String(NODE_WIDTH_STEP)}
+          value={String(map.view.value.width)}
+          on:input={(event) => map.setView({ width: Number(event.currentTarget.value) })}
+        />
+      </div>
+      <strong>ページ名</strong>
+      <div class="zwp-map-settings__segments" role="group" aria-label="ページ名">
+        <button type="button" aria-pressed={shortPressed} on:click={() => map.setView({ full: false })}>
+          短い名前
+        </button>
+        <button type="button" aria-pressed={fullPressed} on:click={() => map.setView({ full: true })}>
+          正式タイトル
+        </button>
+      </div>
+      <label class="zwp-map-settings__row zwp-map-settings__check">
+        URLパスを表示
+        <input
+          ref={pathsRef}
+          type="checkbox"
+          checked={map.view.value.paths}
+          on:change={(event) => map.setView({ paths: event.currentTarget.checked })}
+        />
+      </label>
+      <hr />
+      <div class="zwp-map-settings__row">
+        <button
+          type="button"
+          on:click={() => {
+            props.onFoldAll(false);
+            props.onClose();
+          }}
+        >
+          すべて折りたたむ
+        </button>
+        <button
+          type="button"
+          on:click={() => {
+            props.onFoldAll(true);
+            props.onClose();
+          }}
+        >
+          すべて展開
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function MapToolbar(props: {
+  store: PlannerStore;
+  map: MapState;
+  anyClosed: ReadonlySignal<boolean>;
+  noBranches: ReadonlySignal<boolean>;
+  onFoldAll(open: boolean): void;
+}) {
+  const { store, map } = props;
+  const scope = getScope();
+  const open = signal(false);
+  const wrapRef: { current: HTMLDivElement | null } = { current: null };
+  const prefsRef: { current: HTMLButtonElement | null } = { current: null };
+  const horizontal = pressed(computed(() => map.orientation.value === "horizontal"));
+  const vertical = pressed(computed(() => map.orientation.value === "vertical"));
+  const expanded = pressed(open);
+  const expandTitle = computed(() => (props.anyClosed.value ? "マップをすべて展開" : "マップを折りたたむ"));
+  const showExpand = computed(() => props.anyClosed.value);
+  const showCollapse = computed(() => !props.anyClosed.value);
+  const close = () => {
+    open.value = false;
+  };
+
+  scope.onActivate(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (open.value && !wrapRef.current?.contains(event.target as Node)) close();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !open.value) return;
+      event.preventDefault();
+      close();
+      prefsRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  });
+
+  return (
+    <div class="zwp-map__toolbar-wrap" ref={wrapRef}>
+      <div class="zwp-map__float zwp-map__toolbar" role="toolbar" aria-label="マップの表示">
+        <button
+          type="button"
+          class="zwp-map__layout"
+          title="横型レイアウト"
+          aria-pressed={horizontal}
+          on:click={() => {
+            map.orientation.value = "horizontal";
+          }}
+        >
+          <ExtraGlyph name="layout-horizontal" />
+          <span class="zwp-map__layout-text">横型</span>
+        </button>
+        <button
+          type="button"
+          class="zwp-map__layout"
+          title="縦型レイアウト"
+          aria-pressed={vertical}
+          on:click={() => {
+            map.orientation.value = "vertical";
+          }}
+        >
+          <ExtraGlyph name="layout-vertical" />
+          <span class="zwp-map__layout-text">縦型</span>
+        </button>
+        <i class="zwp-sep" />
+        <button
+          type="button"
+          ref={prefsRef}
+          class="zwp-map__prefs"
+          aria-expanded={expanded}
+          aria-controls="zwp-map-settings"
+          on:click={() => {
+            open.value = !open.value;
+          }}
+        >
+          <Glyph store={store} name="sliders" />
+          表示設定
+          <Glyph store={store} name="chevron-down" class="zwp-map__caret" />
+        </button>
+        <i class="zwp-sep" />
+        <button
+          type="button"
+          class="zwp-icon-button zwp-map__expand"
+          title={expandTitle}
+          aria-label={expandTitle}
+          disabled={props.noBranches}
+          on:click={() => props.onFoldAll(props.anyClosed.value)}
+        >
+          <span class="zwp-map__expand-icon" hidden={showCollapse}>
+            <ExtraGlyph name="expand-all" />
+          </span>
+          <span class="zwp-map__expand-icon" hidden={showExpand}>
+            <ExtraGlyph name="collapse-all" />
+          </span>
+        </button>
+      </div>
+      <Show when={open}>{() => <DisplaySettings map={map} anyClosed={props.anyClosed} onFoldAll={props.onFoldAll} onClose={close} />}</Show>
+    </div>
+  );
+}

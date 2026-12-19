@@ -1,0 +1,63 @@
+@layer zwp-base {
+  .zwp-root,
+  .zwp-root *,
+  .zwp-root *::before,
+  .zwp-root *::after {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--zwp-color-surface);
+    color: var(--zwp-color-fg);
+    font: var(--zwp-text-base) / 1.55 var(--zwp-font-sans);
+  }
+  .zwp-root :where(button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: var(--zwp-control-height);
+    padding: 0 9px;
+    border-radius: var(--zwp-radius-md);
+    cursor: pointer;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .zwp-root :where(button:hover) {
+    background: var(--zwp-color-soft);
+  }
+  .zwp-root :where(button:disabled) {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .zwp-root :where(:focus-visible) {
+    outline: var(--zwp-focus-ring);
+    outline-offset: -1px;
+  }
+  .zwp-root :where(svg) {
+    display: block;
+    flex-shrink: 0;
+  }
+  .zwp-root [hidden] {
+    display: none !important;
+  }
+  .zwp-loading {
+    display: grid;
+    place-items: center;
+    height: 100dvh;
+    color: var(--zwp-color-muted);
+  }
+  .zwp-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

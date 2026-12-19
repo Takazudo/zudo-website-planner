@@ -1,0 +1,174 @@
+{
+  "version": 2,
+  "name": "サンプルサイト",
+  "settings": {
+    "allowUnknown": true,
+    "properties": [
+      {
+        "key": "pageType",
+        "label": "ページ種別",
+        "type": "select",
+        "options": ["トップページ", "一覧ページ", "詳細ページ", "固定ページ", "フォーム"]
+      },
+      {
+        "key": "status",
+        "label": "ステータス",
+        "type": "select",
+        "options": ["未着手", "検討中", "レビュー中", "確定"]
+      },
+      {
+        "key": "prototypeUrl",
+        "label": "プロトタイプURL",
+        "type": "url"
+      },
+      {
+        "key": "owner",
+        "label": "担当者",
+        "type": "text"
+      }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "トップページ",
+    "path": "/",
+    "icon": "home",
+    "body": "## 目的\n\nサイトの入口。主要なサービスとお知らせへ案内する。\n\n## 確認事項\n\n- [ ] メインビジュアルの方針を決める\n- [ ] お知らせの表示件数を決める",
+    "props": [
+      {
+        "key": "pageType",
+        "value": "トップページ"
+      },
+      {
+        "key": "status",
+        "value": "検討中"
+      }
+    ],
+    "children": [
+      {
+        "id": "about",
+        "title": "会社概要",
+        "label": "会社概要",
+        "path": "/about/",
+        "icon": "building",
+        "body": "会社の基本情報、沿革、所在地を掲載する。",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "固定ページ"
+          },
+          {
+            "key": "status",
+            "value": "未着手"
+          }
+        ]
+      },
+      {
+        "id": "services",
+        "title": "サービス一覧",
+        "label": "サービス",
+        "path": "/services/",
+        "icon": "briefcase",
+        "body": "## ページ構成\n\n- サービスの概要\n- 各サービスへのリンク",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "レビュー中"
+          },
+          {
+            "key": "owner",
+            "value": "企画チーム"
+          }
+        ],
+        "children": [
+          {
+            "id": "service-consulting",
+            "title": "Webサイト制作のご相談",
+            "label": "制作相談",
+            "path": "/services/consulting/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "詳細ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              }
+            ]
+          },
+          {
+            "id": "service-support",
+            "title": "公開後の運用サポート",
+            "label": "運用サポート",
+            "path": "/services/support/",
+            "props": [
+              {
+                "key": "pageType",
+                "value": "詳細ページ"
+              },
+              {
+                "key": "status",
+                "value": "未着手"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "news",
+        "title": "お知らせ",
+        "path": "/news/",
+        "icon": "newspaper",
+        "body": "新しい順に一覧表示する。カテゴリでの絞り込みは未定。",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "検討中"
+          }
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "お問い合わせ",
+        "path": "/contact/",
+        "icon": "mail",
+        "body": "## フォーム項目\n\n| 項目 | 必須 |\n| --- | --- |\n| お名前 | はい |\n| メールアドレス | はい |\n| お問い合わせ内容 | はい |",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "フォーム"
+          },
+          {
+            "key": "status",
+            "value": "未着手"
+          }
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "プライバシーポリシー",
+        "label": "プライバシー",
+        "path": "/privacy/",
+        "props": [
+          {
+            "key": "pageType",
+            "value": "固定ページ"
+          },
+          {
+            "key": "status",
+            "value": "確定"
+          }
+        ]
+      }
+    ]
+  }
+}

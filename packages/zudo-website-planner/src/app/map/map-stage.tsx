@@ -1,0 +1,565 @@
+import { computed, For, getScope, Show, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
+import { NodeIcon } from "../icons/node-icon.js";
+import type { PlannerStore } from "../state/store.js";
+import { Glyph } from "../ui/glyph.js";
+import {
+  activePath,
+  anchorCamera,
+  autoCamera,
+  centerOn,
+  computeLayout,
+  fitCamera,
+  minimapViewport,
+  revealCamera,
+  stageResizeAction,
+  viewportFor,
+  zoomCamera,
+  type Camera,
+  type MapGeometry,
+  type Size,
+} from "./layout.js";
+import { MapToolbar } from "./map-toolbar.js";
+import { branchIds, mapState, nodeName, relativePath, visibleMap, type MapState, type VisibleEntry } from "./map-state.js";
+
+const NARROW_SCREEN = 650;
+const COMPACT_SCREEN = "(max-width: 960px)";
+const DRAG_THRESHOLD = 4;
+const KEY_PAN = 50;
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"));
+
+interface MapContext {
+  store: PlannerStore;
+  map: MapState;
+  geometry: ReadonlySignal<MapGeometry | null>;
+  hot: ReadonlySignal<ReadonlySet<string>>;
+  fold(id: string): void;
+}
+
+function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisibleEntry> }) {
+  const { ctx, item } = props;
+  const { store, map } = ctx;
+  const id = item.value.id;
+  // Keyed by page id: the same id can be the root in one project and a child in another.
+  const isRoot = computed(() => item.value.parentId === null);
+  const name = computed(() => nodeName(item.value.node, map.view.value.full));
+  const title = computed(() => item.value.node.title + "  " + item.value.node.path);
+  const accessibleName = computed(() => {
+    const node = item.value.node;
+    return name.value === node.title ? node.title : name.value + "（" + node.title + "）";
+  });
+  const path = computed(() => relativePath(item.value.node.path, isRoot.value));
+  const hidePath = computed(() => !map.view.value.paths);
+  const chosen = computed(() => store.selectedId.value === id);
+  const pressed = computed(() => (chosen.value ? "true" : "false"));
+  const placed = computed(() => ctx.geometry.value?.nodes.get(id));
+  const className = computed(
+    () =>
+      "zwp-node" +
+      (isRoot.value ? " zwp-node--root" : "") +
+      (chosen.value ? " zwp-node--chosen" : "") +
+      (placed.value?.stack ? " zwp-node--stack" : "") +
+      (ctx.hot.value.has(id) ? " zwp-node--path" : ""),
+  );
+  const style = computed(() => {
+    const p = placed.value;
+    return p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" };
+  });
+  const icon = computed(() => [{ icon: item.value.node.icon ?? "" }]);
+  const branch = computed(() => item.value.branch);
+  const expanded = computed(() => (item.value.open ? "true" : "false"));
+  const collapsed = computed(() => !item.value.open);
+  const open = computed(() => item.value.open);
+  const toggleLabel = computed(() => name.value + "の下層を" + (item.value.open ? "折りたたむ" : "展開"));
+  return (
+    <div class={className} data-node-id={id} style={style}>
+      <button
+        type="button"
+        class="zwp-node__card"
+        title={title}
+        aria-label={accessibleName}
+        aria-pressed={pressed}
+        on:click={() => store.select(id)}
+      >
+        <For each={icon} by={(entry) => entry.icon}>
+          {(entry) => <NodeIcon store={store} id={entry.value.icon || undefined} class="zwp-node__icon" />}
+        </For>
+        <span class="zwp-node__copy">
+          <span class="zwp-node__label">{name}</span>
+          <span class="zwp-node__path" hidden={hidePath}>
+            {path}
+          </span>
+        </span>
+      </button>
+      <Show when={branch}>
+        {() => (
+          <button
+            type="button"
+            class="zwp-node__toggle"
+            aria-expanded={expanded}
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            on:click={() => ctx.fold(id)}
+          >
+            <span class="zwp-node__toggle-icon" hidden={collapsed}>
+              <Glyph store={store} name="minus" />
+            </span>
+            <span class="zwp-node__toggle-icon" hidden={open}>
+              <Glyph store={store} name="plus" />
+            </span>
+          </button>
+        )}
+      </Show>
+    </div>
+  );
+}
+
+function Minimap(props: {
+  ctx: MapContext;
+  camera: ReadonlySignal<Camera>;
+  stage: ReadonlySignal<Size>;
+  onJump(point: { x: number; y: number }): void;
+}) {
+  const { ctx, camera, stage } = props;
+  const svgRef: { current: SVGSVGElement | null } = { current: null };
+  const viewBox = computed(() => {
+    const box = ctx.geometry.value?.box ?? { w: 1, h: 1 };
+    return `-32 -32 ${box.w + 64} ${box.h + 64}`;
+  });
+  const rects = computed(() => {
+    const g = ctx.geometry.value;
+    if (!g) return [];
+    return g.order.map((id) => g.nodes.get(id)!);
+  });
+  const view = computed(() => minimapViewport(camera.value, ctx.geometry.value?.box ?? { w: 1, h: 1 }, stage.value));
+  const vx = computed(() => String(view.value.x));
+  const vy = computed(() => String(view.value.y));
+  const vw = computed(() => String(view.value.width));
+  const vh = computed(() => String(view.value.height));
+  let dragging = false;
+  const jump = (event: PointerEvent) => {
+    const svg = svgRef.current;
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    props.onJump({ x: point.x, y: point.y });
+  };
+  return (
+    <div
+      class="zwp-map__float zwp-minimap"
+      title="クリックして移動"
+      on:pointerdown={(event) => {
+        if (event.button !== 0) return;
+        dragging = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        jump(event);
+      }}
+      on:pointermove={(event) => {
+        if (dragging) jump(event);
+      }}
+      on:pointerup={() => {
+        dragging = false;
+      }}
+      on:pointercancel={() => {
+        dragging = false;
+      }}
+    >
+      <svg ref={svgRef} viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <For each={rects} by={(node) => node.id}>
+          {(node) => {
+            const cls = computed(
+              () =>
+                "zwp-minimap__node" +
+                (node.value.parentId === null ? " zwp-minimap__node--root" : "") +
+                (ctx.store.selectedId.value === node.value.id ? " zwp-minimap__node--chosen" : ""),
+            );
+            return (
+              <rect
+                class={cls}
+                x={computed(() => String(node.value.x))}
+                y={computed(() => String(node.value.y))}
+                width={computed(() => String(node.value.w))}
+                height={computed(() => String(node.value.h))}
+                rx="7"
+              />
+            );
+          }}
+        </For>
+        <rect class="zwp-minimap__view" x={vx} y={vy} width={vw} height={vh} rx="16" />
+      </svg>
+    </div>
+  );
+}
+
+/** Sitemap canvas: tree layout, connectors, pan and zoom, minimap and display settings. */
+export function MapStage(props: { store: PlannerStore }) {
+  const { store } = props;
+  const scope = getScope();
+  const map = mapState(store);
+  const rootRef: { current: HTMLDivElement | null } = { current: null };
+  const surfaceRef: { current: HTMLDivElement | null } = { current: null };
+  const worldRef: { current: HTMLDivElement | null } = { current: null };
+
+  const visible = computed(() => visibleMap(store.project.value.root, map.closed.value));
+  const entries = computed(() => visible.value.entries);
+  const geometry = signal<MapGeometry | null>(null);
+  const stage = signal<Size>({ w: 1, h: 1 });
+  const narrow = signal(typeof window !== "undefined" && window.innerWidth <= NARROW_SCREEN);
+  const fontEpoch = signal(0);
+  const camera = map.camera;
+  // Effects read the camera and stage through these mirrors so writing them never re-triggers the effect.
+  let cam = camera.value;
+  let stageNow: Size = { w: 1, h: 1 };
+  const writeCamera = (next: Camera) => {
+    cam = next;
+    camera.value = next;
+  };
+
+  // Plain mirrors: read inside effects without subscribing to them.
+  let current: MapGeometry | null = null;
+  let selectedNow = store.selectedId.value;
+  let lastFile = "";
+  let lastOrientation = "";
+  let pendingReveal: string | null = null;
+  let anchorId: string | null = null;
+  // Set when the details panel leaves a docked mode: the canvas it uncovers keeps the current camera (R07).
+  let undocking = false;
+
+  const viewport = () => {
+    const el = rootRef.current;
+    const w = el?.clientWidth || stageNow.w;
+    const h = el?.clientHeight || stageNow.h;
+    return viewportFor(w, h, globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false);
+  };
+  const setCamera = (next: Camera, byUser = true) => {
+    if (byUser) map.autoFit = false;
+    writeCamera(next);
+  };
+  const fit = () => {
+    if (!current) return;
+    map.autoFit = true;
+    writeCamera(fitCamera(current.box, viewport()));
+  };
+  const reveal = (id: string) => {
+    const node = current?.nodes.get(id);
+    if (!node) return;
+    const next = revealCamera(cam, node, viewport());
+    if (next) setCamera(next);
+  };
+  const zoomBy = (factor: number, px?: number, py?: number) => {
+    const v = viewport();
+    setCamera(zoomCamera(cam, cam.scale * factor, px ?? v.cx, py ?? v.cy));
+  };
+
+  const hot = computed(() => {
+    const g = geometry.value;
+    return g ? activePath(g, store.selectedId.value) : new Set<string>();
+  });
+  const links = computed(() => {
+    const g = geometry.value;
+    if (!g) return [];
+    const path = hot.value;
+    const selected = store.selectedId.value;
+    // The root-to-selection path and the selection's own children; active links draw last, on top.
+    return g.connectors
+      .map((c) => ({ ...c, hot: path.has(c.id) || c.parentId === selected }))
+      .sort((a, b) => Number(a.hot) - Number(b.hot));
+  });
+
+  const fold = (id: string) => {
+    const closed = new Set(map.closed.value);
+    if (closed.has(id)) closed.delete(id);
+    else closed.add(id);
+    anchorId = id;
+    map.setClosed(closed);
+    const ancestry = store.index.value.get(store.selectedId.value)?.ancestry ?? [];
+    if (ancestry.slice(0, -1).some((a) => closed.has(a))) store.select(id);
+  };
+  const foldAll = (open: boolean) => {
+    const root = store.project.value.root;
+    let closed = new Set(open ? [] : branchIds(root));
+    if (!open && closed.size === 0 && root.children?.length) closed = new Set([root.id]);
+    map.setClosed(closed);
+    const ancestry = store.index.value.get(store.selectedId.value)?.ancestry ?? [];
+    const firstClosed = ancestry.slice(0, -1).find((a) => closed.has(a));
+    if (firstClosed) store.select(firstClosed);
+  };
+  const ctx: MapContext = { store, map, geometry, hot, fold };
+
+  scope.effect(() => {
+    map.ensure(store.activeFile.value);
+  });
+
+  let lastDock = store.dock.value;
+  scope.effect(() => {
+    const dock = store.dock.value;
+    const previous = lastDock;
+    lastDock = dock;
+    if (!store.rightOpen.value || (previous !== "right" && previous !== "bottom")) return;
+    if (dock !== "float" && dock !== "minimized") return;
+    undocking = true;
+    // Only the resize this undock causes is exempt; forget the mark if no resize follows.
+    requestAnimationFrame(() => requestAnimationFrame(() => (undocking = false)));
+  });
+
+  // Selection from anywhere: open the map path to it, then reveal it if it is off screen.
+  let firstSelection = true;
+  scope.effect(() => {
+    const id = store.selectedId.value;
+    if (id === selectedNow && !firstSelection) return;
+    selectedNow = id;
+    if (firstSelection) {
+      firstSelection = false;
+      return;
+    }
+    const entry = store.index.value.get(id);
+    if (!entry) return;
+    const closed = map.closed.value;
+    const blocked = entry.ancestry.slice(0, -1).filter((a) => closed.has(a));
+    if (blocked.length) {
+      const next = new Set(closed);
+      blocked.forEach((a) => next.delete(a));
+      pendingReveal = id;
+      anchorId = id;
+      map.setClosed(next);
+    } else reveal(id);
+  });
+
+  // Layout: measure the rendered nodes, place them, then settle the camera.
+  scope.effect(() => {
+    const { tree } = visible.value;
+    const view = map.view.value;
+    const orientation = map.orientation.value;
+    const isNarrow = narrow.value;
+    const file = store.activeFile.value;
+    void fontEpoch.value;
+    void view;
+    const world = worldRef.current;
+    if (!world) return;
+    const sizes = new Map<string, Size>();
+    for (const el of world.querySelectorAll<HTMLElement>("[data-node-id]")) {
+      sizes.set(el.dataset.nodeId!, { w: el.offsetWidth, h: el.offsetHeight });
+    }
+    const next = computeLayout(tree, sizes, { orientation, narrow: isNarrow });
+    const previous = current;
+    const reset = file !== lastFile || orientation !== lastOrientation;
+    lastFile = file;
+    lastOrientation = orientation;
+    current = next;
+    const v = viewport();
+    stageNow = { w: v.w, h: v.h };
+    stage.value = stageNow;
+    if (reset || map.autoFit || !previous) {
+      map.autoFit = true;
+      writeCamera(autoCamera(next, v, selectedNow, isNarrow));
+    } else {
+      const id = anchorId && previous.nodes.has(anchorId) && next.nodes.has(anchorId) ? anchorId : selectedNow;
+      const before = previous.nodes.get(id) ?? previous.nodes.get(next.order[0]);
+      const after = next.nodes.get(id) ?? next.nodes.get(next.order[0]);
+      if (before && after) writeCamera(anchorCamera(cam, before, after));
+    }
+    anchorId = null;
+    geometry.value = next;
+    if (pendingReveal) {
+      const id = pendingReveal;
+      pendingReveal = null;
+      reveal(id);
+    }
+  });
+
+  scope.onActivate(() => {
+    const root = rootRef.current!;
+    const surface = surfaceRef.current!;
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+    const bumpFonts = () => {
+      fontEpoch.value = fontEpoch.value + 1;
+    };
+    fonts?.ready.then(() => {
+      if (!scope.abortSignal.aborted) bumpFonts();
+    });
+    fonts?.addEventListener("loadingdone", bumpFonts);
+
+    let compact = globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false;
+    const observer = new ResizeObserver(() => {
+      const w = root.clientWidth;
+      const h = root.clientHeight;
+      if (w === stageNow.w && h === stageNow.h) return;
+      stageNow = { w, h };
+      stage.value = stageNow;
+      const nowCompact = globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false;
+      // While the camera is still auto-fitted, any stage resize (window, panel toggle, dock,
+      // splitter) refits; once the user has panned or zoomed the camera is kept.
+      const action = stageResizeAction({ autoFit: map.autoFit, compactChanged: nowCompact !== compact, undocking, compact: nowCompact });
+      undocking = false;
+      compact = nowCompact;
+      map.autoFit = action.autoFit;
+      const isNarrow = window.innerWidth <= NARROW_SCREEN;
+      if (isNarrow !== narrow.value) narrow.value = isNarrow;
+      if (action.refit && current) writeCamera(autoCamera(current, viewport(), selectedNow, isNarrow));
+    });
+    observer.observe(root);
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 20 : event.deltaMode === 2 ? 400 : 1;
+      if (event.ctrlKey || event.metaKey) {
+        const rect = surface.getBoundingClientRect();
+        const delta = Math.max(-200, Math.min(200, event.deltaY * unit));
+        // Trackpad pinches arrive as small ctrl+wheel deltas; mouse wheels as large steps.
+        const rate = event.ctrlKey && Math.abs(event.deltaY) < 40 ? 0.009 : 0.0018;
+        zoomBy(Math.exp(-delta * rate), event.clientX - rect.x, event.clientY - rect.y);
+        return;
+      }
+      const dx = (event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * unit;
+      const dy = (event.shiftKey && !event.deltaX ? 0 : event.deltaY) * unit;
+      setCamera({ ...cam, x: cam.x - dx, y: cam.y - dy });
+    };
+    surface.addEventListener("wheel", onWheel, { passive: false });
+
+    // Drag to pan. A drag that starts on a node does not select it.
+    let drag: { id: number; x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
+    let suppressClick = false;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || (event.target as Element).closest(".zwp-node__toggle")) return;
+      const c = cam;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: c.x, cy: c.y, moved: false };
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+        drag.moved = true;
+        surface.setPointerCapture(event.pointerId);
+        surface.classList.add("zwp-map__surface--dragging");
+      }
+      setCamera({ ...cam, x: drag.cx + dx, y: drag.cy + dy });
+    };
+    const onPointerEnd = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moved) suppressClick = true;
+      drag = null;
+      surface.classList.remove("zwp-map__surface--dragging");
+    };
+    const onClickCapture = (event: MouseEvent) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.stopPropagation();
+      event.preventDefault();
+    };
+    surface.addEventListener("pointerdown", onPointerDown);
+    surface.addEventListener("pointermove", onPointerMove);
+    surface.addEventListener("pointerup", onPointerEnd);
+    surface.addEventListener("pointercancel", onPointerEnd);
+    surface.addEventListener("click", onClickCapture, true);
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isTyping(event.target) || document.querySelector("dialog[open]")) return;
+      if (event.key === "+" || event.key === "=") zoomBy(1.2);
+      else if (event.key === "-") zoomBy(1 / 1.2);
+      else if (event.key === "0") fit();
+      else if (event.target === surface && event.key.startsWith("Arrow")) {
+        event.preventDefault();
+        const c = cam;
+        const dx = event.key === "ArrowRight" ? -KEY_PAN : event.key === "ArrowLeft" ? KEY_PAN : 0;
+        const dy = event.key === "ArrowDown" ? -KEY_PAN : event.key === "ArrowUp" ? KEY_PAN : 0;
+        setCamera({ ...c, x: c.x + dx, y: c.y + dy });
+      }
+    };
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      fonts?.removeEventListener("loadingdone", bumpFonts);
+      observer.disconnect();
+      surface.removeEventListener("wheel", onWheel);
+      surface.removeEventListener("pointerdown", onPointerDown);
+      surface.removeEventListener("pointermove", onPointerMove);
+      surface.removeEventListener("pointerup", onPointerEnd);
+      surface.removeEventListener("pointercancel", onPointerEnd);
+      surface.removeEventListener("click", onClickCapture, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  });
+
+  const worldClass = computed(
+    () =>
+      "zwp-map__world zwp-map__world--" +
+      map.orientation.value +
+      " zwp-map__world--width-" +
+      map.view.value.mode +
+      (geometry.value?.single ? " zwp-map__world--single" : ""),
+  );
+  const worldStyle = computed(() => {
+    const c = camera.value;
+    return { transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale})`, "--zwp-map-node-width": map.view.value.width + "px" };
+  });
+  const cameraAttr = computed(() => {
+    const c = camera.value;
+    return `${Math.round(c.x * 100) / 100},${Math.round(c.y * 100) / 100},${Math.round(c.scale * 10000) / 10000}`;
+  });
+  const surfaceStyle = computed(() => ({ "background-position": `${camera.value.x}px ${camera.value.y}px` }));
+  const svgSize = computed(() => {
+    const box = geometry.value?.box ?? { w: 1, h: 1 };
+    return { w: String(Math.max(1, box.w)), h: String(Math.max(1, box.h)) };
+  });
+  const scaleText = computed(() => (camera.value.scale < 0.01 ? "<1" : Math.round(camera.value.scale * 100)) + "%");
+  const anyClosed = computed(() => map.closed.value.size > 0);
+  const noBranches = computed(() => !store.project.value.root.children?.length);
+
+  return (
+    <div class="zwp-map" ref={rootRef}>
+      <div
+        class="zwp-map__surface"
+        ref={surfaceRef}
+        tabindex={0}
+        style={surfaceStyle}
+        aria-label="サイトマップ。ドラッグ、ホイール、矢印キーで移動。Ctrl+ホイールで拡大縮小"
+      >
+        <div class={worldClass} ref={worldRef} style={worldStyle} data-zwp-camera={cameraAttr}>
+          <svg class="zwp-map__links" width={computed(() => svgSize.value.w)} height={computed(() => svgSize.value.h)} aria-hidden="true">
+            <For each={links} by={(link) => link.id}>
+              {(link) => (
+                <path
+                  class={computed(() => "zwp-map__link" + (link.value.hot ? " zwp-map__link--active" : ""))}
+                  d={computed(() => link.value.d)}
+                  data-link-id={link.value.id}
+                />
+              )}
+            </For>
+          </svg>
+          <For each={entries} by={(entry) => entry.id}>
+            {(item) => <MapNodeView ctx={ctx} item={item} />}
+          </For>
+        </div>
+      </div>
+      <MapToolbar store={store} map={map} anyClosed={anyClosed} noBranches={noBranches} onFoldAll={foldAll} />
+      <Minimap ctx={ctx} camera={camera} stage={stage} onJump={(point) => setCamera(centerOn(cam, point, viewport()))} />
+      <div class="zwp-map__float zwp-zoom" role="group" aria-label="拡大縮小">
+        <button type="button" class="zwp-icon-button" title="縮小" aria-label="縮小" on:click={() => zoomBy(1 / 1.2)}>
+          <Glyph store={store} name="minus" class="zwp-zoom__step" />
+        </button>
+        <button
+          type="button"
+          class="zwp-zoom__scale"
+          title="100%に戻す"
+          on:click={() => {
+            const v = viewport();
+            setCamera(zoomCamera(cam, 1, v.cx, v.cy));
+          }}
+        >
+          {scaleText}
+        </button>
+        <button type="button" class="zwp-icon-button" title="拡大" aria-label="拡大" on:click={() => zoomBy(1.2)}>
+          <Glyph store={store} name="plus" class="zwp-zoom__step" />
+        </button>
+        <i class="zwp-sep" />
+        <button type="button" class="zwp-icon-button" title="全体を表示" aria-label="全体を表示" on:click={fit}>
+          <Glyph store={store} name="fullscreen" />
+        </button>
+      </div>
+    </div>
+  );
+}

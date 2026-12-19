@@ -1,0 +1,55 @@
+{
+  "format": "zudo-website-planner/changes-v1",
+  "project": "Takazudo Modular",
+  "pages": [
+    {
+      "id": "products",
+      "path": "/products/",
+      "before": {
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "レビュー中"
+          },
+          {
+            "key": "prototypeUrl",
+            "value": "https://takazudomodular.com/products/"
+          }
+        ],
+        "body": "モジュラーシンセや周辺機器、DIYキットを一覧で紹介する。**ブランド・タグ・キーワード**で商品を絞り込める。\n\n## ページ構成\n- ページ見出し・紹介文\n- 絞り込み・検索\n- 商品グリッド\n- ページネーション\n\n## 確認事項\n- [x] 一覧から商品詳細への導線\n- [ ] 検索結果が0件のときの表示\n\n> このデモでは、公開中の商品一覧をプロトタイプの例として参照しています。",
+        "icon": "package"
+      },
+      "after": {
+        "props": [
+          {
+            "key": "pageType",
+            "value": "一覧ページ"
+          },
+          {
+            "key": "status",
+            "value": "確定"
+          },
+          {
+            "key": "prototypeUrl",
+            "value": "https://takazudomodular.com/products/"
+          },
+          {
+            "key": "extra",
+            "value": {
+              "items": [
+                false,
+                null,
+                0
+              ]
+            }
+          }
+        ],
+        "body": "モジュラーシンセや周辺機器、DIYキットを一覧で紹介する。**ブランド・タグ・キーワード**で商品を絞り込める。\n\n## ページ構成\n- ページ見出し・紹介文\n- 絞り込み・検索\n- 商品グリッド\n- ページネーション\n\n## 確認事項\n- [x] 一覧から商品詳細への導線\n- [ ] 検索結果が0件のときの表示\n\n> このデモでは、公開中の商品一覧をプロトタイプの例として参照しています。\n\n## 確認\n\n- [ ] 導線を確認する"
+      }
+    }
+  ]
+}

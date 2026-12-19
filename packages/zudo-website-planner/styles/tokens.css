@@ -1,0 +1,148 @@
+@layer zwp-tokens {
+  /* Palette: raw values. Components never use these directly. */
+  :root {
+    --zwp-palette-white: #fff;
+    --zwp-palette-gray-50: #f8f9fa;
+    --zwp-palette-gray-100: #f2f3f5;
+    --zwp-palette-gray-150: #e4e6e9;
+    --zwp-palette-gray-200: #dfe1e5;
+    --zwp-palette-gray-300: #d2d6db;
+    --zwp-palette-gray-400: #b2b7bf;
+    --zwp-palette-gray-600: #6d727c;
+    --zwp-palette-gray-900: #212329;
+    --zwp-palette-gray-950: #26282d;
+    --zwp-palette-night-50: #f0f1f3;
+    --zwp-palette-night-200: #b1b5bd;
+    --zwp-palette-night-400: #757983;
+    --zwp-palette-night-600: #484c54;
+    --zwp-palette-night-700: #393b42;
+    --zwp-palette-night-750: #393d44;
+    --zwp-palette-night-800: #35383e;
+    --zwp-palette-night-850: #303238;
+    --zwp-palette-night-900: #222428;
+    --zwp-palette-night-950: #18191c;
+    --zwp-palette-orange-500: #ed571f;
+    --zwp-palette-orange-700: #c4440d;
+    --zwp-palette-orange-300: #ff996c;
+    --zwp-palette-orange-50: #fff0e7;
+    --zwp-palette-orange-950: #482f25;
+    --zwp-palette-red-600: #c62f2f;
+    --zwp-palette-red-300: #ff8a80;
+    --zwp-palette-green-600: #2f7d4f;
+    --zwp-palette-green-300: #7fd19f;
+  }
+
+  /* Semantic tokens: light theme. */
+  :root {
+    color-scheme: light;
+    --zwp-color-surface: var(--zwp-palette-white);
+    --zwp-color-paper: var(--zwp-palette-gray-50);
+    --zwp-color-soft: var(--zwp-palette-gray-100);
+    --zwp-color-dot: var(--zwp-palette-gray-200);
+    --zwp-color-fg: var(--zwp-palette-gray-900);
+    --zwp-color-muted: var(--zwp-palette-gray-600);
+    --zwp-color-line: var(--zwp-palette-gray-150);
+    --zwp-color-edge: var(--zwp-palette-gray-400);
+    --zwp-color-border: var(--zwp-palette-gray-300);
+    --zwp-color-accent: var(--zwp-palette-orange-500);
+    --zwp-color-accent-fg: var(--zwp-palette-white);
+    --zwp-color-accent-strong: var(--zwp-palette-orange-700);
+    --zwp-color-accent-pale: var(--zwp-palette-orange-50);
+    --zwp-color-root: var(--zwp-palette-gray-950);
+    --zwp-color-root-fg: var(--zwp-palette-white);
+    --zwp-color-danger: var(--zwp-palette-red-600);
+    --zwp-color-success: var(--zwp-palette-green-600);
+    --zwp-shadow-raised: 0 1px 2px #1923330a, 0 3px 10px #19233308;
+    /* R07 uses the same drawer shade and dialog backdrop in both themes. */
+    --zwp-shade: #191b2350;
+    --zwp-backdrop: #11151d55;
+    --zwp-shadow-float: 0 3px 8px #11182810, 0 16px 45px #11182821;
+    --zwp-shadow-recall: 0 3px 4px #90341235;
+    /* R07 keeps these shadows in both themes. */
+    --zwp-shadow-pressed: 0 1px 4px #151a2521;
+    --zwp-shadow-pop: 0 5px 24px #17203418;
+    --zwp-shadow-dialog: 0 18px 90px #0003;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --zwp-color-surface: var(--zwp-palette-night-900);
+    --zwp-color-paper: var(--zwp-palette-night-950);
+    --zwp-color-soft: var(--zwp-palette-night-850);
+    --zwp-color-dot: var(--zwp-palette-night-800);
+    --zwp-color-fg: var(--zwp-palette-night-50);
+    --zwp-color-muted: var(--zwp-palette-night-200);
+    --zwp-color-line: var(--zwp-palette-night-700);
+    --zwp-color-edge: var(--zwp-palette-night-400);
+    --zwp-color-border: var(--zwp-palette-night-600);
+    --zwp-color-accent-strong: var(--zwp-palette-orange-300);
+    --zwp-color-accent-pale: var(--zwp-palette-orange-950);
+    --zwp-color-root: var(--zwp-palette-night-750);
+    --zwp-color-danger: var(--zwp-palette-red-300);
+    --zwp-color-success: var(--zwp-palette-green-300);
+  }
+
+  /* Scale tokens: spacing (horizontal/vertical), type, radius, layers. */
+  :root {
+    --zwp-hsp-2xs: 4px;
+    --zwp-hsp-xs: 8px;
+    --zwp-hsp-sm: 12px;
+    --zwp-hsp-md: 16px;
+    --zwp-hsp-lg: 20px;
+    --zwp-vsp-2xs: 4px;
+    --zwp-vsp-xs: 8px;
+    --zwp-vsp-sm: 12px;
+    --zwp-vsp-md: 16px;
+    --zwp-vsp-lg: 24px;
+    --zwp-text-xs: 12px;
+    --zwp-text-sm: 13px;
+    --zwp-text-base: 14px;
+    --zwp-text-lg: 15px;
+    --zwp-radius-sm: 4px;
+    --zwp-radius-md: 7px;
+    --zwp-radius-lg: 11px;
+    --zwp-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic UI", sans-serif;
+    --zwp-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --zwp-control-height: 32px;
+    --zwp-focus-ring: 2px solid var(--zwp-color-accent);
+    --zwp-z-panel: 3;
+    --zwp-z-header: 6;
+    --zwp-z-float: 20;
+    --zwp-z-recall: 21;
+    --zwp-z-drawer: 30;
+    --zwp-z-dialog: 40;
+    --zwp-z-toast: 50;
+  }
+
+  /* Component tokens for the application shell (R07 measurements). */
+  :root {
+    --zwp-header-height: 62px;
+    --zwp-left-width: clamp(245px, 19.5vw, 312px);
+    --zwp-right-width: clamp(300px, 23vw, 380px);
+    --zwp-node-width-default: 190px;
+    /* Sitemap node chrome (R07 .node / .node.chosen); unchanged in the dark theme. */
+    --zwp-node-shadow: 0 2px 4px #1820330a, 0 1px 1px #18203308;
+    --zwp-node-chosen-border: #de4d12;
+    --zwp-node-chosen-shadow: 0 0 0 4px #fa612024, 0 2px 5px #b43a1024;
+    --zwp-recall-threshold: 32px;
+    /* Details panel (R07 inspector.css): docked width, floating corner radius, recall balloon. */
+    --zwp-details-right-width: clamp(345px, 26.6vw, 425px);
+    --zwp-details-head-height: 54px;
+    --zwp-float-radius: 13px;
+    --zwp-recall-size: 46px;
+  }
+}
+
+@layer zwp-tokens {
+  /* Compact desktop sidebars (R07: 226px tree panel at 1160px and below). */
+  @media (max-width: 1160px) {
+    :root {
+      --zwp-left-width: 226px;
+    }
+  }
+  @media (max-width: 650px) {
+    :root {
+      --zwp-header-height: 53px;
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "allowEdit": true,
+  "localMode": "edit",
+  "publishedMode": "read",
+  "icons": {
+    "enabled": true,
+    "family": "rounded"
+  },
+  "editor": {
+    "family": "mono",
+    "size": 15,
+    "height": 1.75,
+    "spacing": "regular",
+    "numbers": false,
+    "wrap": true,
+    "hanging": true,
+    "bar": true,
+    "spell": false,
+    "vim": false,
+    "delay": 1
+  },
+  "projects": [
+    {
+      "file": "planner/sitemap.json"
+    }
+  ]
+}
