@@ -1,11 +1,16 @@
 # zudo-website-planner
 
+Plan websites with AI. Review them visually. A website planning tool that turns an AI-prepared sitemap into an interactive site tree and sitemap canvas. English documentation: https://zudo-website-planner.zudolab.dev/
+
 AIエージェントが調査・設計したサイトマップを、人が視覚的に確認・議論・調整するためのWebサイト企画ツールです。
 
-- 公開デモ: https://zudo-website-planner.zudolab.dev/ (閲覧専用。タブ内で編集し、変更を AI 向け JSON としてコピーできます)
+- ドキュメント: https://zudo-website-planner.zudolab.dev/ (英語) / https://zudo-website-planner.zudolab.dev/ja/ (日本語)
+- 公開デモ: https://zudo-website-planner-demo.zudolab.dev/ (閲覧専用。タブ内で編集し、変更を AI 向け JSON としてコピーできます)
 - ZFB と zudo-react / zudo-wind で作られた静的サイトとして動きます。
 
 ## 新しい企画プロジェクトを作る
+
+npm パッケージ (`@takazudo/zudo-website-planner`、`@takazudo/create-zudo-website-planner`) はまだ公開していません。公開前は、このリポジトリを clone して `npm ci` と `npm run dev` でデモを動かすか、[ドキュメントの手順](https://zudo-website-planner.zudolab.dev/ja/docs/getting-started/first-project/)に沿ってパックしたパッケージからプロジェクトを作れます。公開後は次のコマンドで作成します。
 
 ```sh
 npm create @takazudo/zudo-website-planner@latest my-plan
@@ -25,7 +30,8 @@ npm run build     # 閲覧用の静的サイトを出力
 | `packages/zudo-website-planner`        | アプリ本体、データモデル、スキーマ、ZFB プリセット、`zudo-website-planner` CLI (`validate`, `icons`) |
 | `packages/create-zudo-website-planner` | `npm create` 用の初期化パッケージとテンプレート                                                      |
 | `apps/demo`                            | 公開デモ (zzmod サンプル)                                                                            |
-| `docs/`                                | [アーキテクチャ](docs/architecture.md)、[デプロイ](docs/deployment.md)                               |
+| `apps/docs`                            | ドキュメントサイト (zudo-doc、英語と日本語。Node 26、独自の package-lock.json)                       |
+| `docs/`                                | [アーキテクチャ](docs/architecture.md)、[デプロイ](docs/deployment.md)、[リリース](docs/release.md)  |
 
 ## 開発
 
@@ -37,7 +43,13 @@ npm test
 npm run test:e2e          # Playwright による画面テスト
 npm run test:packed-init  # パックした成果物で初期化から編集までを確認
 npm run build:public      # 公開用の出力を apps/demo/public-dist に作成
+npm run check:docs-examples  # ドキュメント内の JSON 例を検証 (build:package の後)
+
+# ドキュメントサイト (Node 26)
+cd apps/docs && npm ci && npm run dev
 ```
+
+コントリビュートの方法は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
 
 ## ライセンス
 
