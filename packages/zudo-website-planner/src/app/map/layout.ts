@@ -69,11 +69,13 @@ const CORNER = 11;
 interface Work extends PlacedNode {
   kids: Work[];
   shift: number;
+  /** Left edge of the node's level (horizontal layout); links bend before it. */
+  level: number;
 }
 
 function build(tree: LayoutTree, sizes: ReadonlyMap<string, Size>, parentId: string | null, depth: number): Work {
   const size = sizes.get(tree.id) ?? { w: 0, h: 0 };
-  const node: Work = { id: tree.id, parentId, depth, x: 0, y: 0, w: size.w, h: size.h, mid: 0, stack: false, kids: [], shift: 0 };
+  const node: Work = { id: tree.id, parentId, depth, x: 0, y: 0, w: size.w, h: size.h, mid: 0, stack: false, kids: [], shift: 0, level: 0 };
   node.kids = tree.children.map((child) => build(child, sizes, tree.id, depth + 1));
   return node;
 }
@@ -115,8 +117,9 @@ function layoutTree(root: Work): Size {
   const extent = Math.max(...range.high) - begin;
   const position = (n: Work, middle: number) => {
     n.mid = middle;
-    // Left-aligned in the level so sibling links share one elbow line when widths vary.
-    n.x = offset[n.depth];
+    // Centred in its level like R07; links still share the elbow line left of the level.
+    n.level = offset[n.depth];
+    n.x = n.level + (levels[n.depth] - n.w) / 2;
     n.y = middle - n.h / 2;
     n.kids.forEach((child) => position(child, middle + child.shift));
   };
@@ -196,7 +199,7 @@ function connectorFor(n: Work, p: Work, geometry: { vertical: boolean; single: b
   }
   const from = { x: p.x + p.w, y: p.mid };
   const to = { x: n.x, y: n.mid };
-  return { id: n.id, parentId: p.id, d: elbow(from, to, to.x - H_LEVEL_GAP / 2, false), from, to };
+  return { id: n.id, parentId: p.id, d: elbow(from, to, n.level - H_LEVEL_GAP / 2, false), from, to };
 }
 
 export function computeLayout(
@@ -214,7 +217,7 @@ export function computeLayout(
   const byId = new Map<string, Work>();
   walk(root, (n) => byId.set(n.id, n));
   walk(root, (n) => {
-    const { kids: _kids, shift: _shift, ...placed } = n;
+    const { kids: _kids, shift: _shift, level: _level, ...placed } = n;
     nodes.set(n.id, placed);
     order.push(n.id);
     if (n.parentId !== null) connectors.push(connectorFor(n, byId.get(n.parentId)!, { vertical, single }));
