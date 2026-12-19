@@ -17,6 +17,7 @@ export default defineConfig(
     siteDescription:
       "Plan websites with AI. Review them visually. Turn website research and planning into a structured sitemap, explore the hierarchy, refine page specifications, and bring your changes back to your AI agent.",
     siteUrl: "https://zudo-website-planner.zudolab.dev",
+    trailingSlash: true,
     githubUrl: "https://github.com/Takazudo/zudo-website-planner",
     logo: "/img/logo.svg",
     headerBrand: { icon: "/img/logo.svg" },

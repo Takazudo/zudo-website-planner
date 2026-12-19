@@ -11,7 +11,7 @@ sidebar_position: 6
 | ドキュメント | [zudo-website-planner.zudolab.dev](https://zudo-website-planner.zudolab.dev/) | `zudo-website-planner` | `apps/docs/dist` |
 | デモ | [zudo-website-planner-demo.zudolab.dev](https://zudo-website-planner-demo.zudolab.dev/) | `zudo-website-planner-demo` | `apps/demo/public-dist` |
 
-運用の詳細（シークレット、トークンの更新、移行の手順）は [docs/deployment.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/deployment.md) で管理しています。このページでは仕組みの概要をまとめます。
+運用の詳細（シークレット、トークンの更新、担当範囲、ロールバック）は [docs/deployment.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/deployment.md) で管理しています。このページでは仕組みの概要をまとめます。
 
 ## デモ
 
@@ -29,16 +29,19 @@ npm ci
 npm run build
 ```
 
-`npm run build` は `zfb build --strict-broken` を実行し、内部リンクが切れていると失敗します。`apps/docs/dist` の出力が静的アセットとしてデプロイされます。
+`npm run build` は、プランナーの JSON Schema をスキーマの `$id` が示す `/schema/sitemap-v2.schema.json` にコピーし、`zfb build --strict-broken`（内部リンクが切れていると失敗します）を実行してから、`dist` に `_headers` と `.assetsignore` を追加します。続く `npm run check:dist` は、必須ファイル、英語と日本語のページの対応、5 つのカテゴリーアイコン、すべての内部リンクとアセット、canonical URL とメタデータを確認します。リポジトリのルートで実行する `npm run check:docs-examples`（Node.js 24）は、このドキュメントでチェック対象に指定した JSON の例を、プランナーの実際のバリデーターで検証します。
+
+存在しない URL には、スタイル付きの `404.html` が HTTP 404 で返ります。
 
 ## CI とデプロイ
 
 どちらのサイトも `.github/workflows/ci.yml` からデプロイされます。
 
-- すべてのプルリクエストと `main` へのすべてのプッシュで検証が実行されます。整形、型チェック、単体テスト、公開デモのビルド、認証情報なしの Wrangler のドライラン、Playwright のエンドツーエンドテスト、パックしたイニシャライザーのテストです。ドキュメントのビルドも検証されます。
+- すべてのプルリクエストと `main` へのすべてのプッシュで、認証情報なしの 2 つの検証ジョブが実行されます。`Verify planner and demo`（Node.js 24）は、整形、型チェック、単体テスト、公開デモのビルド、ドキュメント内の例の検証、Wrangler のドライラン、Playwright のエンドツーエンドテスト、パックしたイニシャライザーのテストを行います。`Verify documentation`（Node.js 26）は、ドキュメントのビルド、`check:dist`、Wrangler のドライランを行います。
+- 各ジョブは、検証済みの出力を、テストしたコミットの名前を付けたアーティファクト（`demo-dist-<sha>`、`docs-dist-<sha>`）としてアップロードします。
 - デプロイが行われるのは `main` へのプッシュで検証に通った後だけで、そのコミットで検証した出力が使われます。
 - デプロイのジョブは 1 つずつ実行されます。デプロイのジョブが始まる時点で `main` がより新しいコミットに進んでいた場合、古い実行はデプロイをスキップし、新しい実行に任せます。
-- デプロイ後に、スモークテストで本番の URL が応答することを確認します。
+- デプロイ後に、スモークテストで両方のホストを確認します。ドキュメントはドキュメント（プランナーのブートデータを含まないもの）を 200 で返し、存在しない URL には 404 を返すこと、デモはプランナーを 200 で返し、`/__zwp/api/session`、`/__zfb/routes.json`、`/planner/sitemap.json` を配信しないことを確かめます。
 
 意図的に CI で管理していない Cloudflare の設定:
 
@@ -51,7 +54,7 @@ npm run build
 ```sh
 npm run build:public
 cd apps/demo
-npx wrangler deploy --dry-run --config wrangler.demo.jsonc
+npx wrangler deploy --dry-run
 ```
 
 ドライランは、認証情報なしで、デプロイせずに、Worker の設定とアセットのディレクトリを検証します。デモのビルドをブラウザーで見るには、`npm run build` の後に `apps/demo` で `npx zfb preview --host 127.0.0.1` を実行します。
