@@ -301,6 +301,7 @@
     gap: 6px 10px;
     margin: 0;
     padding: 10px;
+    border-bottom: 1px solid var(--zwp-color-line);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
   }

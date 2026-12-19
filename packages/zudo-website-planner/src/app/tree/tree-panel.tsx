@@ -201,8 +201,9 @@ function SearchResults(props: { ctx: TreeContext; root: ReadonlySignal<PlannerNo
         const { query, root } = entry.value;
         const matches = searchTree(root, query);
         const hint = outside(root, query, matches.length);
-        if (!matches.length) return [<p class="zwp-tree__empty">一致するページがありません</p>, hint];
-        return [...matches.map((match) => <SearchRow ctx={ctx} match={match} query={query} />), hint];
+        // The hint leads the list so it stays visible above a long run of in-branch matches.
+        if (!matches.length) return [hint, <p class="zwp-tree__empty">一致するページがありません</p>];
+        return [hint, ...matches.map((match) => <SearchRow ctx={ctx} match={match} query={query} />)];
       }}
     </For>
   );
