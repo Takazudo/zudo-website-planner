@@ -141,19 +141,22 @@ jobs:
         run: npx --no-install wrangler deploy --message "main ${GITHUB_SHA}"
       - name: Smoke test demo
         if: steps.head.outputs.current == 'true'
+        # Retries the whole check: right after a deploy the edge can briefly miss new assets.
         run: |
           base=https://zudo-website-planner-demo.zudolab.dev
-          for i in 1 2 3 4 5 6; do
+          check() {
             status="$(curl -s -o /tmp/index.html -w '%{http_code}' "$base/" || true)"
-            if [ "$status" = "200" ] && grep -q 'id="zwp-boot"' /tmp/index.html; then
-              for path in /__zwp/api/session /__zfb/routes.json /planner/sitemap.json; do
-                code="$(curl -s -o /dev/null -w '%{http_code}' "$base$path")"
-                if [ "$code" = "200" ]; then echo "$path must not be served (HTTP $code)"; exit 1; fi
-              done
-              curl -sI "$base/" | grep -qi '^x-content-type-options: nosniff' || { echo "security headers missing"; exit 1; }
-              echo "demo OK"; exit 0
-            fi
-            echo "attempt $i: HTTP $status"; sleep 10
+            [ "$status" = "200" ] || { echo "home returned HTTP $status"; return 1; }
+            grep -q 'id="zwp-boot"' /tmp/index.html || { echo "no planner boot data"; return 1; }
+            for path in /__zwp/api/session /__zfb/routes.json /planner/sitemap.json; do
+              code="$(curl -s -o /dev/null -w '%{http_code}' "$base$path")"
+              [ "$code" != "200" ] || { echo "$path must not be served"; exit 1; }
+            done
+            curl -sI "$base/" | grep -qi '^x-content-type-options: nosniff' || { echo "security headers missing"; return 1; }
+          }
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if check; then echo "demo OK"; exit 0; fi
+            echo "attempt $i failed"; sleep 10
           done
           exit 1
 
@@ -202,20 +205,24 @@ jobs:
         run: npx --no-install wrangler deploy --message "main ${GITHUB_SHA}"
       - name: Smoke test documentation
         if: steps.head.outputs.current == 'true'
+        # Retries the whole check: right after a deploy the edge can briefly miss new assets.
         run: |
           base=https://zudo-website-planner.zudolab.dev
-          for i in 1 2 3 4 5 6; do
+          check() {
             status="$(curl -s -o /tmp/index.html -w '%{http_code}' "$base/" || true)"
-            if [ "$status" = "200" ] && grep -q 'zudo-website-planner-demo.zudolab.dev' /tmp/index.html && ! grep -q 'zwp-boot' /tmp/index.html; then
-              for path in /docs/getting-started/ /ja/docs/reference/cli/ /search-index.json /sitemap.xml; do
-                code="$(curl -s -o /dev/null -w '%{http_code}' "$base$path")"
-                if [ "$code" != "200" ]; then echo "$path returned HTTP $code"; exit 1; fi
-              done
-              curl -sI "$base/" | grep -qi '^x-content-type-options: nosniff' || { echo "security headers missing"; exit 1; }
-              code="$(curl -s -o /dev/null -w '%{http_code}' "$base/no-such-page-$GITHUB_SHA/")"
-              if [ "$code" != "404" ]; then echo "unknown URL returned HTTP $code"; exit 1; fi
-              echo "docs OK"; exit 0
-            fi
-            echo "attempt $i: HTTP $status"; sleep 10
+            [ "$status" = "200" ] || { echo "home returned HTTP $status"; return 1; }
+            grep -q 'zudo-website-planner-demo.zudolab.dev' /tmp/index.html || { echo "home has no demo link"; return 1; }
+            ! grep -q 'zwp-boot' /tmp/index.html || { echo "home contains the planner boot data"; return 1; }
+            for path in /docs/getting-started/ /ja/docs/reference/cli/ /search-index.json /sitemap.xml; do
+              code="$(curl -s -o /dev/null -w '%{http_code}' "$base$path")"
+              [ "$code" = "200" ] || { echo "$path returned HTTP $code"; return 1; }
+            done
+            curl -sI "$base/" | grep -qi '^x-content-type-options: nosniff' || { echo "security headers missing"; return 1; }
+            code="$(curl -s -o /dev/null -w '%{http_code}' "$base/no-such-page-$GITHUB_SHA/")"
+            [ "$code" = "404" ] || { echo "unknown URL returned HTTP $code"; return 1; }
+          }
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if check; then echo "docs OK"; exit 0; fi
+            echo "attempt $i failed"; sleep 10
           done
           exit 1
