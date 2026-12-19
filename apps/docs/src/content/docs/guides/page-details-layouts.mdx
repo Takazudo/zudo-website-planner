@@ -1,0 +1,56 @@
+---
+title: Page details, docked and floating layouts
+description: What the page details panel shows, and how to dock it right or bottom, float it over the map, minimize it or park it off screen.
+sidebar_position: 4
+---
+
+Selecting a page opens the 「ページ詳細」 (Page details) panel. It is where you read and edit everything about one page.
+
+![The page details for 商品一覧 docked on the right, with properties, the Markdown note and a checklist](/img/screenshots/details-docked.webp)
+
+## What the panel shows
+
+From top to bottom:
+
+- **Title and icon.** The page's formal `title` and its icon, if any. In edit mode the icon is a button 「ページのアイコンを変更」 (Change the page icon); see [Node icons](./node-icons.mdx).
+- **Path.** The page's URL path with a 「パスをコピー」 (Copy path) button.
+- **Short name.** 「短い名前」 (Short name) appears when the page has a `label` that differs from its title. The label is what the tree and map show.
+- **Parent.** 「親ページ」 (Parent page) links to the parent. The root page has none.
+- **Properties.** 「プロパティ」 (Properties): typed values such as page type, status or URLs. URL values open in a new tab. See [Custom properties](./custom-properties.mdx).
+- **Note.** 「ノート」 (Note): the page's Markdown specification, rendered. See [Markdown specifications and notes](./markdown-notes.mdx).
+- **Child pages.** 「下層ページ」 (Child pages) with a count; click one to select it.
+
+Empty pages say so: 「ノートはまだありません」 (No note yet) and 「プロパティはまだありません」 (No properties yet).
+
+## Four layouts
+
+The buttons in the panel header switch the layout. Their tooltips include the shortcut.
+
+| Button                         | Shortcut                     | Layout                                                                         |
+| ------------------------------ | ---------------------------- | ------------------------------------------------------------------------------ |
+| 「フロート表示」 (Float)          | <kbd>Alt</kbd>+<kbd>1</kbd>  | A window over the map that you can move and resize.                            |
+| 「右に固定」 (Dock right)         | <kbd>Alt</kbd>+<kbd>2</kbd>  | A column on the right. This is the default.                                     |
+| 「下に固定」 (Dock bottom)        | <kbd>Alt</kbd>+<kbd>3</kbd>  | A strip across the bottom, useful on wide but short screens.                    |
+| 「最小化」 (Minimize)            | <kbd>Alt</kbd>+<kbd>4</kbd>  | Only the title bar with the page name. Press again, or select another page, to restore the previous layout. |
+
+「詳細を閉じる」 (Close details) hides the panel; the 「ページ詳細の表示切替」 (Toggle page details) button in the header brings it back.
+
+## Floating window
+
+![The page details floating over the sitemap canvas after being dragged by its header](/img/screenshots/details-floating.webp)
+
+- **Move** it by dragging the header (the dotted handle and the 「ページ詳細」 title). <kbd>Esc</kbd> during a drag cancels it.
+- **Resize** it from any edge or corner.
+- **Park** it by dragging it almost completely past an edge of the window. A small balloon, 「ページ詳細を戻す（ドラッグで移動）」 (Bring back the page details; drag to move), stays at the edge. Click it to bring the whole window back into view, or drag it inward.
+- Moving, resizing or minimizing the floating window never moves the map or changes its zoom.
+- Reopening a floating panel always places it fully inside the window.
+
+When you switch between docked layouts, the map refits itself to the new space, unless you have already panned or zoomed it yourself.
+
+## Remembered per browser
+
+The layout, the floating window's position and size are stored in your browser's local storage, along with the theme and map display settings. They are personal preferences and are never written to the project.
+
+## Narrow screens
+
+Up to 960 px wide, the panel is a drawer that slides over the map from the right. Open it with the 「ページ詳細の表示切替」 button, and close it by tapping the backdrop or pressing <kbd>Esc</kbd>. Choosing a page opens the drawer. The four layout buttons and their shortcuts are not used there.

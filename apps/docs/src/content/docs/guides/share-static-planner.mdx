@@ -1,0 +1,64 @@
+---
+title: Sharing a static planner
+description: Building a read-only planner with npm run build, what the output contains and leaves out, and how to host it for reviewers.
+sidebar_position: 11
+---
+
+To show a plan to someone else, build it as a static site. The output is a single page with the data embedded, which any static host can serve. It cannot write files, so it is safe to share.
+
+## Build and preview
+
+```sh
+npm run validate
+npm run build
+npm run preview
+```
+
+- `npm run build` (`zfb build`) writes the static planner to `dist/`.
+- `npm run preview` serves `dist/` on `127.0.0.1` so you can check it before uploading.
+
+In the repository itself, `npm run build` builds the demo into `apps/demo/dist/`.
+
+## What the output contains
+
+| Path                | Content                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `index.html`        | The page, with the app configuration, the icon catalog and **every project listed in `planner.config.json`** embedded as JSON in `<script type="application/json" id="zwp-boot">`. |
+| `assets/*.js`, `assets/*.css` | The planner app and its styles.                                                            |
+| `__zfb/routes.json` | ZFB's route manifest. It is not needed to serve the planner.                                         |
+
+## What it leaves out
+
+- **The editing API.** The `/__zwp/api` endpoints exist only in `npm run dev`. The built page never calls them.
+- **The session token** that authorizes local writes.
+- **Personal preferences.** Theme, layout and editor settings live in each visitor's browser.
+
+`scripts/test-packed-init.mjs` checks these points on a freshly created project: the boot data has `environment: "published"` and the embedded project equals the source file, there is no session value, and the loaded page makes no requests to `/__zwp/`.
+
+:::warning[Everything in the project files is visible]
+The full JSON of every listed project, including all notes and property values, is embedded in `index.html`, and visitors can copy or download it from the 「データ」 (Data) dialog. Remove anything confidential before you publish, or keep the build behind access control.
+:::
+
+## Choosing what reviewers can do
+
+Two settings in `planner.config.json` affect the published planner:
+
+- `publishedMode`: `"read"` (default) opens in read mode; `"edit"` opens directly in edit mode for reviewers who are expected to make changes.
+- `allowEdit`: `false` removes edit mode entirely, for a pure presentation copy. It also disables editing in local mode, so you may want to change it only for the build you publish.
+
+Reviewers who edit in the published planner hand their edits back as described in [Copying and applying changes with AI](./copy-changes-to-ai.mdx).
+
+## Hosting
+
+Upload the contents of `dist/` to any static host. Asset URLs start at the site root (`/assets/...`), so serve the planner at the root of a domain or subdomain rather than in a subdirectory.
+
+The live demo, for example, is served from Cloudflare Workers static assets. Before deploying, the repository's `scripts/prepare-public.mjs` copies only `index.html` and `assets/*.js` / `assets/*.css` from `apps/demo/dist` into `apps/demo/public-dist`, refuses to continue if a file looks like it contains a private key or API token, and adds a `_headers` file with security and caching headers. You can use the same idea for your own deployment: publish only what the page needs. See [Building and deploying the demo and documentation](../development/deployment.mdx).
+
+## Updating the shared planner
+
+The published page is a snapshot. After the source JSON changes, run `npm run validate` and `npm run build` again and redeploy `dist/`. Visitors who still have the old page open keep their in-tab edits until they reload; their copied changes are checked against the current files when an agent applies them.
+
+## Related
+
+- [Prepare a static review site for a client](../recipes/client-review-site.mdx)
+- [Local editing versus published review](./local-vs-published.mdx)

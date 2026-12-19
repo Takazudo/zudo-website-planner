@@ -1,0 +1,74 @@
+---
+title: Search, navigation and map controls
+description: Searching pages by name or URL, moving through the tree with the keyboard, and panning and zooming the sitemap canvas.
+sidebar_position: 3
+---
+
+This page lists the ways to find a page and move around the map, including every keyboard shortcut the planner implements.
+
+## Search by name or URL
+
+The search box at the top of the site tree, 「名前・URLで検索」 (Search by name or URL), filters pages by their title, label or path. Matching text is highlighted in the results. If nothing matches, the tree shows 「一致するページがありません」 (No matching pages).
+
+- Press <kbd>/</kbd> anywhere (outside a text field or dialog) to focus the search box. The tree panel opens if it was hidden.
+- <kbd>Enter</kbd> selects the first result.
+- <kbd>↓</kbd> moves focus into the result list.
+- <kbd>Esc</kbd> clears the search.
+
+When the tree is narrowed to one branch with 「ここだけを表示」 (Show only this), the search covers only that branch.
+
+## Moving through the tree with the keyboard
+
+When a tree row has focus:
+
+| Key                 | Action                                                                      |
+| ------------------- | --------------------------------------------------------------------------- |
+| <kbd>↓</kbd> / <kbd>↑</kbd> | Next / previous visible page. <kbd>↑</kbd> on the first search result returns to the search box. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | First / last visible page.                                       |
+| <kbd>→</kbd>        | Unfold a folded branch; on an open branch, move to its first child.         |
+| <kbd>←</kbd>        | Fold an open branch; otherwise move to the parent page.                     |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Select the page (rows are buttons).                         |
+
+<kbd>Tab</kbd> moves between the header, the tree, the map and the page details, with a visible focus ring on every control.
+
+## Selecting pages on the map
+
+Click a card on the canvas to select it. The page details show it, and the tree reveals it. Dragging that starts on a card pans the map and does not select the card. In the page details, the parent link 「親ページ」 (Parent page) and the 「下層ページ」 (Child pages) list let you walk the hierarchy without the map.
+
+## Panning and zooming
+
+| Input                                          | Action                                         |
+| ---------------------------------------------- | ---------------------------------------------- |
+| Drag on the canvas                             | Pan.                                           |
+| Mouse wheel or trackpad scroll                 | Pan (<kbd>Shift</kbd> + wheel pans sideways).  |
+| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + wheel, trackpad pinch | Zoom around the pointer.               |
+| <kbd>+</kbd> (or <kbd>=</kbd>) / <kbd>-</kbd>   | Zoom in / out.                                |
+| <kbd>0</kbd>                                    | Fit the whole map, like 「全体を表示」 (Fit to screen). |
+| Arrow keys, with the canvas focused            | Pan.                                           |
+
+The zoom controls at the bottom right are 「縮小」 (Zoom out), the current scale, 「拡大」 (Zoom in) and 「全体を表示」 (Fit to screen). Clicking the scale value, for example 「112%」, resets it to 100% (「100%に戻す」). The map keys do not fire while you are typing in a field or a dialog is open.
+
+The minimap at the bottom left jumps to the point you click.
+
+## Page details shortcuts
+
+| Key                           | Action                                                        |
+| ----------------------------- | ------------------------------------------------------------- |
+| <kbd>Alt</kbd>+<kbd>1</kbd>   | 「フロート表示」 (Float) the details panel.                       |
+| <kbd>Alt</kbd>+<kbd>2</kbd>   | 「右に固定」 (Dock right).                                       |
+| <kbd>Alt</kbd>+<kbd>3</kbd>   | 「下に固定」 (Dock bottom).                                      |
+| <kbd>Alt</kbd>+<kbd>4</kbd>   | 「最小化」 (Minimize); press again to restore.                   |
+| <kbd>Esc</kbd>                | On narrow screens, close the details drawer. While dragging the floating panel, cancel the drag. |
+
+The <kbd>Alt</kbd> shortcuts are not available on screens up to 960 px wide, where the details are a drawer. See [Page details, docked and floating layouts](./page-details-layouts.mdx).
+
+## Editing shortcuts
+
+| Key                                      | Where                     | Action                                         |
+| ---------------------------------------- | ------------------------- | ---------------------------------------------- |
+| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> | Markdown note editor | Confirm the note, like 「完了」 (Done).         |
+| <kbd>Esc</kbd>                           | Markdown note editor      | Cancel, like 「キャンセル」 (Cancel); asks first if you typed something. In Vim mode, <kbd>Esc</kbd> stays with Vim. |
+| `:w`                                     | Note editor in Vim mode   | Confirm the text without closing the editor.   |
+| <kbd>Esc</kbd>                           | Property form             | Discard the input and close the form.          |
+
+See [Markdown specifications and notes](./markdown-notes.mdx) and [Custom properties](./custom-properties.mdx).

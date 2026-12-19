@@ -1,7 +1,70 @@
 ---
-title: installation
-description: placeholder
-sidebar_position: 2
+title: Installation and prerequisites
+description: Requirements and the quickest way to run zudo-website-planner today, from a checkout of the GitHub repository.
+sidebar_position: 3
 ---
 
-Placeholder.
+:::info[Packages are not published on npm yet]
+`@takazudo/zudo-website-planner` and `@takazudo/create-zudo-website-planner` are not yet available from the npm registry. Until they are, run the planner from a checkout of the repository as described below. To create a separate project before publication, see [Your first project](./first-project.mdx), which uses locally packed tarballs.
+:::
+
+## Prerequisites
+
+- **Node.js 24 or later.** The repository, both packages and generated projects declare `"node": ">=24"`.
+- **npm.** The repository is an npm workspace with a committed `package-lock.json`.
+- **Git**, to clone the repository.
+- A modern desktop browser. The planner also has a phone layout, but editing is most comfortable on a wide screen.
+
+## Quickstart from a checkout
+
+```sh
+git clone https://github.com/Takazudo/zudo-website-planner.git
+cd zudo-website-planner
+npm ci
+npm run dev
+```
+
+`npm run dev` builds the runtime package (`packages/zudo-website-planner`) and then starts the ZFB development server for the demo app in `apps/demo`. Open **http://127.0.0.1:3000/** in your browser.
+
+You will see the Takazudo Modular sample: a project switcher in the header, the site tree on the left, the sitemap canvas in the middle and the page details on the right.
+
+![The planner after npm run dev, with the 商品一覧 page selected and its details docked on the right](/img/screenshots/details-docked.webp)
+
+## What local mode means
+
+The development server runs the planner in the **local** environment:
+
+- It opens in edit mode 「編集」 (Edit) because `localMode` in `apps/demo/planner.config.json` is `"edit"`.
+- Edits to notes, properties, icons and property definitions are written straight to the project files through a small local API that exists only in the dev server. The status button in the header shows 「保存待ち」 (Waiting to save), 「保存中…」 (Saving) and 「ローカル保存済み」 (Saved locally).
+- The server listens on `127.0.0.1` only. Because the API can write files, do not expose it on your network with `--host 0.0.0.0`. To show the planner to others, use a static build instead.
+
+:::warning[Edits change files in your checkout]
+In the repository, local edits are saved to `apps/demo/planner/sitemap.json` and `apps/demo/planner/guides.json`, which are tracked by Git. Review them with `git status` and restore them with `git checkout -- apps/demo/planner` if you were only experimenting. Switch to 「閲覧」 (Read) mode in the header if you only want to look around.
+:::
+
+See [Local editing versus published review](../guides/local-vs-published.mdx) for the full comparison with a static build.
+
+## Other useful commands in the repository
+
+| Command                    | What it does                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------- |
+| `npm run build`            | Builds the runtime package and the demo as a static site in `apps/demo/dist/`.   |
+| `npm test`                 | Runs the unit tests of both packages.                                            |
+| `npm run typecheck`        | Type-checks the runtime package and the end-to-end tests.                        |
+| `npm run test:e2e`         | Runs the Playwright screen tests.                                                |
+| `npm run test:packed-init` | Packs both packages and checks the initializer, validate, build and dev from the tarballs. |
+
+The development setup is described in more detail in [Local development](../development/local-development.mdx).
+
+## Once the packages are published
+
+The intended path, once the packages are on npm, is the initializer:
+
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan
+cd my-plan
+npm install
+npm run dev
+```
+
+This does not work yet. The commands are listed here so you know what to expect; the [first project](./first-project.mdx) page explains how to get the same result today.

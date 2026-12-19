@@ -1,0 +1,55 @@
+---
+title: Multiple projects
+description: Keeping several independent sitemaps in one planner and switching between them from the header.
+sidebar_position: 8
+---
+
+One planner can show several sitemaps. Each one is a separate project file with its own name, pages and property definitions. The header's project menu switches between them.
+
+![The planner showing the Takazudo Modular / ガイド project, selected from the project menu in the header](/img/screenshots/projects.webp)
+
+## Listing the projects
+
+List the files in `projects` in `planner.config.json`, in the order the menu should show them:
+
+```json title="planner.config.json (excerpt)"
+{
+  "projects": [{ "file": "planner/sitemap.json" }, { "file": "planner/guides.json" }]
+}
+```
+
+This is how the `zzmod` sample and the live demo are set up: 「Takazudo Modular」 (the shop and reading site) and 「Takazudo Modular / ガイド」 (its guide articles).
+
+Rules for `file`:
+
+- A relative path from the project root, ending in `.json`, for example `planner/guides.json`.
+- No leading `/`, no `..` or `.` segments, no backslashes.
+- Each file at most once; the list needs at least one entry.
+
+Without a `projects` key, the planner uses `planner/sitemap.json` alone. See [planner.config.json](../reference/planner-config.mdx).
+
+## Projects are independent
+
+- **Nothing is shared.** Page `id`s, paths and `settings` are per file. The same `id` can exist in two projects.
+- **The menu shows each project's `name`.** The browser tab title follows it too, for example `Takazudo Modular / ガイド · zudo-website-planner`.
+- **Validation covers all of them.** `npm run validate` without arguments checks every file listed in `projects`.
+- **Changes JSON is per project.** The copied changes carry the project `name`, and the agent applies them to the file whose `name` matches. Copy and apply the changes of each project separately, and give every project a distinct `name` so the match is unambiguous.
+- **The planner remembers the selection.** The last selected project and page are restored in the same browser.
+
+In a static build, edits are kept per project while you switch within the same tab. The 「変更内容」 (Changes) dialog and the header count always refer to the project currently shown. If a note draft is still unconfirmed, the planner asks before switching.
+
+## When to split a plan
+
+- The sections have different audiences or owners, for example a shop and a documentation site.
+- A section has its own property definitions, such as episode numbers for a guide series.
+- The site exceeds the per-project limits of 500 pages or 12 levels.
+- You want to compare alternatives, such as the current structure and a proposed one, side by side. See [Manage related site plans using multiple projects](../recipes/multiple-related-plans.mdx).
+
+Keep a single project when pages need to sit in one hierarchy; the planner does not link pages across projects.
+
+## Adding a project
+
+1. Create the JSON file, for example by asking your agent to "create `planner/campaign.json` for the campaign microsite following AGENTS.md".
+2. Add `{ "file": "planner/campaign.json" }` to `projects`.
+3. Run `npm run validate`.
+4. Reload the planner. The development server picks up changes to `planner.config.json`.

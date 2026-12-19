@@ -1,0 +1,76 @@
+---
+title: Exploring the site tree and sitemap canvas
+description: How the header, the site tree and the sitemap canvas show the page hierarchy, and how to fold, scope and lay out the map.
+sidebar_position: 2
+---
+
+The planner screen has four parts: the header, the site tree on the left, the sitemap canvas in the middle and the page details (see [Page details, docked and floating layouts](./page-details-layouts.mdx)). The tree and the canvas show the same hierarchy; selecting a page in one selects it in the other.
+
+![The planner with the site tree on the left and the fully expanded sitemap canvas, details panel hidden](/img/screenshots/overview.webp)
+
+## Header
+
+From left to right:
+
+| Control                                    | What it does                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Project menu (for example 「Takazudo Modular」) | Switches between the projects listed in `planner.config.json`. See [Multiple projects](./multiple-projects.mdx). |
+| Save status button                         | Shows the save or change state. See [Local editing versus published review](./local-vs-published.mdx). |
+| 「閲覧」 (Read) / 「編集」 (Edit)                  | Switches the view mode. Editing controls appear only in edit mode. When `allowEdit` is `false`, only a fixed 「閲覧」 label is shown. |
+| Gear 「ユーザー設定」 (User settings)             | Markdown editor preferences, saved in this browser.                                           |
+| 「データ」 (Data)                               | The sitemap JSON: copy, download and, in edit mode, load or replace it.                       |
+| Moon / sun icon                            | 「ダークモード」 (Dark mode) / 「ライトモード」 (Light mode).                                       |
+| Two panel icons                            | 「サイトツリーの表示切替」 (Toggle site tree) and 「ページ詳細の表示切替」 (Toggle page details). |
+
+## Site tree
+
+The 「サイトツリー」 (Site tree) panel lists every page as an indented tree with dashed connectors. Each row shows the page icon and its short label.
+
+- **Branch rows** end with the number of child pages, a focus button and a box that folds or unfolds the branch.
+- **Fold all.** The button next to the heading switches between 「ツリーを折りたたむ」 (Collapse the tree) and 「ツリーをすべて展開」 (Expand the whole tree).
+- **Show only one branch.** The focus button 「ここだけを表示」 (Show only this) narrows the tree to that branch. A 「ツリーを広げる」 (Broaden the tree) button appears at the top to go back one level. Selecting a page outside the branch, for example on the map, broadens the tree automatically. Search and fold-all then act inside the branch.
+- **Footer.** The total number of pages and levels in the project, for example 「25 ページ · 3 階層」 (25 pages, 3 levels).
+
+The search box is described in [Search, navigation and map controls](./search-navigation-map-controls.mdx).
+
+## Sitemap canvas
+
+The canvas draws each page as a card with its label and URL path, connected to its parent. The selected page is highlighted, and its path from the root is drawn in the accent color.
+
+### Layout
+
+The floating toolbar at the top of the canvas switches between:
+
+- 「横型」 (Horizontal): the root on the left, children to the right.
+- 「縦型」 (Vertical): the root at the top, children below. Narrow screens start in this layout.
+
+### Folding branches
+
+A small button on a card's edge folds or unfolds that branch on the map. Folding on the map does not change the tree. The toolbar button 「マップをすべて展開」 (Expand the whole map) / 「マップを折りたたむ」 (Collapse the map) works on all branches; collapsing keeps the root and its direct children visible.
+
+### Display settings
+
+「表示設定」 (Display settings) opens a small panel:
+
+- 「ノード幅」 (Node width): 「固定」 (Fixed), 「上限あり」 (With a maximum) or 「自動」 (Automatic), with a width slider for the first two.
+- 「ページ名」 (Page name): 「短い名前」 (Short label, the page's `label`) or 「正式タイトル」 (Formal title, the page's `title`).
+- 「URLパスを表示」 (Show URL path).
+- 「初期設定に戻す」 (Reset to defaults).
+
+These settings are stored in your browser and do not change the project.
+
+### Minimap
+
+The minimap at the bottom left shows the whole map and the visible area. Click it to move there.
+
+## Phone layout
+
+On screens up to 960 px wide, the tree and the page details become drawers. Open them with the panel buttons in the header and close them by tapping the shaded area. Choosing a page in the tree drawer closes the drawer and shows the page.
+
+![The planner on a 390 px wide phone screen with the vertical map layout](/img/screenshots/mobile.webp)
+
+## Related
+
+- [Search, navigation and map controls](./search-navigation-map-controls.mdx)
+- [Node icons](./node-icons.mdx)
+- [Page node fields](../reference/page-node-fields.mdx), including `label` versus `title`
