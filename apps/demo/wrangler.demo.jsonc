@@ -1,0 +1,13 @@
+// Static assets Worker for the interactive demo at zudo-website-planner-demo.zudolab.dev.
+// The custom domain is bound in the Cloudflare dashboard, so no routes are declared here
+// and deploys never touch DNS.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "zudo-website-planner-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public-dist",
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+}
