@@ -4,11 +4,11 @@ zudo-website-planner は、サイトマップのデータモデルと、それ�
 
 ## パッケージ構成
 
-| パス                                   | パッケージ                              | 役割                                                                    |
-| -------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------- |
-| `packages/zudo-website-planner`        | `@takazudo/zudo-website-planner`        | データモデル、検証、プランナーUI、ZFB プリセットとプラグイン、CLI       |
-| `packages/create-zudo-website-planner` | `@takazudo/create-zudo-website-planner` | `npm create` 用の initializer とプロジェクトテンプレート                |
-| `apps/demo`                            | 非公開                                  | Takazudo Modular を題材にした公開デモ。生成されるプロジェクトと同じ構成 |
+| パス                                   | パッケージ                              | 役割                                                                                                           |
+| -------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `packages/zudo-website-planner`        | `@takazudo/zudo-website-planner`        | データモデル、検証、プランナーUI、ZFB プリセットとプラグイン、CLI                                              |
+| `packages/create-zudo-website-planner` | `@takazudo/create-zudo-website-planner` | `npm create` 用の initializer とプロジェクトテンプレート                                                       |
+| `apps/demo`                            | 非公開                                  | Takazudo Modular の全公開ページを使った公開デモ。生成されるプロジェクトと同じ構成 ([データ](demo-snapshot.md)) |
 
 1つのランタイムパッケージにまとめたのは、モデル・UI・ZFB 統合が常に同じバージョンで動く必要があるためです。サブパスでモジュールの境界を分けています。
 

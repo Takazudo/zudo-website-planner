@@ -89,9 +89,11 @@ describe("create-zudo-website-planner", () => {
     expect(await run("z", "--", "--sample", "zzmod")).toBe(0);
     const config = JSON.parse(await readFile(join(dir, "z/planner.config.json"), "utf8"));
     expect(config.projects).toEqual([{ file: "planner/sitemap.json" }, { file: "planner/guides.json" }]);
-    expect(await readFile(join(dir, "z/planner/sitemap.json"), "utf8")).toBe(
-      await readFile(new URL("../../../apps/demo/planner/sitemap.json", import.meta.url), "utf8"),
-    );
+    // The initializer sample stays the compact 25-page site (also the e2e fixture); the public demo
+    // in apps/demo carries the complete production structure instead.
+    const sample = await readFile(join(dir, "z/planner/sitemap.json"), "utf8");
+    expect(sample).toBe(await readFile(new URL("../../../tests/e2e/fixture-site/planner/sitemap.json", import.meta.url), "utf8"));
+    expect(JSON.parse(sample).name).toBe("Takazudo Modular");
     expect(await readFile(join(dir, "z/planner/guides.json"), "utf8")).toBe(
       await readFile(new URL("../../../apps/demo/planner/guides.json", import.meta.url), "utf8"),
     );

@@ -47,7 +47,8 @@ describe("public demo projects", () => {
   it("uses only rounded zudo-icons ids", async () => {
     const { icons } = await buildIconCatalog("rounded");
     for (const { project } of projects)
-      for (const { node } of flatten(project.root)) if (node.icon) expect(Object.hasOwn(icons, node.icon), `${node.id}: ${node.icon}`).toBe(true);
+      for (const { node } of flatten(project.root))
+        if (node.icon) expect(Object.hasOwn(icons, node.icon), `${node.id}: ${node.icon}`).toBe(true);
   });
 
   it("represents every sitemap.xml URL of its locale with its public sourceUrl", () => {

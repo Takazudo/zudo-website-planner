@@ -9,7 +9,7 @@ export default function Index() {
       <head>
         <PlannerHead
           title="Takazudo Modular · zudo-website-planner"
-          description="Takazudo Modular のサイト構成を例にした zudo-website-planner の公開デモ"
+          description="Takazudo Modular の公開ページ全体 (日本語・英語) を例にした zudo-website-planner の公開デモ"
         />
       </head>
       <body>
