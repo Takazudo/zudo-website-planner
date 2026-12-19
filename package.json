@@ -14,13 +14,15 @@
     "build:package": "npm run build -w @takazudo/zudo-website-planner",
     "dev": "npm run build:package && npm run dev -w zudo-website-planner-demo",
     "test": "npm run test -w @takazudo/zudo-website-planner && npm run test -w @takazudo/create-zudo-website-planner",
+    "test:e2e": "npm run build:package && playwright test",
     "test:packed-init": "node scripts/test-packed-init.mjs",
-    "typecheck": "npm run typecheck -w @takazudo/zudo-website-planner",
+    "typecheck": "npm run typecheck -w @takazudo/zudo-website-planner && tsc -p tests/e2e/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build:public": "npm run build && node scripts/prepare-public.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "prettier": "3.10.3"
   }
 }
