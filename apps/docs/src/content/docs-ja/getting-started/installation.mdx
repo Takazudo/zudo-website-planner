@@ -1,7 +1,70 @@
 ---
-title: installation
-description: placeholder
-sidebar_position: 2
+title: インストールと前提条件
+description: 動作要件と、GitHub リポジトリのチェックアウトから zudo-website-planner を今すぐ動かすいちばん手早い方法を説明します。
+sidebar_position: 3
 ---
 
-Placeholder.
+:::info[パッケージはまだ npm に公開されていません]
+`@takazudo/zudo-website-planner` と `@takazudo/create-zudo-website-planner` は、まだ npm レジストリから入手できません。公開されるまでは、以下の手順でリポジトリのチェックアウトからプランナーを動かしてください。公開前に独立したプロジェクトを作りたい場合は、ローカルでパックした tarball を使う[最初のプロジェクト](./first-project.mdx)を参照してください。
+:::
+
+## 前提条件
+
+- **Node.js 24 以降。** リポジトリ、両パッケージ、生成されるプロジェクトのいずれも `"node": ">=24"` を指定しています。
+- **npm。** リポジトリは `package-lock.json` をコミットした npm ワークスペースです。
+- **Git。** リポジトリのクローンに使います。
+- モダンなデスクトップブラウザ。スマートフォン向けのレイアウトもありますが、編集は広い画面の方が快適です。
+
+## チェックアウトからのクイックスタート
+
+```sh
+git clone https://github.com/Takazudo/zudo-website-planner.git
+cd zudo-website-planner
+npm ci
+npm run dev
+```
+
+`npm run dev` はランタイムパッケージ（`packages/zudo-website-planner`）をビルドしてから、`apps/demo` のデモアプリ用に ZFB の開発サーバーを起動します。ブラウザで **http://127.0.0.1:3000/** を開いてください。
+
+Takazudo Modular のサンプルが表示されます。ヘッダーにプロジェクトの切り替えメニュー、左にサイトツリー、中央にサイトマップのキャンバス、右にページ詳細が並びます。
+
+![npm run dev 実行後のプランナー。「商品一覧」ページを選択し、その詳細が右側に固定表示されている](/img/screenshots/details-docked.webp)
+
+## ローカル環境とは
+
+開発サーバーは、プランナーを**ローカル**環境で動かします。
+
+- `apps/demo/planner.config.json` の `localMode` が `"edit"` なので、「編集」モードで開きます。
+- ノート、プロパティ、アイコン、プロパティ定義の編集は、開発サーバーにだけ存在する小さなローカル API を通じて、プロジェクトのファイルに直接書き込まれます。ヘッダーのステータスボタンには「保存待ち」「保存中…」「ローカル保存済み」が表示されます。
+- サーバーは `127.0.0.1` でのみ待ち受けます。API はファイルを書き換えられるので、`--host 0.0.0.0` でネットワークに公開しないでください。ほかの人にプランナーを見せるときは、代わりに静的ビルドを使います。
+
+:::warning[編集するとチェックアウト内のファイルが変わります]
+リポジトリ内では、ローカルでの編集は Git で管理されている `apps/demo/planner/sitemap.json` と `apps/demo/planner/guides.json` に保存されます。試しに触っただけなら、`git status` で確認し、`git checkout -- apps/demo/planner` で元に戻してください。見て回るだけなら、ヘッダーで「閲覧」モードに切り替えておきましょう。
+:::
+
+静的ビルドとの詳しい比較は[ローカル編集と公開版でのレビュー](../guides/local-vs-published.mdx)を参照してください。
+
+## リポジトリで使えるそのほかのコマンド
+
+| コマンド                   | 内容                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run build`            | ランタイムパッケージをビルドし、デモを静的サイトとして `apps/demo/dist/` に出力します。     |
+| `npm test`                 | 両パッケージのユニットテストを実行します。                                                 |
+| `npm run typecheck`        | ランタイムパッケージと E2E テストの型チェックを行います。                                  |
+| `npm run test:e2e`         | Playwright による画面テストを実行します。                                                  |
+| `npm run test:packed-init` | 両パッケージをパックし、その tarball から初期化、validate、build、dev が動くかを確認します。 |
+
+開発環境の詳細は[ローカル開発](../development/local-development.mdx)で説明しています。
+
+## パッケージ公開後の手順
+
+パッケージが npm に公開されたあとは、初期化ツールを使う方法が正式な手順になる予定です。
+
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan
+cd my-plan
+npm install
+npm run dev
+```
+
+これはまだ動きません。今後の手順の見通しとして載せています。現時点で同じ結果を得る方法は[最初のプロジェクト](./first-project.mdx)で説明しています。

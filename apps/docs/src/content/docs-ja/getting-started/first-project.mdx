@@ -1,7 +1,90 @@
 ---
-title: first-project
-description: placeholder
-sidebar_position: 3
+title: 最初のプロジェクト
+description: パッケージが公開されるまでの間、ローカルでパックした tarball を使って、minimal サンプルまたは Takazudo Modular サンプルから独立したプランナープロジェクトを作成します。
+sidebar_position: 4
 ---
 
-Placeholder.
+プランナーのプロジェクトは、サイトマップの JSON、アプリの設定、AI エージェント向けの指示をまとめた小さな ZFB サイトです。初期化パッケージ（`@takazudo/create-zudo-website-planner`）がテンプレートからこれを作成します。
+
+## サンプルを選ぶ
+
+初期化ツールには `--sample minimal`（デフォルト）か `--sample zzmod` を指定します。
+
+| サンプル  | 内容                                                                                                                                                              | 向いている場面                                                     |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `minimal` | プロジェクト 1 つ（`planner/sitemap.json`）。「サンプルサイト」という小さな例（8 ページ）で、ページ種別、ステータス、プロトタイプ URL、担当者のプロパティを持ちます。 | 自分の計画を始めたいので、削除するものは少ない方がよいとき。       |
+| `zzmod`   | プロジェクト 2 つ。公開サンプルの Takazudo Modular（`planner/sitemap.json`、25 ページ）と、そのガイド記事シリーズ（`planner/guides.json`、10 ページ）です。         | 実践的な例を見たいとき、または複数プロジェクトを試したいとき。     |
+
+どちらのサンプルも置き換えて使う前提です。エージェントが新しい計画を作るときは、同梱のスキルがテンプレートのサンプルデータを置き換えるよう指示しています。
+
+## 現時点でのプロジェクト作成（パックした tarball）
+
+パッケージはまだ公開されていないので、チェックアウトからパッケージをパックし、その tarball から初期化ツールを実行します。これはリポジトリの `npm run test:packed-init` が検証しているのと同じ手順です。
+
+```sh title="In the repository checkout"
+git clone https://github.com/Takazudo/zudo-website-planner.git
+cd zudo-website-planner
+npm ci
+npm run build:package
+mkdir -p /tmp/zwp-packs
+npm pack --pack-destination /tmp/zwp-packs \
+  -w @takazudo/zudo-website-planner \
+  -w @takazudo/create-zudo-website-planner
+```
+
+これで `takazudo-zudo-website-planner-0.1.0.tgz`（ランタイム）と `takazudo-create-zudo-website-planner-0.1.0.tgz`（初期化ツール）ができます。続いて、リポジトリの**外**でプロジェクトを作成します。
+
+```sh title="In a directory outside the repository"
+npm exec --yes --package=/tmp/zwp-packs/takazudo-create-zudo-website-planner-0.1.0.tgz \
+  -- create-zudo-website-planner my-plan --sample zzmod
+cd my-plan
+npm install /tmp/zwp-packs/takazudo-zudo-website-planner-0.1.0.tgz
+npm run validate
+npm run dev
+```
+
+ランタイムの tarball をインストールすると、初期化ツールが書き込んだ `0.1.0` の依存関係が、tarball を指す `file:` 参照に置き換わります。`@takazudo/zfb` などそのほかの依存関係は、通常どおり npm から取得されます。minimal サンプルを使う場合は `--sample zzmod` を省略してください。
+
+`npm run dev` を実行すると、プランナーがローカルの編集モードで **http://127.0.0.1:3000/** に表示されます。
+
+:::note[公開後は]
+パッケージが npm に公開されたあとは、`npm create @takazudo/zudo-website-planner@latest my-plan -- --sample zzmod` のあとに通常の `npm install` を実行するだけで同じことができます。
+:::
+
+## 初期化ツールが行うこと
+
+- 作成先のディレクトリ（デフォルトは `zudo-website-planner`）を作り、テンプレートのファイルを書き込みます。
+- **既存のファイルを上書きしたり削除したりすることはありません。** 書き込もうとするファイルが 1 つでも既に存在すると、何も書き込まずに停止し、衝突しているファイルを一覧表示します。`--force` を付けると、存在しないファイルだけを書き込み、既存のファイルはそのまま残します。
+- 下記のスクリプトを含む `package.json` を書き込みます。`package.json` が既にある場合はそのまま残し、追加すべきスクリプトと依存関係を表示します。
+
+オプションは `create-zudo-website-planner --help` で確認できます。詳細は[初期化ツールのリファレンス](../reference/initializer.mdx)にあります。
+
+## プロジェクトの中身
+
+| パス                                 | 役割                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `planner/sitemap.json`               | サイトマップ本体で、信頼できる唯一の情報源です。`zzmod` サンプルには `planner/guides.json` もあります。 |
+| `planner.config.json`                | アプリの設定です。編集の可否、初期モード、アイコン、エディターの初期値、プロジェクトの一覧を指定します。[planner.config.json](../reference/planner-config.mdx)を参照してください。 |
+| `AGENTS.md`、`CLAUDE.md`             | AI エージェント向けの指示です。`CLAUDE.md` は `AGENTS.md` を読み込むだけです。                       |
+| `.agents/skills/plan-sitemap/`       | サイトマップの作成・更新方法と、変更 JSON の反映方法を説明するスキルです。                           |
+| `docs/`                              | `node-spec.md`（データのルール）、`authoring.md`（計画の書き方）、`icon-ids.json`、`applying-changes.md`。 |
+| `schema/sitemap.schema.json`         | エディターでの補完に使う JSON Schema です。                                                          |
+| `pages/`、`styles/`、`zfb.config.ts` | ZFB のページと設定です。通常は変更しません。                                                         |
+
+## プロジェクトのスクリプト
+
+| コマンド           | 内容                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `npm run dev`      | `127.0.0.1` でローカルのプランナーを起動します。編集はプロジェクトのファイルに保存されます。      |
+| `npm run build`    | 編集用 API を含まない、読み取り専用の静的なプランナーを `dist/` に出力します。                    |
+| `npm run preview`  | `dist/` の出力をローカルで配信します。                                                           |
+| `npm run validate` | `planner.config.json` に列挙されたすべてのプロジェクト、または引数で渡したファイルを検証します。  |
+| `npm run icons`    | 使えるアイコン ID を一覧表示します。`npm run icons -- --json` で JSON を出力します。              |
+
+各コマンドは [CLI リファレンス](../reference/cli.mdx)で説明しています。
+
+## 次のステップ
+
+- サンプルを自分の計画に置き換える: [AI エージェントでサイトマップを準備する](../guides/prepare-sitemap-with-ai.mdx)
+- プランナーの画面を知る: [サイトツリーとサイトマップのキャンバス](../guides/site-tree-and-canvas.mdx)
+- 共有する: [静的プランナーを共有する](../guides/share-static-planner.mdx)
