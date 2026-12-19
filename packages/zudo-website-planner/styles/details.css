@@ -294,10 +294,6 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  .zwp-prop__json {
-    font-family: var(--zwp-font-mono);
-    font-size: var(--zwp-text-xs);
-  }
   .zwp-prop__chip {
     display: inline-flex;
     max-width: 100%;
@@ -495,7 +491,7 @@
     border-radius: 16px;
     background: var(--zwp-color-surface);
     color: var(--zwp-color-fg);
-    box-shadow: var(--zwp-shadow-overlay);
+    box-shadow: var(--zwp-shadow-dialog);
   }
   .zwp-details-modal::backdrop {
     background: var(--zwp-backdrop);
@@ -635,6 +631,11 @@
   }
   .zwp-fields__conflict code {
     font-family: var(--zwp-font-mono);
+  }
+  @media (max-width: 760px) {
+    .zwp-details-modal__body {
+      padding: 16px;
+    }
   }
   @media (max-width: 655px) {
     .zwp-fields__row {

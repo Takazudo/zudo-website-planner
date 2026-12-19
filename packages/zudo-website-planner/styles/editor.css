@@ -232,7 +232,7 @@
     border: 1px solid var(--zwp-color-line);
     border-radius: 16px;
     background: var(--zwp-color-surface);
-    box-shadow: var(--zwp-shadow-overlay);
+    box-shadow: var(--zwp-shadow-dialog);
     color: var(--zwp-color-fg);
   }
   .zwp-prefs::backdrop {

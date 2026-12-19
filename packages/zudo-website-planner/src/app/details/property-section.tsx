@@ -28,7 +28,7 @@ export const TYPE_GLYPHS: Record<PropertyType, string> = {
   select: "list",
   number: "calculator",
   boolean: "check",
-  json: "braces",
+  json: "code",
 };
 
 interface RowItem {
@@ -53,10 +53,9 @@ function PropValue(props: { store: PlannerStore; item: RowItem; onEdit: () => vo
   }
   const text = valueText(item.type, item.value);
   const content = item.type === "select" ? <span class="zwp-prop__chip">{text}</span> : text;
-  const json = item.type === "json" ? " zwp-prop__json" : "";
-  if (!item.editable) return <span class={"zwp-prop__text" + json}>{content}</span>;
+  if (!item.editable) return <span class="zwp-prop__text">{content}</span>;
   return (
-    <button type="button" class={"zwp-prop__plain" + json} title={item.label + "を編集"} on:click={props.onEdit}>
+    <button type="button" class="zwp-prop__plain" title={item.label + "を編集"} on:click={props.onEdit}>
       {content}
     </button>
   );

@@ -45,7 +45,7 @@ function PickerContent(props: { store: PlannerStore; close: () => void }) {
       <div class="zwp-icon-picker__search">
         <label class="zwp-search">
           <Glyph store={store} name="search" />
-          <input ref={searchRef} type="search" placeholder="名前や ID で検索" aria-label="アイコンを検索" modelValue={query} />
+          <input ref={searchRef} type="search" placeholder="名前や ID で検索" aria-label="アイコンを検索" autofocus modelValue={query} />
         </label>
         <button type="button" class="zwp-outlined" on:click={() => assign(null)}>
           アイコンなし

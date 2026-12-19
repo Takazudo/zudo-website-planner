@@ -199,10 +199,8 @@ export function TreePanel(props: { store: PlannerStore }) {
   const anyClosed = computed(() => tree.closed.value.size > 0);
   const foldDisabled = computed(() => searching.value || branches.value.length === 0);
   const foldTitle = computed(() => (anyClosed.value ? "ツリーをすべて展開" : "ツリーを折りたたむ"));
-  const stats = computed(() => {
-    const { pages, depth } = projectStats(store.project.value);
-    return `${pages} ページ · ${depth} 階層`;
-  });
+  const pageCount = computed(() => projectStats(store.project.value).pages + " ページ");
+  const depthCount = computed(() => projectStats(store.project.value).depth + " 階層");
 
   // Reveal the selection: open its ancestors and scroll its row into view.
   let lastRevealed = "";
@@ -325,7 +323,9 @@ export function TreePanel(props: { store: PlannerStore }) {
       </nav>
       <div class="zwp-tree__foot">
         <Glyph store={store} name="layers" />
-        <span>{stats}</span>
+        <span>{pageCount}</span>
+        <span aria-hidden="true">·</span>
+        <span>{depthCount}</span>
       </div>
     </div>
   );

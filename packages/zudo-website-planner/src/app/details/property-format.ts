@@ -31,7 +31,6 @@ export function urlLabel(value: string): string {
 export function valueText(type: PropertyType, value: JsonValue): string {
   if (type === "boolean" && typeof value === "boolean") return value ? "はい" : "いいえ";
   if (typeof value === "string") return value === "" ? "（空欄）" : value;
-  if (type === "json") return JSON.stringify(value, null, 2);
   return JSON.stringify(value);
 }
 

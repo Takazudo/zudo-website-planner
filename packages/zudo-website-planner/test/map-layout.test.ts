@@ -92,6 +92,21 @@ describe("computeLayout", () => {
     expect(g.single).toBe(false);
   });
 
+  it("horizontal centres nodes of different widths within their level (R07)", () => {
+    const g = computeLayout(
+      tree,
+      sizes((id) => ({ w: id === "b" ? 120 : 300, h: 67 })),
+      { orientation: "horizontal", narrow: false },
+    );
+    const a = g.nodes.get("a")!;
+    const b = g.nodes.get("b")!;
+    expect(a.x + a.w / 2).toBeCloseTo(b.x + b.w / 2);
+    expect(b.x).toBeCloseTo(a.x + 90);
+    // Sibling links bend on one shared line left of the level, whatever the node width.
+    const bend = (id: string) => g.connectors.find((c) => c.id === id)!.d.match(/Q(-?[\d.]+) /)![1];
+    expect(bend("b")).toBe(bend("a"));
+  });
+
   it("vertical uses one column when narrow or the root has one branch", () => {
     expect(
       computeLayout(

@@ -54,7 +54,12 @@
     white-space: nowrap;
   }
 
+  /* Project switcher: a native select sized to the chosen name, caret drawn after it (R07 #project). */
   .zwp-project {
+    --zwp-project-pad: 9px;
+    --zwp-project-gap: 9px;
+    --zwp-project-caret: 16px;
+    --zwp-project-text-max: 100vw;
     position: relative;
     display: flex;
     align-items: center;
@@ -62,13 +67,15 @@
     font-weight: 600;
   }
   .zwp-project__select {
+    field-sizing: content;
     min-width: 0;
-    max-width: 32ch;
+    max-width: calc(var(--zwp-project-text-max) + 2 * var(--zwp-project-pad) + var(--zwp-project-gap) + var(--zwp-project-caret));
     height: var(--zwp-control-height);
-    padding: 0 30px 0 9px;
+    padding: 0 calc(var(--zwp-project-pad) + var(--zwp-project-gap) + var(--zwp-project-caret)) 0 var(--zwp-project-pad);
     border: 0;
     border-radius: var(--zwp-radius-md);
     background: transparent;
+    font: inherit;
     font-weight: 600;
     appearance: none;
     cursor: pointer;
@@ -79,13 +86,19 @@
   }
   .zwp-project__caret {
     position: absolute;
-    right: 8px;
-    width: 16px;
+    right: var(--zwp-project-pad);
+    width: var(--zwp-project-caret);
     color: var(--zwp-color-muted);
     pointer-events: none;
   }
+  .zwp-project__caret .zwp-glyph-svg {
+    width: var(--zwp-project-caret);
+  }
   .zwp-project--single {
-    padding: 0 9px;
+    padding: 0 var(--zwp-project-pad);
+  }
+  .zwp-project--single .zwp-ellipsis {
+    max-width: var(--zwp-project-text-max);
   }
 
   .zwp-glyph {
@@ -98,6 +111,7 @@
   }
 
   .zwp-icon-button {
+    flex-shrink: 0;
     width: 32px;
     padding: 0;
     color: var(--zwp-color-muted);
@@ -108,8 +122,8 @@
   .zwp-panel-toggle {
     color: var(--zwp-color-fg);
   }
-  .zwp-panel-toggle[aria-pressed="false"] {
-    color: var(--zwp-color-muted);
+  .zwp-theme-icon:not([hidden]) {
+    display: inline-flex;
   }
 
   .zwp-outlined {
@@ -123,21 +137,38 @@
 
   .zwp-segmented {
     display: flex;
+    align-items: center;
     gap: 2px;
     padding: 3px;
     border-radius: 9px;
     background: var(--zwp-color-soft);
   }
-  .zwp-segmented button {
-    min-height: 30px;
+  .zwp-segmented button,
+  .zwp-segmented__current {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 29px;
     padding: 0 11px;
+    border-radius: var(--zwp-radius-md);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
   }
-  .zwp-segmented button[aria-pressed="true"] {
+  .zwp-segmented button:hover {
+    color: var(--zwp-color-fg);
+  }
+  /* Header spacing (R07 #access and #json margins). */
+  .zwp-header .zwp-segmented {
+    margin-right: 5px;
+  }
+  .zwp-header .zwp-data-button {
+    margin-right: 6px;
+  }
+  .zwp-segmented button[aria-pressed="true"],
+  .zwp-segmented__current {
     background: var(--zwp-color-surface);
     color: var(--zwp-color-fg);
-    box-shadow: var(--zwp-shadow-raised);
+    box-shadow: var(--zwp-shadow-pressed);
     font-weight: 650;
   }
   .zwp-mode button[aria-pressed="true"]:last-child {
@@ -190,12 +221,18 @@
     display: none;
   }
 
+  @media (max-width: 1160px) {
+    .zwp-brand {
+      font-size: 16px;
+    }
+  }
+
   @media (max-width: 1050px) {
     .zwp-brand span {
       display: none;
     }
-    .zwp-project__select {
-      max-width: 19vw;
+    .zwp-project {
+      --zwp-project-text-max: 19vw;
     }
   }
 
@@ -205,7 +242,7 @@
       position: absolute;
       inset: 0 auto 0 0;
       width: min(320px, 88vw);
-      box-shadow: var(--zwp-shadow-overlay);
+      box-shadow: var(--zwp-shadow-raised);
       z-index: var(--zwp-z-drawer);
     }
     .zwp-stage {
@@ -216,7 +253,7 @@
       inset: 0;
       z-index: calc(var(--zwp-z-drawer) - 1);
       display: block;
-      background: var(--zwp-backdrop);
+      background: var(--zwp-shade);
     }
     .zwp-sep--brand {
       margin: 0 4px;
@@ -230,7 +267,8 @@
     }
     .zwp-header .zwp-sep,
     .zwp-data-button__label,
-    .zwp-mode .zwp-glyph {
+    .zwp-mode .zwp-glyph,
+    .zwp-mode-locked .zwp-glyph {
       display: none;
     }
     .zwp-data-button {
@@ -238,10 +276,14 @@
       margin: 0;
       padding: 0;
       border: 0;
-      box-shadow: none;
     }
-    .zwp-mode button {
+    .zwp-mode button,
+    .zwp-mode-locked .zwp-segmented__current {
       padding: 0 7px;
+    }
+    .zwp-header .zwp-segmented,
+    .zwp-header .zwp-data-button {
+      margin: 0;
     }
     .zwp-header .zwp-icon-button {
       width: 28px;
@@ -255,10 +297,27 @@
     }
   }
 
+  @media (max-width: 650px) {
+    .zwp-data-button {
+      box-shadow: none;
+    }
+    .zwp-brand__mark {
+      width: 26px;
+      height: 26px;
+    }
+    .zwp-project {
+      --zwp-project-pad: 6px;
+      --zwp-project-gap: 4px;
+      font-size: var(--zwp-text-sm);
+    }
+  }
+
   @media (max-width: 560px) {
-    .zwp-project__select {
-      max-width: 22vw;
-      padding-right: 6px;
+    .zwp-project {
+      --zwp-project-pad: 0px;
+      --zwp-project-gap: 0px;
+      --zwp-project-caret: 0px;
+      --zwp-project-text-max: 15vw;
     }
     .zwp-project__caret {
       display: none;
@@ -270,10 +329,12 @@
     .zwp-header .zwp-spacer {
       min-width: 0;
     }
-    .zwp-mode {
+    .zwp-mode,
+    .zwp-mode-locked {
       flex: none;
     }
-    .zwp-mode button {
+    .zwp-mode button,
+    .zwp-mode-locked .zwp-segmented__current {
       padding: 0 6px;
     }
   }

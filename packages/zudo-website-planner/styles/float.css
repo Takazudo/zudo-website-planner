@@ -253,7 +253,7 @@
     .zwp-details__docks {
       display: none;
     }
-    .zwp-details__close {
+    .zwp-details__head .zwp-details__close {
       margin-left: auto;
     }
     .zwp-details-backdrop:not([hidden]) {
@@ -261,7 +261,7 @@
       inset: 0;
       z-index: calc(var(--zwp-z-drawer) - 1);
       display: block;
-      background: var(--zwp-backdrop);
+      background: var(--zwp-shade);
     }
   }
 }
