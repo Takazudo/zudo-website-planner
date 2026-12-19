@@ -4,6 +4,8 @@
 
 ## 使い方
 
+Node.js 24 以上が必要です。npm 公開前は[ローカルでパックしたファイルから作成する手順](https://zudo-website-planner.zudolab.dev/ja/docs/getting-started/first-project/)を使ってください。以下のレジストリ経由のコマンドは両パッケージの公開後に使えます。
+
 ```sh
 npm create @takazudo/zudo-website-planner@latest my-plan
 # または

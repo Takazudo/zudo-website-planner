@@ -101,7 +101,7 @@ The plugin provides the virtual module `virtual:zudo-website-planner/boot` (the 
 
 ### What `zfb build` does
 
-The plugin reads `planner.config.json`, then reads, converts (version 1) and validates every project file, and embeds the projects in the page. An invalid config or project stops the build. The output is a static, read-only-by-default site: it contains no editing API, edits made in it stay in the browser tab, and it makes no requests to load project data.
+The plugin reads `planner.config.json`, then reads, converts (version 1) and validates every project file, and embeds the projects in the page. An invalid config or project stops the build. The output is a static site that opens in read mode by default. It contains no editing API, edits made in it stay in the browser tab, and it makes no requests to load project data.
 
 ### What `zfb dev` does
 
