@@ -37,12 +37,13 @@ npm run build     # 閲覧用の静的サイトを出力
 | `packages/zudo-website-planner`        | アプリ本体、データモデル、スキーマ、ZFB プリセット、`zudo-website-planner` CLI (`validate`, `icons`) |
 | `packages/create-zudo-website-planner` | `npm create` 用の初期化パッケージとテンプレート                                                      |
 | `apps/demo`                            | 公開デモ。Takazudo Modular の全公開ページ ([データの作り方](docs/demo-snapshot.md))                  |
-| `apps/docs`                            | ドキュメントサイト (zudo-doc、英語と日本語。Node 26、独自の package-lock.json)                       |
+| `apps/docs`                            | ドキュメントサイト (zudo-doc、英語と日本語。Node 26.15、独自の package-lock.json)                    |
 | `docs/`                                | [アーキテクチャ](docs/architecture.md)、[デプロイ](docs/deployment.md)、[リリース](docs/release.md)  |
 
 ## 開発
 
 ```sh
+mise install              # mise.toml の Node.js 26.15.0 を入れる
 npm ci
 npm run dev               # デモをローカル編集モードで起動
 npm run typecheck
@@ -52,7 +53,7 @@ npm run test:packed-init  # パックした成果物で初期化から編集ま�
 npm run build:public      # 公開用の出力を apps/demo/public-dist に作成
 npm run check:docs-examples  # ドキュメント内の JSON 例を検証 (build:package の後)
 
-# ドキュメントサイト (Node 26)
+# ドキュメントサイト (mise の Node 26.15.0)
 cd apps/docs && npm ci && npm run dev
 ```
 

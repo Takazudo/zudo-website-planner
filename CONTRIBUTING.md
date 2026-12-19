@@ -4,11 +4,12 @@ Thanks for helping. Bug reports, ideas and pull requests are welcome. The full g
 
 ## Set up
 
-Requires Node.js 24 or later.
+Requires Node.js 24 or later. Local development and CI take the Node.js version from `mise.toml` (currently 26.15.0). Install [mise](https://mise.jdx.dev/) and run `mise install` before `npm ci`.
 
 ```sh
 git clone https://github.com/Takazudo/zudo-website-planner.git
 cd zudo-website-planner
+mise install
 npm ci
 npm run dev   # demo in local edit mode on 127.0.0.1
 ```
@@ -29,7 +30,7 @@ Run the first three for every change, and the last two when the UI, ZFB integrat
 
 ## Documentation
 
-The docs app in `apps/docs` is installed separately and needs Node.js 26:
+The docs app in `apps/docs` is installed separately. It needs Node.js 26.15 or later, which `mise.toml` already provides:
 
 ```sh
 cd apps/docs

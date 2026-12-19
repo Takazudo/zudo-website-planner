@@ -29,7 +29,7 @@ npm ci
 npm run build
 ```
 
-`npm run build` は、プランナーの JSON Schema をスキーマの `$id` が示す `/schema/sitemap-v2.schema.json` にコピーし、`zfb build --strict-broken`（内部リンクが切れていると失敗します）を実行してから、`dist` に `_headers` と `.assetsignore` を追加します。続く `npm run check:dist` は、必須ファイル、英語と日本語のページの対応、5 つのカテゴリーアイコン、すべての内部リンクとアセット、canonical URL とメタデータを確認します。リポジトリのルートで実行する `npm run check:docs-examples`（Node.js 24）は、このドキュメントでチェック対象に指定した JSON の例を、プランナーの実際のバリデーターで検証します。
+`npm run build` は、プランナーの JSON Schema をスキーマの `$id` が示す `/schema/sitemap-v2.schema.json` にコピーし、`zfb build --strict-broken`（内部リンクが切れていると失敗します）を実行してから、`dist` に `_headers` と `.assetsignore` を追加します。続く `npm run check:dist` は、必須ファイル、英語と日本語のページの対応、5 つのカテゴリーアイコン、すべての内部リンクとアセット、canonical URL とメタデータを確認します。リポジトリのルートで実行する `npm run check:docs-examples`（`mise.toml` の Node.js）は、このドキュメントでチェック対象に指定した JSON の例を、プランナーの実際のバリデーターで検証します。
 
 存在しない URL には、スタイル付きの `404.html` が HTTP 404 で返ります。
 
@@ -37,7 +37,7 @@ npm run build
 
 どちらのサイトも `.github/workflows/ci.yml` からデプロイされます。
 
-- すべてのプルリクエストと `main` へのすべてのプッシュで、認証情報なしの 2 つの検証ジョブが実行されます。`Verify planner and demo`（Node.js 24）は、整形、型チェック、単体テスト、公開デモのビルド、ドキュメント内の例の検証、Wrangler のドライラン、Playwright のエンドツーエンドテスト、パックしたイニシャライザーのテストを行います。`Verify documentation`（Node.js 26）は、ドキュメントのビルド、`check:dist`、Wrangler のドライランを行います。
+- すべてのプルリクエストと `main` へのすべてのプッシュで、認証情報なしの 2 つの検証ジョブが実行されます。`Verify planner and demo`（`mise.toml` の Node.js 26.15.0）は、整形、型チェック、単体テスト、公開デモのビルド、ドキュメント内の例の検証、Wrangler のドライラン、Playwright のエンドツーエンドテスト、パックしたイニシャライザーのテストを行います。`Verify documentation`（同じ Node.js）は、ドキュメントのビルド、`check:dist`、Wrangler のドライランを行います。
 - 各ジョブは、検証済みの出力を、テストしたコミットの名前を付けたアーティファクト（`demo-dist-<sha>`、`docs-dist-<sha>`）としてアップロードします。
 - デプロイが行われるのは `main` へのプッシュで検証に通った後だけで、そのコミットで検証した出力が使われます。
 - デプロイのジョブは 1 つずつ実行されます。デプロイのジョブが始まる時点で `main` がより新しいコミットに進んでいた場合、古い実行はデプロイをスキップし、新しい実行に任せます。
