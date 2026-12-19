@@ -60,7 +60,9 @@ Pull requests are merged with regular merge commits, so keep individual commits 
 
 ## Documentation changes
 
-Documentation lives in `apps/docs`. English and Japanese pages share file names in `src/content/docs/` and `src/content/docs-ja/`; update both when you change facts. Build with Node.js 26 (`cd apps/docs && npm ci && npm run build`); broken internal links fail the build.
+Documentation lives in `apps/docs`. English and Japanese pages share file names in `src/content/docs/` and `src/content/docs-ja/`; update both when you change facts. Build with Node.js 26.15.0 (`cd apps/docs && npm ci && npm run build && npm run check:dist`); broken internal links fail the build.
+
+For changes affecting users or contributors, update the English and Japanese [Changelog](../changelog/unreleased.mdx) in the same PR.
 
 ## License
 

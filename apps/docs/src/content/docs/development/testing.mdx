@@ -78,4 +78,4 @@ It needs network access, because `npm install` in the generated project fetches 
 
 ## Documentation build
 
-The documentation site is checked separately with Node.js 26: `cd apps/docs && npm ci && npm run build`. The build uses `--strict-broken`, so broken internal links fail it.
+The documentation site is checked separately with Node.js 26.15.0: `cd apps/docs && npm ci && npm run build && npm run check:dist`. The build uses `--strict-broken`, so broken internal links fail it.

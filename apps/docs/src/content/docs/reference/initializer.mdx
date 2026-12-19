@@ -83,7 +83,7 @@ The generated `package.json`:
 }
 ```
 
-The package name is the directory name lowercased, with characters other than `a–z`, digits, `.`, `_`, `~` and `-` replaced by hyphens. Versions are pinned exactly.
+The package name is the directory name lowercased, with each run of characters other than `a–z`, digits, `.`, `_`, `~` and `-` replaced by a hyphen. The initializer strips leading and trailing punctuation, then keeps the first 214 characters. An empty name or `node_modules` becomes `zudo-website-planner-project`. Versions are pinned exactly.
 
 ## Existing files are never overwritten
 
@@ -103,7 +103,7 @@ cd my-plan
 npm install
 npm run dev        # local editing at http://127.0.0.1:3000/
 npm run validate   # validate planner/sitemap.json
-npm run build      # static read-only site in dist/
+npm run build      # static site without server-side saves in dist/
 ```
 
 Point your AI agent at `AGENTS.md`.

@@ -12,7 +12,7 @@ Plan websites with AI. Review them visually. A website planning tool that turns 
 AIエージェントが調査・設計したサイトマップを、人が視覚的に確認・議論・調整するためのWebサイト企画ツールです。
 
 - ドキュメント: https://zudo-website-planner.zudolab.dev/ (英語) / https://zudo-website-planner.zudolab.dev/ja/ (日本語)
-- 公開デモ: https://zudo-website-planner-demo.zudolab.dev/ (閲覧専用。タブ内で編集し、変更を AI 向け JSON としてコピーできます)
+- 公開デモ: https://zudo-website-planner-demo.zudolab.dev/ (閲覧モードで起動。タブ内で編集し、変更を AI 向け JSON としてコピーできます)
 - ZFB と zudo-react / zudo-wind で作られた静的サイトとして動きます。
 
 ## 新しい企画プロジェクトを作る

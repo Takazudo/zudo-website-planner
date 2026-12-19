@@ -1,0 +1,17 @@
+---
+title: 未リリース
+description: npm 公開前の開発環境、デモ、ツリー、データ形式の変更。
+sidebar_position: 1
+---
+
+両パッケージの `0.1.0` はリポジトリ上のバージョンです。npm 公開前は[チェックアウトから実行](../getting-started/installation.mdx)してください。
+
+- [#26](https://github.com/Takazudo/zudo-website-planner/pull/26) 開発と CI の Node.js を mise で揃え、ワークスペースを ZFB 10 と zudo-icons 0.1.1 に更新しました。
+- [#22](https://github.com/Takazudo/zudo-website-planner/pull/22) [公開デモ](../getting-started/live-demo.mdx)に Takazudo Modular の日本語版と英語版のサイト全体を収録しました。
+- [#13](https://github.com/Takazudo/zudo-website-planner/pull/13) サイドバーでツリーの枝を開閉し、特定の枝にフォーカスできるようになりました。
+
+## 初期のデータ形式
+
+バージョン 1 は、初期のプロトタイプで使われていたプロジェクト形式です。ページは `summary`、`sections`、`type`、`status` という固定のフィールドを持っていました。バージョン 2 ではこれらを自由な Markdown の `body` と順序付きの `props` リストに置き換え、どのプロジェクトでも独自のプロパティを定義できるようにしました。
+
+[バージョン 1 からの移行手順](../reference/v1-migration.mdx)

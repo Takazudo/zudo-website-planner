@@ -83,7 +83,7 @@ npx @takazudo/create-zudo-website-planner [directory] [options]
 }
 ```
 
-パッケージ名はディレクトリ名を小文字にしたもので、`a–z`、数字、`.`、`_`、`~`、`-` 以外の文字はハイフンに置き換えられます。バージョンは完全に固定されます。
+パッケージ名はディレクトリ名を小文字にしたもので、`a–z`、数字、`.`、`_`、`~`、`-` 以外の文字の連続をハイフン 1 つに置き換えます。前後の記号を除いて先頭 214 文字を使い、空文字列か `node_modules` なら `zudo-website-planner-project` にします。バージョンは完全に固定されます。
 
 ## 既存のファイルは上書きしない
 
@@ -103,7 +103,7 @@ cd my-plan
 npm install
 npm run dev        # local editing at http://127.0.0.1:3000/
 npm run validate   # validate planner/sitemap.json
-npm run build      # static read-only site in dist/
+npm run build      # static site without server-side saves in dist/
 ```
 
 AI エージェントには `AGENTS.md` を読ませてください。
