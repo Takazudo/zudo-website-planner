@@ -1,0 +1,118 @@
+---
+title: バージョン 1 からの移行
+description: プランナーが旧バージョン 1 のプロジェクトデータをバージョン 2 に変換する仕組みと、CLI がバージョン 1 のファイルを変換せずに拒否する理由を説明します。
+sidebar_position: 10
+---
+
+バージョン 1 は、初期のプロトタイプで使われていたプロジェクト形式です。ページは `summary`、`sections`、`type`、`status` という固定のフィールドを持っていました。バージョン 2 ではこれらを自由な Markdown の `body` と順序付きの `props` リストに置き換え、どのプロジェクトでも独自のプロパティを定義できるようにしました。
+
+コードの 2 つの部分は、意図的にバージョン 1 を異なる方法で扱います。
+
+| 場所                                                          | バージョン 1 の入力                                                    |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| アプリケーション（読み込み、「データ」ダイアログ、`npm run build`） | メモリ上でバージョン 2 に変換し、バージョン 2 として検証します。          |
+| `zudo-website-planner validate`（`npm run validate`）          | エラーとして報告します。ファイルをバージョン 2 で保存する必要があります。   |
+
+アプリケーションが変換するのは、古いデータも開いて確認できるようにするためです。CLI が拒否するのは、リポジトリのプロジェクトファイルは AI エージェントが編集する正規のデータであり、現在の形式であるべきだからです。
+
+## 変換の内容
+
+すべてのページについて、再帰的に次の処理を行います。
+
+1. `body` は、`summary` の空でない部分、`sections` から作った `## ページ構成` のリスト、元の `body` を空行でつないだものになります。
+2. `type` と `status` があれば、既存のエントリーの後に `{ "key": "type", ... }` と `{ "key": "status", ... }` として `props` に追加されます。
+3. `summary`、`sections`、`type`、`status` は削除されます。
+4. `props` は必ず設定されます。入れるものがなければ空の配列になります。
+
+最後に `version` が `2` になります。`name`、`settings`、`id`、`title`、`path`、`label`、`icon`、`children` はそのまま残ります。変換したデータは、通常のバージョン 2 のプロジェクトと同じように検証されます。
+
+## 例
+
+バージョン 1 のファイル:
+
+```json title="planner/sitemap.json (version 1)" name="old-site" check="invalid-sitemap" expect="変換後の内容は検証を通ります。"
+{
+  "version": 1,
+  "name": "Old Site",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "summary": "The entrance to the site.",
+    "sections": ["Hero", "News"],
+    "type": "top",
+    "status": "draft",
+    "children": [
+      {
+        "id": "about",
+        "title": "About us",
+        "path": "/about/",
+        "body": "Company profile and history.",
+        "props": [{ "key": "owner", "value": "PR team" }],
+        "status": "final"
+      }
+    ]
+  }
+}
+```
+
+アプリケーションはこれを次のように変換します。
+
+```json title="Converted to version 2" check="v1-upgrade" input="old-site"
+{
+  "version": 2,
+  "name": "Old Site",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "body": "The entrance to the site.\n\n## ページ構成\n- Hero\n- News",
+    "props": [
+      { "key": "type", "value": "top" },
+      { "key": "status", "value": "draft" }
+    ],
+    "children": [
+      {
+        "id": "about",
+        "title": "About us",
+        "path": "/about/",
+        "body": "Company profile and history.",
+        "props": [
+          { "key": "owner", "value": "PR team" },
+          { "key": "status", "value": "final" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+バージョン 1 のファイルに対して `npm run validate` を実行すると、説明付きで失敗します。
+
+```text
+✗ planner/sitemap.json
+  - 旧形式（version 1）のデータです。summary・sections・type・status は version 2 では body と props に移ります。アプリのデータ画面で読み込むと version 2 に変換できます。変換した JSON を保存してから再度検証してください。変換後の内容は検証を通ります。
+1件中1件のファイルにエラーがあります。
+```
+
+変換後の内容が検証に通らない場合は、最後の文が「変換後の内容にも問題があります: 」とバリデーターのメッセージに置き換わります。
+
+## ファイルを移行する
+
+次のいずれかの方法を選びます。
+
+- **プランナーで（ローカル編集）。** `npm run dev` でプロジェクトを開きます。プランナーはバージョン 1 のファイルを読み込み、メモリ上で変換します。ディスク上のファイルは最初に保存するまでバージョン 1 のままで、保存時にバージョン 2 で書き込まれます。ページを編集せずに変換するには、「編集」に切り替えて「データ」を開き、表示された JSON（すでにバージョン 2）を確認して「マップに反映」を使います。確認の後、ファイルが置き換えられます。
+- **任意のプランナーで、ダウンロードして。** 「編集」モードで「データ」を開き、バージョン 1 の JSON を貼り付けるか「読み込み」で読み込みます。`allowEdit` が `false` でなければ、公開されたプランナーでも使えます。ダイアログには「旧形式から変換 · N ページの形式を確認しました。」と表示されます。「JSONを保存」でバージョン 2 のファイルをダウンロードし、それでプロジェクトファイルを置き換えます。
+- **AI エージェントで。** 上記のルールをエージェントに伝えてファイルの書き直しを頼み、その後 `npm run validate` を実行します。
+
+どの方法でも、最後に `npm run validate` に通る必要があります。
+
+:::note
+変換後の `type` と `status` は、定義のない通常のプロパティです。プロジェクトで `allowUnknown: false` を設定している場合は、それらの定義を追加する（または削除する）必要があり、そうしないと `未定義のキーです → type` で検証に失敗します。ページの `props` にすでに `type` や `status` のエントリーがあった場合、変換によってキーが重複し、これも検証で報告されます。
+:::
+
+## 関連ページ
+
+- [サイトマップ JSON バージョン 2](./sitemap-json.mdx)
+- [検証ルール、エラー、上限](./validation.mdx)
+- [CLI のコマンドとオプション](./cli.mdx)

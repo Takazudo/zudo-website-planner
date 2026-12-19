@@ -1,0 +1,131 @@
+---
+title: 複数のプロジェクトで関連するサイト計画を管理する
+description: 現行サイト、そのリニューアル案、別ドメインのパートナーポータルなど、独立した複数のサイトマップを 1 つのプランナーで扱い、AI エージェントに一貫して保守させます。
+sidebar_position: 7
+---
+
+## 目的
+
+関連する複数のサイトマップを 1 つのプランナーで扱います。ヘッダーで切り替え、まとめて検証し、1 つのツリーに統合することなく、互いの参照を読みやすく保ちます。
+
+よくある組み合わせ:
+
+- 現行サイトとリニューアル案（[サイトのリニューアルを計画する](./plan-redesign.mdx)）
+- 公開ウェブサイトと、別のヘルプセンターやドキュメントサイト
+- 公開サイトと、別ドメインのパートナー向けポータルや卸売ポータル
+
+イニシャライザーの `zzmod` サンプルもこの形になっていて、Takazudo Modular のサイトマップとガイドのサンプルを 2 つのプロジェクトとして含んでいます。
+
+## プロジェクト同士の関係
+
+- `planner.config.json` の `projects` に登録した各ファイルは独立したプロジェクトで、それぞれ独自の `version`、`name`、`settings`、`root` を持ちます。
+- id とプロパティ定義は共有されません。2 つのプロジェクトの両方に id が `home` のページがあっても構いません。
+- プランナーは一度に 1 つのプロジェクトを表示します。ヘッダーの「プロジェクト」で切り替えます。
+- コピーされる変更 JSON は `name` で 1 つのプロジェクトを指定します。そのため、プロジェクトにはそれぞれ異なる `name` を付けてください。プランナーはこれを強制しません。
+- あるプロジェクトから別のプロジェクトのページを指すには、プロパティを使います。たとえば、相手のページの id とプロジェクトを書いた `text` プロパティです。データモデルには、プロジェクトをまたぐリンクはありません。
+
+## ステップ 1: プロジェクトを登録する
+
+```json title="planner.config.json (excerpt)"
+{
+  "projects": [
+    { "file": "planner/current-site.json" },
+    { "file": "planner/redesign.json" },
+    { "file": "planner/wholesale.json" }
+  ]
+}
+```
+
+パスはプロジェクトのルートからの相対パスで、`.json` で終わる必要があります。同じパスを 2 回登録すると設定エラーになります。プランナーが最初に開くのは先頭のプロジェクトです。
+
+## ステップ 2: 新しいプロジェクトをエージェントに頼む
+
+```text title="Prompt"
+AGENTS.md と .agents/skills/plan-sitemap/SKILL.md を読んでください。
+
+docs/wholesale-brief.md に書かれたパートナー向けの注文サイトについて、
+"Hearth & Crumb wholesale portal" という名前の新しいプロジェクト
+planner/wholesale.json を作ってください。別のサイトなので、ルートのパスは "/" です。
+planner.config.json の projects の一覧で、既存のエントリーの後に追加してください。
+そこにあるほかの設定は変更しないでください。
+
+次のものを定義してください:
+- audience: select (Cafés, Restaurants, All partners)
+- relatedPublicPage: text。リニューアル案のプロジェクトで対応するページの
+  "<page id> (<project name>)"。対応するページがある場合だけ
+
+ほかのプロジェクトファイルは編集しないでください。npm run validate を実行し、
+すべてのプロジェクトのページ数を報告してください。
+```
+
+## 期待される出力
+
+小さな独立したプロジェクトができます。
+
+```json title="planner/wholesale.json"
+{
+  "version": 2,
+  "name": "Hearth & Crumb wholesale portal",
+  "settings": {
+    "properties": [
+      { "key": "audience", "label": "Audience", "type": "select", "options": ["Cafés", "Restaurants", "All partners"] },
+      { "key": "relatedPublicPage", "label": "Related page on the public site", "type": "text" }
+    ]
+  },
+  "root": {
+    "id": "wholesale-home",
+    "title": "Wholesale for cafés and restaurants",
+    "label": "Wholesale",
+    "path": "/",
+    "icon": "truck",
+    "body": "Separate site at a partner subdomain. Partners sign in to order for next-day delivery.",
+    "props": [{ "key": "audience", "value": "All partners" }],
+    "children": [
+      {
+        "id": "catalogue",
+        "title": "Wholesale catalogue",
+        "label": "Catalogue",
+        "path": "/catalogue/",
+        "icon": "clipboard-list",
+        "props": [
+          { "key": "audience", "value": "All partners" },
+          { "key": "relatedPublicPage", "value": "menu (Hearth & Crumb Bakery redesign)" }
+        ]
+      },
+      {
+        "id": "standing-orders",
+        "title": "Standing orders",
+        "path": "/standing-orders/",
+        "icon": "calendar",
+        "body": "## Open questions\n\n- [ ] Can a standing order be paused for holidays?",
+        "props": [{ "key": "audience", "value": "Cafés" }]
+      }
+    ]
+  }
+}
+```
+
+## 確認
+
+1. 引数なしの `npm run validate` は登録されたすべてのプロジェクトを確認し、1 つでも失敗すればエラーで終了します。
+
+   ```text
+   ✓ planner/current-site.json: 11ページ、最大3階層。検証を通りました。
+   ✓ planner/redesign.json: 8ページ、最大3階層。検証を通りました。
+   ✓ planner/wholesale.json: 3ページ、最大2階層。検証を通りました。
+   ```
+
+   1 つのファイルだけを確認するには、`npm run validate -- planner/wholesale.json` のように指定します。
+
+2. プランナーを開き、「プロジェクト」でプロジェクトを切り替えます。確定していないノートの下書きがある場合は、切り替える前にプランナーが確認します。
+
+3. 相互参照はテキストなので、バリデーターでは確認できません。ときどきエージェントに「すべての relatedPublicPage の値について、その id が指定されたプロジェクトに存在することを確認し、存在しないものを報告してください」と頼んでください。
+
+:::note
+ページの上限（500 ページ、12 階層）はプロジェクトごとに適用されます。非常に大きなサイトを複数のプロジェクトに分けるのは、上限内に収める方法の 1 つですが、その代わり相互参照はテキストになります。
+:::
+
+## 関連ページ
+
+- [複数のプロジェクト](../guides/multiple-projects.mdx)
+- [planner.config.json](../reference/planner-config.mdx)

@@ -1,0 +1,166 @@
+---
+title: ランタイムパッケージのエクスポートと ZFB 連携
+description: "@takazudo/zudo-website-planner の公開エントリーポイント、plannerPreset が ZFB サイトに追加するもの、ビルドと開発サーバーがプロジェクトファイルをどう扱うかを説明します。"
+sidebar_position: 12
+---
+
+`@takazudo/zudo-website-planner`（バージョン 0.1.0）には、プランナーの UI、データモデルとバリデーター、CLI、ZFB 連携が含まれています。イニシャライザーで作ったプロジェクトでは、すでにすべてがつながっています。このページは、プランナーのページを自分で組み立てる人や、スクリプトでモデルを使う人向けです。
+
+パッケージは ESM のみで、Node.js 24 以降が必要です。ピア依存関係として `@takazudo/zfb` のバージョン `9.2.0` ちょうどを必要とします。まだ npm にはありません。[イニシャライザーの動作](./initializer.mdx#公開前に実行する)を参照してください。
+
+## エントリーポイント
+
+エクスポートされているのは以下のサブパスだけです。パッケージ内のほかのファイルは内部用です。
+
+| インポート                                              | 内容                                                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `@takazudo/zudo-website-planner/preset`                 | `zfb.config.ts` 用の `plannerPreset()` と `BOOT_MODULE`。                                              |
+| `@takazudo/zudo-website-planner/page`                   | サーバーレンダリングされるページ用の `PlannerHead`、`PlannerBoot`、`PlannerLoading` と `BootData` 型。      |
+| `@takazudo/zudo-website-planner/app`                    | ZFB の `Island` 内でレンダリングされるクライアントアプリケーション `PlannerApp`。                           |
+| `@takazudo/zudo-website-planner/model`                  | 型、バリデーター、バージョン 1 の変換、ツリーのヘルパー、編集と変更セットの関数。ランタイム依存のないプレーンな TypeScript です。 |
+| `@takazudo/zudo-website-planner/config`                 | `planner.config.json` の型、既定値、`normalizeAppConfig`。                                              |
+| `@takazudo/zudo-website-planner/styles.css`             | プランナーのスタイルシート。                                                                             |
+| `@takazudo/zudo-website-planner/schema/sitemap.schema.json` | バージョン 2 のプロジェクトファイルの構造を定義した JSON Schema。                                     |
+| `@takazudo/zudo-website-planner/package.json`           | パッケージのマニフェスト。                                                                              |
+
+パッケージは `zudo-website-planner` コマンドもインストールします。[CLI のコマンドとオプション](./cli.mdx)を参照してください。
+
+## ZFB 連携
+
+### `zfb.config.ts`
+
+```ts title="zfb.config.ts"
+import { defineConfig } from "@takazudo/zfb/config";
+import { plannerPreset } from "@takazudo/zudo-website-planner/preset";
+
+export default defineConfig({
+  presets: [plannerPreset()],
+});
+```
+
+`plannerPreset()` はオプションを取りません。プランナーの ZFB プラグインと、そのコンポーネントが使うデザイントークンを登録します。ダークモードはルート要素の `data-theme="dark"` で切り替わります。
+
+### ページ
+
+```tsx title="pages/index.tsx"
+import { Island } from "@takazudo/zfb";
+import { PlannerApp } from "@takazudo/zudo-website-planner/app";
+import { PlannerBoot, PlannerHead, PlannerLoading } from "@takazudo/zudo-website-planner/page";
+import boot from "virtual:zudo-website-planner/boot";
+
+export default function Index() {
+  return (
+    <html lang="ja">
+      <head>
+        <PlannerHead title="Sitemap · zudo-website-planner" description="Site structure planned with zudo-website-planner" />
+      </head>
+      <body>
+        <PlannerBoot data={boot} />
+        <Island ssrFallback={<PlannerLoading />}>
+          <PlannerApp />
+        </Island>
+      </body>
+    </html>
+  );
+}
+```
+
+| コンポーネント            | 役割                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `PlannerHead`             | 文字コード、ビューポート、`<title>`（既定値は `zudo-website-planner`）、任意の description、そして最初の描画の前に保存済みまたはシステムのテーマを適用する小さなスクリプト。 |
+| `PlannerBoot`             | ブートデータを、実行されない JSON として `<script type="application/json" id="zwp-boot">` に埋め込みます。         |
+| `PlannerLoading`          | アイランドが起動するまで表示される、サーバーレンダリングのプレースホルダー「読み込み中…」。                          |
+| `PlannerApp`              | プランナー本体。ブートデータを読み、`zfb dev` ではローカル編集 API と通信します。                                   |
+
+スタイルシートは、イニシャライザーの `styles/global.css` と同じように CSS から読み込みます。
+
+```css title="styles/global.css"
+@import "@takazudo/zudo-website-planner/styles.css";
+```
+
+TypeScript では、イニシャライザーの `zudo-website-planner-env.d.ts` と同じように、仮想モジュールの型を宣言します。
+
+```ts title="zudo-website-planner-env.d.ts"
+declare module "virtual:zudo-website-planner/boot" {
+  const boot: import("@takazudo/zudo-website-planner/page").BootData;
+  export default boot;
+}
+```
+
+### ブートモジュール
+
+プラグインは仮想モジュール `virtual:zudo-website-planner/boot`（定数 `BOOT_MODULE`）を提供します。そのデフォルトエクスポートがブートデータです。
+
+| フィールド    | 内容                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| `environment` | `zfb dev` では `"local"`、`zfb build` では `"published"`。                                     |
+| `config`      | 検証済みで、既定値を補った `planner.config.json`。                                               |
+| `icons`       | `icons.family` のノードアイコンのカタログ。SVG マークアップはインストールされている zudo-icons から取得します。 |
+| `uiIcons`     | インターフェースのグリフ。常に `rounded` ファミリーです。                                         |
+| `projects`    | `zfb build` では、設定されたすべてのプロジェクトを `{ file, project }` として持ちます。`zfb dev` では空です。 |
+
+### `zfb build` の処理
+
+プラグインは `planner.config.json` を読み、続いてすべてのプロジェクトファイルを読み込み、（バージョン 1 なら）変換して検証し、プロジェクトをページに埋め込みます。設定やプロジェクトが不正ならビルドは止まります。出力は、既定で閲覧専用の静的サイトです。編集 API は含まれず、そこで行った編集はブラウザータブの中に残り、プロジェクトデータを読み込むためのリクエストも送りません。
+
+### `zfb dev` の処理
+
+ブートモジュールはプロジェクトデータを持ちません。代わりに、プラグインは開発サーバーの `/__zwp/api` にローカル編集 API を設け、プランナーはそれを通じてプロジェクトを読み込み、保存します。この API はプランナーと自身の開発サーバーの間の内部的な取り決めであり、公開インターフェースではありません。また、次のように保護されています。
+
+- `Host` が `localhost`、`127.0.0.1`、`[::1]` のリクエストにだけ応答し、クロスサイトのリクエストは拒否します。
+- 書き込みにはさらに、同一オリジンの `Origin`、プロセスごとのセッショントークン、最大 4 MiB の JSON 本文、`If-Match` での現在のファイルリビジョン、そして `allowEdit: true` が必要です。`allowEdit` はリクエストのたびに `planner.config.json` から読み直されます。
+- 読み書きできるのは `projects` に登録されたファイルだけです。シンボリックリンク、プロジェクト外のパス、通常のファイルでないものは拒否されます。
+- どの書き込みもプロジェクト全体を検証し、一時ファイルに書き込み、フラッシュしてから元のファイルへリネームします。その間にディスク上のファイルが変わっていた場合、書き込みは競合として拒否されます。
+
+イニシャライザーの `dev` スクリプトは、サーバーを `127.0.0.1` にバインドします。
+
+## スクリプトでモデルを使う
+
+`/model` と `/config` は ZFB にもブラウザーにも依存しないため、通常の Node.js スクリプト、テスト、エージェント用のツールで使えます。
+
+```js title="check-plan.mjs"
+import { readFile } from "node:fs/promises";
+import { applyPagePatches, createChangeSet, parseProject, projectStats, ProjectValidationError } from "@takazudo/zudo-website-planner/model";
+
+const text = await readFile("planner/sitemap.json", "utf8");
+try {
+  const project = parseProject(text); // JSON.parse + version 1 conversion + validation
+  console.log(project.name, projectStats(project)); // e.g. { pages: 8, depth: 3 }
+
+  // Remove the icon and replace the note of one page, then describe the edit as a changes JSON.
+  const edited = applyPagePatches(project, [{ id: "about", icon: null, body: "Updated." }]);
+  console.log(JSON.stringify(createChangeSet(project, edited), null, 2));
+} catch (error) {
+  if (error instanceof ProjectValidationError) console.error(error.message);
+  else throw error;
+}
+```
+
+よく使うモデルのエクスポート:
+
+| エクスポート                                        | 役割                                                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `validateProject(value)`                            | バージョン 2 のプロジェクトを検証し、`{ pageCount, depth }` を返すか `ProjectValidationError` を投げます。バージョン 1 は変換しません。 |
+| `assertProject(value)`                              | 同じチェックを行い、値を `PlannerProject` 型として返します。                                                  |
+| `parseProject(text)`                                | `JSON.parse`、`upgradeProject`、検証の順に行います。プランナーとビルドがファイルを読むときに使う関数です。        |
+| `upgradeProject(value)`                             | バージョン 1 のデータをバージョン 2 に変換します。それ以外の入力はそのまま返します。[バージョン 1 からの移行](./v1-migration.mdx)を参照してください。 |
+| `serializeProject(project)`                         | 正規のファイルテキスト。2 スペースインデントで末尾に改行のある JSON です。                                     |
+| `applyPagePatches(project, patches)`                | 指定したページの `props`、`body`、`icon` を置き換えた、検証済みの新しいプロジェクトを返します。`null` で `icon` や `body` を削除します。入力は変更しません。 |
+| `applySettingsChange(project, settings, options)`   | 新しい `settings` を持つ検証済みの新しいプロジェクトを返します。すべてのページでキーの名前を変える（`renames`）、値を削除する（`removeKeys`）こともできます。 |
+| `createChangeSet(base, project)`                    | [変更 JSON](./changes-json.mdx) を作ります。2 つのプロジェクトのページ ID のツリーは同じでなければなりません。 |
+| `changeSetInstructions(changes)`                    | プランナーがコピーするものと同じ、日本語のエージェント向け指示と JSON。                                         |
+| `projectInstructions(project)`                      | 「生成用の指示をコピー」がコピーする日本語のプロンプト。同じ設定で新しいプロジェクトを作るようエージェントに求めます。 |
+| `flattenTree`, `indexTree`, `findNode`, `projectStats`, `displayLabel` | ツリーのヘルパー。                                                                      |
+| `MAX_PAGES`, `MAX_DEPTH`, `CHANGES_FORMAT`, `PROPERTY_TYPES`, `ID_PATTERN`, `PATH_PATTERN`, `ICON_ID_PATTERN` | 定数（500、12、`"zudo-website-planner/changes-v1"`、6 つの型、各パターン）。 |
+
+モデルには変更 JSON を適用する関数はありません。適用はエージェントの役割です。[変更 JSON の形式](./changes-json.mdx#変更-json-を適用する)を参照してください。
+
+CLI の追加チェック（オブジェクトキーの重複、バージョン 1 のファイルの拒否）はエクスポートされていません。それらには `zudo-website-planner validate` を実行してください。
+
+`/config` は、`planner.config.json` の内容を検証して既定値を補う `normalizeAppConfig(value)`（失敗すると `AppConfigError` を投げます）、`initialViewMode(config, "local" | "published")`、`BUILTIN_APP_CONFIG`、`BUILTIN_EDITOR_PREFERENCES` と関連する型をエクスポートしています。
+
+## 関連ページ
+
+- [planner.config.json](./planner-config.mdx)
+- [イニシャライザーの動作](./initializer.mdx)
+- [CLI のコマンドとオプション](./cli.mdx)

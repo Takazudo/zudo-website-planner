@@ -1,7 +1,109 @@
 ---
-title: sitemap-json
-description: placeholder
-sidebar_position: 1
+title: サイトマップ JSON バージョン 2
+description: プランナーが読み書きするプロジェクトファイルの形式を、完全な例とトップレベルのフィールドのルールとともに説明します。
+sidebar_position: 2
 ---
 
-Placeholder.
+プランナーのプロジェクトは 1 つの JSON ファイルで、既定では `planner/sitemap.json` です。このファイルは 1 つのサイトツリーを持ちます。ルートページは 1 つだけで、その `children` の中にサイトの残りのページが入れ子になります。プランナーはこのファイルを読み込んでサイトツリーとサイトマップキャンバスとして表示し、ローカル編集では同じ形式で書き戻します。
+
+現在の形式はバージョン 2 です。古いバージョン 1 形式のファイルは、アプリケーションでは変換されますが、CLI では拒否されます。[バージョン 1 からの移行](./v1-migration.mdx)を参照してください。
+
+## 完全な例
+
+このファイルは形式のすべてのフィールドを使っています。`npm run validate` に通ります。
+
+```json title="planner/sitemap.json" check="valid-sitemap"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": {
+    "allowUnknown": true,
+    "properties": [
+      { "key": "pageType", "label": "Page type", "type": "select", "options": ["Top", "List", "Detail", "Static"] },
+      { "key": "status", "label": "Status", "type": "select", "options": ["Draft", "In review", "Final"] },
+      { "key": "prototypeUrl", "label": "Prototype URL", "type": "url" }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "icon": "home",
+    "body": "## Purpose\n\nThe entrance to the shop. Leads to products and news.",
+    "props": [
+      { "key": "pageType", "value": "Top" },
+      { "key": "status", "value": "In review" }
+    ],
+    "children": [
+      {
+        "id": "products",
+        "title": "Modular synthesizers and accessories",
+        "label": "Products",
+        "path": "/products/",
+        "body": "## Open questions\n\n- [ ] What to show when a search has no results",
+        "props": [
+          { "key": "pageType", "value": "List" },
+          { "key": "prototypeUrl", "value": "https://example.com/prototype/products/" },
+          { "key": "teams", "value": ["Design", "Editorial"] }
+        ],
+        "children": [{ "id": "product-detail", "title": "Product detail", "path": "/products/item/" }]
+      },
+      { "id": "about", "title": "About us", "path": "/about/", "icon": "building" }
+    ]
+  }
+}
+```
+
+最小の有効なプロジェクトは、バージョン、名前、そして `id`・`title`・`path` を持つルートページだけで構成できます。
+
+```json title="planner/sitemap.json" check="valid-sitemap"
+{
+  "version": 2,
+  "name": "Minimal",
+  "root": { "id": "home", "title": "Home", "path": "/" }
+}
+```
+
+## トップレベルのフィールド
+
+| フィールド | 必須   | ルール                                                                                                                                                                                  |
+| ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`  | はい   | 数値の `2`。                                                                                                                                                                              |
+| `name`     | はい   | 空白だけではない文字列。プロジェクト名として表示され、[変更 JSON](./changes-json.mdx) をそのプロジェクトに対応付けるためにも使われます。                                                       |
+| `settings` | いいえ | このプロジェクトのプロパティ定義で、`allowUnknown` と `properties` を持ちます。省略するか空にすると、どのプロパティキーでも使えます。[プロパティ定義と値の型](./property-definitions.mdx)を参照してください。 |
+| `root`     | はい   | ルートページ。プロジェクトのルートはちょうど 1 つです。ルートを含むすべてのページは[ページノードのフィールド](./page-node-fields.mdx)に従います。                                                 |
+
+バリデーターも JSON Schema も、これ以外のトップレベルのキーを拒否しません。プランナーはファイルを書き直すときにもそれらを残しますが、プランナーのどこからも読まれません。プロジェクトの情報は `settings`、ページの `body`、ページの `props` に書いてください。
+
+## ツリーの仕組み
+
+- 入れ子がそのまま階層です。あるページの親は、そのページを `children` 配列に含むページです。`parent` フィールドはありません。
+- `children` の順序が、ツリーとキャンバスでの表示順になります。
+- 各ページは一度だけ登場します。複数のメニューからリンクされるページでも、レコード、`id`、`path`、ツリー上の位置はそれぞれ 1 つです。ほかの関係を記録したい場合は、値がページ ID の配列になるプロパティを使います。
+- `id` と `path` は兄弟ページの間だけでなく、プロジェクト全体で一意です。
+- 1 つのプロジェクトに入れられるのは最大 500 ページ、12 階層までです（ルートを 1 階層目と数えます）。[検証ルール、エラー、上限](./validation.mdx)を参照してください。
+
+## ファイルの扱い
+
+- 正規のテキスト形式は、2 スペースのインデントと末尾の改行を持つ JSON です。ローカル編集でファイルを保存するとき、プランナーはこの形式で書き出します。そのため、手書きしたファイルは最初の保存で整形し直されることがあります。
+- オブジェクトのキーは、各オブジェクト内で一意でなければなりません。`JSON.parse` は同じキーが 2 つあると黙って後のほうを残すため、`zudo-website-planner validate` は重複をエラーとして報告します。
+- 1 つのファイルが 1 つのプロジェクトです。複数のプロジェクトを扱うには、[planner.config.json](./planner-config.mdx) の `projects` にそれぞれのファイルを並べます。
+
+## JSON Schema
+
+ランタイムパッケージには、この形式の JSON Schema（draft 2020-12）が `schema/sitemap.schema.json` として含まれています。イニシャライザーは新しいプロジェクトにも `schema/sitemap.schema.json` としてコピーします。エディターで補完や構造エラーの表示に使えます。
+
+スキーマが確認するのは構造だけです。ID とパスの一意性、プロパティの型、必須の値、`allowUnknown`、オブジェクトキーの重複、ページ数と階層の上限はバリデーターが確認します。最後は必ず次を実行してください。
+
+```sh
+npm run validate
+```
+
+スキーマの `$id`（`https://zudo-website-planner.zudolab.dev/schema/sitemap-v2.schema.json`）は識別子です。エディターにはこの URL ではなく、ローカルのファイルを指定してください。
+
+## 関連ページ
+
+- [ページノードのフィールド](./page-node-fields.mdx)
+- [プロパティ定義と値の型](./property-definitions.mdx)
+- [検証ルール、エラー、上限](./validation.mdx)
+- [CLI のコマンドとオプション](./cli.mdx)

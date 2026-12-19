@@ -1,0 +1,84 @@
+---
+title: アイコンファミリーと ID
+description: ノードアイコンの ID の出どころ、アイコンファミリーによるスタイルの切り替え、CLI で有効な ID を一覧表示する方法を説明します。
+sidebar_position: 6
+---
+
+ページには、ツリー、キャンバス、ページ詳細で名前の横に表示するアイコンを任意で付けられます。アイコンは、プランナーが依存している [@takazudo/zudo-icons](https://www.npmjs.com/package/@takazudo/zudo-icons) パッケージから提供されます。
+
+## アイコン ID
+
+ページの `icon` フィールドには、`home`、`book-open`、`building`、`newspaper` のような zudo-icons の題材 ID を書きます。インストールされている zudo-icons のバージョン（0.1.0）には 240 の題材があります。
+
+- このフィールドは省略できます。テキストだけのノードにするには省略してください。空文字列は書かないでください。
+- バリデーターが確認するのは ID の形式だけです。英小文字と数字からなる単語をハイフンでつないだもの（`^[a-z0-9]+(?:-[a-z0-9]+)*$`）でなければなりません。`Home`、`book_open`、`""` は失敗します。
+- バリデーターは ID が実在するかどうかは確認しません。形式は正しいもののカタログにない ID は `npm run validate` を通り、アイコンは表示されず、「ページのアイコン」ダイアログでは「（未登録）」と表示されます。保存されている値はそのまま残ります。
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="home の icon には zudo-icons の ID を指定するか、項目を省略してください。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": { "id": "home", "title": "Home", "path": "/", "icon": "Home" }
+}
+```
+
+ID は推測しないでください。CLI で一覧を表示するか、イニシャライザーで作ったプロジェクトなら、同じ一覧が入っている `docs/icon-ids.json` を読んでください。
+
+## ID の一覧表示
+
+```sh
+npx zudo-website-planner icons
+```
+
+イニシャライザーで作ったプロジェクトでは、`npm run icons` で同じコマンドを実行できます。各行には ID、続いて日本語と英語のラベルが表示されます。件数とファミリーは標準エラー出力に出るため、標準出力をリダイレクトすれば一覧だけを取り出せます。
+
+```text
+accessibility     アクセシビリティ / Accessibility
+activity          監視 / Monitoring
+alert             注意事項 / Warnings
+...
+240件（rounded）。icon には左端の ID を指定します。
+```
+
+`--json` を付けると配列で出力されます。
+
+```json title="npx zudo-website-planner icons --json (first entries)" check="json"
+[
+  { "id": "accessibility", "ja": "アクセシビリティ", "en": "Accessibility" },
+  { "id": "activity", "ja": "監視", "en": "Monitoring" }
+]
+```
+
+すべてのオプションは [CLI のコマンドとオプション](./cli.mdx#icons)を参照してください。
+
+## ファミリー
+
+ファミリーは描画スタイルのことです。ID はどのファミリーでも同じで、ファミリーによって変わるのはアイコンの見た目だけです。zudo-icons 0.1.0 には 10 のファミリーがあります。
+
+`chisel`、`copper`、`duotone`、`fine-line`、`folded`、`pixel`、`prism`、`reverse`、`rounded`、`solid`
+
+プロジェクトのファミリーは [planner.config.json](./planner-config.mdx) で設定します。
+
+```json title="planner.config.json" check="valid-config"
+{
+  "icons": { "enabled": true, "family": "solid" }
+}
+```
+
+- `icons.family` の既定値は `rounded` です。
+- `icons.enabled: false` にすると、すべての場所でノードアイコンが非表示になります。`icon` の値はファイルに残ります。
+- ボタンやツールバーなど、プランナー自身のインターフェースのグリフは、`icons.family` の設定にかかわらず常に `rounded` ファミリーを使います。
+- `planner.config.json` が確認するのは、ファミリー名が英小文字、数字、ハイフンからなることだけです。zudo-icons にないファミリー名は、プランナーのビルド時や起動時に失敗し（`Unknown zudo-icons family: ...`）、`zudo-website-planner icons` は終了コード 1 で報告します。
+
+## プランナーでアイコンを選ぶ
+
+編集モードでは、ページ詳細のアイコンボタン（「ページのアイコンを変更」）から「ページのアイコン」ダイアログを開けます。設定したファミリーのすべてのアイコンが一覧表示され、名前や ID（日本語と英語のラベルや別名）で検索できます。「アイコンなし」を選ぶと `icon` フィールドが削除されます。ローカル編集では、アイコンを選ぶ（またはアイコンなしにする）とすぐに保存されます。
+
+## アイコンの埋め込み方
+
+アイコンの SVG マークアップは、プランナーのビルド時または開発サーバーの起動時に、インストールされている zudo-icons パッケージから読み込まれ、ページに埋め込まれます。プランナーがプロジェクトデータから SVG を挿入することはなく、公開した出力がアイコンサービスにリクエストを送ることもありません。
+
+## 関連ページ
+
+- [ページノードのフィールド](./page-node-fields.mdx)
+- [planner.config.json](./planner-config.mdx)

@@ -1,0 +1,63 @@
+---
+title: デモとドキュメントのビルドとデプロイ
+description: 公開デモとこのドキュメントサイトを CI からビルド、検証し、Cloudflare Workers にデプロイする仕組みと、出力をローカルで確認する方法を説明します。
+sidebar_position: 6
+---
+
+このリポジトリからは 2 つの静的サイトがデプロイされ、それぞれ静的アセットを配信する専用の Cloudflare Worker で動いています。
+
+| サイト | URL | Worker | デプロイするディレクトリ |
+| --- | --- | --- | --- |
+| ドキュメント | [zudo-website-planner.zudolab.dev](https://zudo-website-planner.zudolab.dev/) | `zudo-website-planner` | `apps/docs/dist` |
+| デモ | [zudo-website-planner-demo.zudolab.dev](https://zudo-website-planner-demo.zudolab.dev/) | `zudo-website-planner-demo` | `apps/demo/public-dist` |
+
+運用の詳細（シークレット、トークンの更新、移行の手順）は [docs/deployment.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/deployment.md) で管理しています。このページでは仕組みの概要をまとめます。
+
+## デモ
+
+1. `npm run build:public` は、ランタイムパッケージと静的なデモを `apps/demo/dist` にビルドし、続いて `scripts/prepare-public.mjs` を実行します。
+2. `prepare-public.mjs` は、許可リストにあるもの（`index.html` と `assets/*.js|css`）だけを `apps/demo/public-dist` にコピーします。ビルド出力にあるそれ以外のものはスキップされます。コピーしたファイルに秘密鍵や Cloudflare のトークンが含まれていそうな場合や、`index.html` にプランナーのブートデータがない場合、スクリプトは失敗します。また、セキュリティヘッダー（`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`）と、`/assets/` 以下のハッシュ付きファイル向けの長期間の `Cache-Control` を書いた `_headers` ファイルを書き出します。
+3. 公開デモは、静的ビルドにした同じプランナーです。「閲覧」モードで開き、編集内容は訪問者のタブの中に残り、出力にローカル編集 API は含まれません。
+
+## ドキュメント
+
+`apps/docs` のドキュメントアプリは、ルートの npm ワークスペースには含まれていません。Node.js 26 と独自のロックファイルでインストール、ビルドします。
+
+```sh
+cd apps/docs
+npm ci
+npm run build
+```
+
+`npm run build` は `zfb build --strict-broken` を実行し、内部リンクが切れていると失敗します。`apps/docs/dist` の出力が静的アセットとしてデプロイされます。
+
+## CI とデプロイ
+
+どちらのサイトも `.github/workflows/ci.yml` からデプロイされます。
+
+- すべてのプルリクエストと `main` へのすべてのプッシュで検証が実行されます。整形、型チェック、単体テスト、公開デモのビルド、認証情報なしの Wrangler のドライラン、Playwright のエンドツーエンドテスト、パックしたイニシャライザーのテストです。ドキュメントのビルドも検証されます。
+- デプロイが行われるのは `main` へのプッシュで検証に通った後だけで、そのコミットで検証した出力が使われます。
+- デプロイのジョブは 1 つずつ実行されます。デプロイのジョブが始まる時点で `main` がより新しいコミットに進んでいた場合、古い実行はデプロイをスキップし、新しい実行に任せます。
+- デプロイ後に、スモークテストで本番の URL が応答することを確認します。
+
+意図的に CI で管理していない Cloudflare の設定:
+
+- カスタムドメインは Cloudflare のダッシュボードで設定しています。Wrangler の設定にルートは含まれず、CI が DNS やドメインの設定を編集することはありません。
+- `workers_dev` と `preview_urls` は無効にしているため、カスタムドメインだけが公開アドレスになります。
+- API トークンとアカウント ID はリポジトリのシークレットで、プルリクエストの実行には渡されません。
+
+## ローカルで確認する
+
+```sh
+npm run build:public
+cd apps/demo
+npx wrangler deploy --dry-run --config wrangler.demo.jsonc
+```
+
+ドライランは、認証情報なしで、デプロイせずに、Worker の設定とアセットのディレクトリを検証します。デモのビルドをブラウザーで見るには、`npm run build` の後に `apps/demo` で `npx zfb preview --host 127.0.0.1` を実行します。
+
+ドキュメントは、`apps/docs` で `npm run build` に続けて `npm run preview` を実行すると、ビルドしたサイトが配信されます。
+
+## 自分のプランナーをデプロイする
+
+これらの Worker が配信するのは、このプロジェクト自身のデモとドキュメントです。自分で作ったプランナーを共有するには、`npm run build` でビルドし、`dist/` フォルダーを任意の静的ホスティングに置いてください。[静的なプランナーを共有する](../guides/share-static-planner.mdx)と[クライアント向けに静的なレビュー用サイトを用意する](../recipes/client-review-site.mdx)を参照してください。

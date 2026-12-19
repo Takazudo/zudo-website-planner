@@ -1,0 +1,83 @@
+---
+title: ローカル開発
+description: リポジトリをセットアップし、ローカル編集モードでデモを動かし、ランタイムパッケージをビルドし直し、ドキュメントサイトで作業する方法を説明します。
+sidebar_position: 3
+---
+
+## 必要なもの
+
+- プランナーのワークスペースには Node.js 24 以降（ルートの `engines`）。
+- `apps/docs` のドキュメントサイトにだけ、Node.js 26.15 以降。
+- Git。エンドツーエンドテストには、Playwright がインストールできる Chromium。
+
+## ワークスペースをセットアップする
+
+```sh
+git clone https://github.com/Takazudo/zudo-website-planner.git
+cd zudo-website-planner
+npm ci
+npm run dev
+```
+
+`npm run dev` はランタイムパッケージをビルドし、`zfb dev --host 127.0.0.1` でデモを起動します。表示された URL を開いてください。デモはローカル編集モードで開き、編集内容は `apps/demo/planner/sitemap.json` と `apps/demo/planner/guides.json` に書き込まれます。
+
+:::warning
+この 2 つのファイルは公開サンプルのデータで、イニシャライザーの `zzmod` サンプルと一致していることをテストで求めています。コミットする前にうっかり行った編集を元に戻し（`git checkout -- apps/demo/planner`）、サンプルの変更そのものが目的でない限り、サンプルの変更はコミットしないでください。これらのファイルにコミットしていない変更がある間は、エンドツーエンドのテストスイートも起動を拒否します。
+:::
+
+## ルートのスクリプト
+
+| スクリプト | 内容 |
+| --- | --- |
+| `npm run dev` | `build:package` の後、127.0.0.1 でデモの開発サーバーを起動 |
+| `npm run build:package` | `packages/zudo-website-planner` を `tsc` で `dist/` にコンパイル |
+| `npm run build` | ランタイムパッケージと静的なデモ（`apps/demo/dist`）をビルド |
+| `npm run build:public` | `build` の後、`scripts/prepare-public.mjs` が許可リストのファイルを `apps/demo/public-dist` にコピー |
+| `npm run typecheck` | ランタイムパッケージと e2e テストの型チェック |
+| `npm test` | 両パッケージの Vitest の単体テスト |
+| `npm run test:e2e` | `build:package` の後、Playwright のテストスイート |
+| `npm run test:packed-init` | 両パッケージをパックし、一時的なプロジェクトでイニシャライザーを実行 |
+| `npm run format` / `npm run format:check` | リポジトリ全体に対する Prettier の書き込み / チェック |
+
+テストのスクリプトについて詳しくは[テストと検証](./testing.mdx)を参照してください。
+
+## ランタイムパッケージで作業する
+
+デモは `dist/` を指す `exports` を通じてパッケージを読み込みます。`packages/zudo-website-planner/src` 以下のファイルを変更したら、もう一度 `npm run build:package` を実行し、`npm run dev` を再起動して、デモが新しいビルドを使うようにしてください。`packages/zudo-website-planner/styles` のスタイルシートはそのまま配布され、`tsc` では処理されません。
+
+チェックアウトから CLI を使うには、ビルドしたエントリーポイントを直接呼び出します。
+
+```sh
+node packages/zudo-website-planner/dist/cli/index.js validate apps/demo/planner/sitemap.json
+node packages/zudo-website-planner/dist/cli/index.js icons --json
+```
+
+`apps/demo` から実行すると、引数なしの `validate` はそのフォルダーの `planner.config.json` にあるすべてのプロジェクトを確認します。
+
+```sh
+cd apps/demo
+node ../../packages/zudo-website-planner/dist/cli/index.js validate
+```
+
+## イニシャライザーを試す
+
+イニシャライザーはまだ公開されていないため、`npm create @takazudo/zudo-website-planner@latest` は使えません。試す方法は 2 つあります。
+
+- `npm run test:packed-init -- --keep` を実行します。両パッケージをパックし、リポジトリの外の一時ディレクトリで tarball からイニシャライザーを実行し、ランタイムの tarball をインストールして、`validate`、`build`、`dev` を確認します。`--keep` を付けると一時的なプロジェクトがディスクに残るので、開いて確認できます。
+- 生成されるファイルを手早く見るには、イニシャライザーを直接呼び出します: `node packages/create-zudo-website-planner/bin/create.js /tmp/my-plan --sample zzmod`。生成された `package.json` は `@takazudo/zudo-website-planner@0.1.0` に依存していますが、公開されるまでは `npm install` でレジストリから取得できません。packed-init スクリプトと同じように、パックしたランタイムの tarball をインストールしてください。
+
+## ドキュメントで作業する
+
+ドキュメントサイトは、ルートのワークスペースとは別に Node.js 26 でインストールします。
+
+```sh
+cd apps/docs
+npm ci
+npm run dev
+```
+
+`npm run build` は `zfb build --strict-broken` を実行するので、内部リンクが切れているとビルドが失敗します。英語のページは `apps/docs/src/content/docs/` に、日本語のページは同じファイル名で `apps/docs/src/content/docs-ja/` にあります。`apps/docs` をルートのワークスペースに追加しないでください。独自の `package-lock.json` で依存関係のバージョンを固定しています。
+
+:::note
+`apps/docs/src/content` はルートの Prettier のチェックから除外されているため、`npm run format:check` がドキュメントのページを整形し直すことはありません。
+:::

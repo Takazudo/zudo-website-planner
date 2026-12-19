@@ -1,0 +1,165 @@
+---
+title: プロパティ定義と値の型
+description: settings.properties で型付きのページプロパティを定義する方法、各値の型が受け付ける値、allowUnknown と required の働きを説明します。
+sidebar_position: 4
+---
+
+ページのプロパティ（`props`）には、ページの種類、ステータス、プロトタイプの URL といった構造化された事実を記録します。プロジェクトは `settings.properties` で一部のキーを定義し、その値に型を付けて検証できます。定義のないキーは、プロジェクトが厳格モードでない限り自由形式です。
+
+## `settings`
+
+| フィールド     | 型      | 既定値 | 意味                                                                             |
+| -------------- | ------- | ------ | -------------------------------------------------------------------------------- |
+| `allowUnknown` | boolean | `true` | `false` のとき、どのページの `props` で使うキーにも定義が必要になります。           |
+| `properties`   | array   | なし   | プロパティ定義を表示順に並べたもの。                                               |
+
+定義はプロジェクトごとに持ちます。同じプランナー内の 2 つのプロジェクトで、同じキーを別々に定義できます。
+
+## プロパティ定義のフィールド
+
+| フィールド | 必須              | ルール                                                                                                               |
+| ---------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `key`      | はい              | 空白だけではない文字列で、前後の空白や改行を含まないもの。大文字と小文字を区別します。定義の間で一意。                     |
+| `type`     | はい              | `text`、`url`、`select`、`number`、`boolean`、`json` のいずれか。                                                      |
+| `label`    | いいえ            | プランナーでの表示名。指定する場合は空白だけにできません。変更してもキーは変わりません。                                   |
+| `options`  | `select` のみ必須 | 重複せず、空白だけでもない文字列を 1 つ以上含む配列。                                                                   |
+| `required` | いいえ            | 真偽値。`true` のとき、ルートを含むすべてのページがこのキーの値を持つ必要があります。                                     |
+
+`select` 以外の型に `options` を書いても受け付けられ、無視されます。
+
+## 値の型
+
+| `type`    | プランナーでの表示 | 受け付ける値                                                                                                        |
+| --------- | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `text`    | 「テキスト」        | 空文字列を含む任意の文字列。                                                                                        |
+| `url`     | 「URL」             | ホストを持つ絶対 URL（`http://` または `https://`）で、認証情報、空白文字、バックスラッシュを含まないもの。               |
+| `select`  | 「選択肢」          | `options` のいずれかと一致する文字列。                                                                               |
+| `number`  | 「数値」            | 有限の JSON 数値。`"3"` のような数字の文字列は拒否されます。                                                          |
+| `boolean` | 「真偽値」          | `true` または `false`。「はい」または「いいえ」と表示されます。                                                        |
+| `json`    | 「JSON」            | 任意の JSON 値（文字列、数値、真偽値、`null`、配列、オブジェクト）。                                                    |
+
+ページ詳細では、`url` の値は新しいタブで開くリンクとして表示されます。プランナーがその URL を取得したり、プレビューしたり、埋め込んだりすることはありません。定義のないキーは、値が安全な http(s) URL ならリンクとして、文字列ならテキストとして、それ以外なら JSON として表示されます。
+
+## 定義のないキーと `allowUnknown`
+
+`allowUnknown` を省略するか `true` にすると、ページは定義のないキーを任意の JSON 値で使えます。どの情報を記録していくかがまだ決まっていない、調査の初期段階に向いています。
+
+`allowUnknown: false` にすると、定義のないキーはエラーになります。
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="未定義のキーです → owner"
+{
+  "version": 2,
+  "name": "Strict project",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [{ "key": "status", "type": "select", "options": ["Draft", "Final"] }]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "owner", "value": "Design team" }]
+  }
+}
+```
+
+エラーは `Home (home) — 未定義のキーです → owner` となります。
+
+## 必須の値
+
+`required: true` はプロジェクト内のすべてのページに適用されます。キーがない場合、値が `null` の場合、値が空文字列や空白だけの文字列の場合は、値がないものとみなされます。`0` と `false` は値として数えられます。
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="Owner は必須です。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": {
+    "properties": [{ "key": "owner", "label": "Owner", "type": "text", "required": true }]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "owner", "value": "Web team" }],
+    "children": [{ "id": "about", "title": "About us", "path": "/about/" }]
+  }
+}
+```
+
+`about` ページには `owner` がないため、検証は `About us (about) — Owner は必須です。` で失敗します。メッセージには、定義に `label` があればそれが、なければキーが使われます。
+
+既存のプロパティを必須にするには、まず任意のプロパティとして定義し、すべてのページに値を入れてから、`required` を `true` にします。
+
+## 型のエラー
+
+定義の型に合わない値は、ラベルまたはキーと型名を含むメッセージで失敗します。
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="status の値を確認してください（選択肢）。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": {
+    "properties": [{ "key": "status", "type": "select", "options": ["Draft", "Final"] }]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "status", "value": "Done" }]
+  }
+}
+```
+
+`Home (home) — status の値を確認してください（選択肢）。` と報告されます。
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="prototypeUrl の値を確認してください（URL）。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": { "properties": [{ "key": "prototypeUrl", "type": "url" }] },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "prototypeUrl", "value": "https://user:secret@example.com/" }]
+  }
+}
+```
+
+`url` プロパティでは、ユーザー名やパスワードを含む URL、相対 URL、`ftp:` などほかのスキーム、空文字列はすべて拒否されます。URL が未定の場合は、エントリーごと省略してください。
+
+## 定義のエラー
+
+| 問題                                            | メッセージ                                           |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| 同じキーの定義が 2 つある                        | `キーが重複しています → <key>`                         |
+| 未知の `type`                                    | `<key> の型を選んでください。`                         |
+| `select` に有効な `options` がない               | `<key> に重複しない選択肢を指定してください。`           |
+| `label` が空白だけ                               | `<key> の表示名を確認してください。`                    |
+| `required` が真偽値ではない                      | `<key> の必須設定は真偽値で指定してください。`            |
+| `allowUnknown` が真偽値ではない                  | `allowUnknown は真偽値で指定してください。`              |
+| キーが空、前後に空白がある、または改行を含む       | `空のキー、前後に空白のあるキー、改行を含むキーは使えません。` |
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="status に重複しない選択肢を指定してください。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": { "properties": [{ "key": "status", "type": "select", "options": ["Draft", "Draft"] }] },
+  "root": { "id": "home", "title": "Home", "path": "/" }
+}
+```
+
+## プランナーで定義を変更する
+
+編集モードでは、「プロパティ設定」で選択中のプロジェクトの定義を編集できます。その動作はモデルのルールに従います。
+
+- キーの名前を変えると、すべてのページでそのキーの値が新しいキーへ移ります。
+- 定義を削除しても、ページ上の既存の値は残ります。厳格なプロジェクト（`allowUnknown: false`）では、残った値によってプロジェクトが不正になるため、ダイアログは影響を受けるキーとページを一覧表示し、保存しません。定義を元に戻すか、「定義にないキーも許可する」をオンにするか、「これらの値を削除して保存」を選んでください。
+- すべての変更はプロジェクト全体に対して検証されます。いずれかのページを不正にする変更（たとえば、値を持たないページがあるのにキーを必須にする変更）は拒否され、ファイルは変更されません。
+
+設定の変更は、[変更 JSON](./changes-json.mdx) の `projectChanges` に、変更前と変更後の `settings` オブジェクト全体として記録されます。
+
+## 関連ページ
+
+- [ページノードのフィールド](./page-node-fields.mdx)
+- [検証ルール、エラー、上限](./validation.mdx)
