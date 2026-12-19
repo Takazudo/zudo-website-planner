@@ -20,7 +20,7 @@ export default defineConfig(
     trailingSlash: true,
     githubUrl: "https://github.com/Takazudo/zudo-website-planner",
     logo: "/img/logo.svg",
-    headerBrand: { icon: "/img/logo.svg" },
+    headerBrand: { icon: "/img/brand/zwp-symbol.svg" },
     favicon: {
       svg: "/favicon.svg",
       ico: "/favicon.ico",
@@ -133,7 +133,7 @@ export default defineConfig(
       { label: "Development", labelKey: "nav.development", path: "/docs/development", categoryMatch: "development" },
     ],
     headerRightItems: [
-      { type: "link", href: DEMO_URL, label: "Live Demo", ariaLabel: "Open the live demo" },
+      { type: "component", component: "live-demo" },
       { type: "component", component: "github-link" },
       { type: "component", component: "theme-toggle" },
       { type: "component", component: "search" },
