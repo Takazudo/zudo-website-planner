@@ -1,0 +1,118 @@
+---
+title: Version 1 migration
+description: How the planner converts legacy version 1 project data to version 2, and why the CLI rejects version 1 files instead of converting them.
+sidebar_position: 10
+---
+
+Version 1 was the project format of an early prototype. Its pages had fixed `summary`, `sections`, `type` and `status` fields. Version 2 replaced them with the free Markdown `body` and the ordered `props` list, so any project can define its own properties.
+
+Two parts of the code treat version 1 differently, on purpose:
+
+| Where                                                         | Version 1 input                                                       |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| The application: loading, the 「データ」 (Data) dialog, `npm run build` | Converted to version 2 in memory, then validated as version 2.        |
+| `zudo-website-planner validate` (`npm run validate`)          | Reported as an error. The file must be saved as version 2.            |
+
+The application converts so that old data can still be opened and reviewed. The CLI refuses because the project file in the repository is the canonical data an AI agent edits, and it should be in the current format.
+
+## What the conversion does
+
+For every page, recursively:
+
+1. `body` becomes the non-empty parts of `summary`, a `## ページ構成` ("page structure") list made from `sections`, and the old `body`, joined by blank lines.
+2. `type` and `status`, when present, are appended to `props` as `{ "key": "type", ... }` and `{ "key": "status", ... }`, after any existing entries.
+3. `summary`, `sections`, `type` and `status` are removed.
+4. `props` is always set, to an empty array if there is nothing to put in it.
+
+Then `version` becomes `2`. `name`, `settings`, `id`, `title`, `path`, `label`, `icon` and `children` are kept as they are. The converted data is then validated like any version 2 project.
+
+## Example
+
+A version 1 file:
+
+```json title="planner/sitemap.json (version 1)" name="old-site" check="invalid-sitemap" expect="変換後の内容は検証を通ります。"
+{
+  "version": 1,
+  "name": "Old Site",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "summary": "The entrance to the site.",
+    "sections": ["Hero", "News"],
+    "type": "top",
+    "status": "draft",
+    "children": [
+      {
+        "id": "about",
+        "title": "About us",
+        "path": "/about/",
+        "body": "Company profile and history.",
+        "props": [{ "key": "owner", "value": "PR team" }],
+        "status": "final"
+      }
+    ]
+  }
+}
+```
+
+The application converts it to:
+
+```json title="Converted to version 2" check="v1-upgrade" input="old-site"
+{
+  "version": 2,
+  "name": "Old Site",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "body": "The entrance to the site.\n\n## ページ構成\n- Hero\n- News",
+    "props": [
+      { "key": "type", "value": "top" },
+      { "key": "status", "value": "draft" }
+    ],
+    "children": [
+      {
+        "id": "about",
+        "title": "About us",
+        "path": "/about/",
+        "body": "Company profile and history.",
+        "props": [
+          { "key": "owner", "value": "PR team" },
+          { "key": "status", "value": "final" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Running `npm run validate` on the version 1 file fails with an explanation:
+
+```text
+✗ planner/sitemap.json
+  - 旧形式（version 1）のデータです。summary・sections・type・status は version 2 では body と props に移ります。アプリのデータ画面で読み込むと version 2 に変換できます。変換した JSON を保存してから再度検証してください。変換後の内容は検証を通ります。
+1件中1件のファイルにエラーがあります。
+```
+
+In English: "This is legacy (version 1) data. In version 2, summary, sections, type and status move to body and props. Loading it in the app's data screen converts it to version 2. Save the converted JSON and validate again. The converted content passes validation." When the converted content would not pass, the last sentence is replaced by 「変換後の内容にも問題があります: 」 ("the converted content also has a problem: ") and the validator's message.
+
+## Migrating a file
+
+Choose one of these:
+
+- **In the planner (local editing).** Open the project under `npm run dev`. The planner loads the version 1 file and converts it in memory. The file on disk stays version 1 until the first save, which writes version 2. To convert without editing a page, switch to 「編集」 (Edit), open 「データ」 (Data), check the JSON shown there (already version 2), and use 「マップに反映」 (Apply to map); after a confirmation, it replaces the file.
+- **In any planner, by download.** In 「編集」 (Edit) mode, open 「データ」 (Data) and paste the version 1 JSON or load it with 「読み込み」 (Load). This works in a published planner too, if `allowEdit` is not `false`. The dialog shows 「旧形式から変換 · N ページの形式を確認しました。」 ("converted from the old format · N pages checked"). Use 「JSONを保存」 (Save JSON) to download the version 2 file, then replace the project file with it.
+- **By an AI agent.** Give the agent the rules above and ask it to rewrite the file, then run `npm run validate`.
+
+Afterwards, `npm run validate` must pass.
+
+:::note
+After conversion, `type` and `status` are ordinary properties with no definition. If your project sets `allowUnknown: false`, add definitions for them (or remove them) or validation fails with `未定義のキーです → type`. If a page already had a `type` or `status` entry in `props`, the conversion produces a duplicate key, which validation also reports.
+:::
+
+## Related pages
+
+- [Sitemap JSON version 2](./sitemap-json.mdx)
+- [Validation rules, errors and limits](./validation.mdx)
+- [CLI commands and options](./cli.mdx)

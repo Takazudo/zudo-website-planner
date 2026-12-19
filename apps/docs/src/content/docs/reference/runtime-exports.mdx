@@ -1,0 +1,166 @@
+---
+title: Runtime package exports and ZFB integration
+description: The public entry points of @takazudo/zudo-website-planner, what plannerPreset adds to a ZFB site, and what the build and dev server do with your project files.
+sidebar_position: 12
+---
+
+`@takazudo/zudo-website-planner` (version 0.1.0) contains the planner UI, the data model and validator, the CLI and the ZFB integration. A project created by the initializer already wires everything together; this page is for people who build their own planner page or use the model in scripts.
+
+The package is ESM only, requires Node.js 24 or later, and has a peer dependency on `@takazudo/zfb` at exactly `9.2.0`. It is not on npm yet; see [Initializer behavior](./initializer.mdx#running-it-before-publication).
+
+## Entry points
+
+Only these subpaths are exported. Other files in the package are internal.
+
+| Import                                                  | Contents                                                                                              |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `@takazudo/zudo-website-planner/preset`                 | `plannerPreset()` and `BOOT_MODULE`, for `zfb.config.ts`.                                             |
+| `@takazudo/zudo-website-planner/page`                   | `PlannerHead`, `PlannerBoot`, `PlannerLoading` and the `BootData` type, for the server-rendered page. |
+| `@takazudo/zudo-website-planner/app`                    | `PlannerApp`, the client application, rendered inside a ZFB `Island`.                                 |
+| `@takazudo/zudo-website-planner/model`                  | Types, the validator, version 1 conversion, tree helpers, edit and change-set functions. Plain TypeScript with no runtime dependencies. |
+| `@takazudo/zudo-website-planner/config`                 | `planner.config.json` types, defaults and `normalizeAppConfig`.                                       |
+| `@takazudo/zudo-website-planner/styles.css`             | The planner's stylesheet.                                                                             |
+| `@takazudo/zudo-website-planner/schema/sitemap.schema.json` | The structural JSON Schema for version 2 project files.                                           |
+| `@takazudo/zudo-website-planner/package.json`           | The package manifest.                                                                                 |
+
+The package also installs the `zudo-website-planner` command; see [CLI commands and options](./cli.mdx).
+
+## ZFB integration
+
+### `zfb.config.ts`
+
+```ts title="zfb.config.ts"
+import { defineConfig } from "@takazudo/zfb/config";
+import { plannerPreset } from "@takazudo/zudo-website-planner/preset";
+
+export default defineConfig({
+  presets: [plannerPreset()],
+});
+```
+
+`plannerPreset()` takes no options. It registers the planner's ZFB plugin and the design tokens its components use, with dark mode driven by `data-theme="dark"` on the root element.
+
+### The page
+
+```tsx title="pages/index.tsx"
+import { Island } from "@takazudo/zfb";
+import { PlannerApp } from "@takazudo/zudo-website-planner/app";
+import { PlannerBoot, PlannerHead, PlannerLoading } from "@takazudo/zudo-website-planner/page";
+import boot from "virtual:zudo-website-planner/boot";
+
+export default function Index() {
+  return (
+    <html lang="ja">
+      <head>
+        <PlannerHead title="Sitemap · zudo-website-planner" description="Site structure planned with zudo-website-planner" />
+      </head>
+      <body>
+        <PlannerBoot data={boot} />
+        <Island ssrFallback={<PlannerLoading />}>
+          <PlannerApp />
+        </Island>
+      </body>
+    </html>
+  );
+}
+```
+
+| Component                 | Purpose                                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `PlannerHead`             | Charset, viewport, `<title>` (default `zudo-website-planner`), optional description, and a small script that applies the saved or system theme before first paint. |
+| `PlannerBoot`             | Embeds the boot data as inert JSON in `<script type="application/json" id="zwp-boot">`.                         |
+| `PlannerLoading`          | The server-rendered placeholder, 「読み込み中…」 (Loading…), shown until the island starts.                     |
+| `PlannerApp`              | The planner itself. Reads the boot data and, under `zfb dev`, talks to the local editing API.                   |
+
+The stylesheet is imported from CSS, as the initializer's `styles/global.css` does:
+
+```css title="styles/global.css"
+@import "@takazudo/zudo-website-planner/styles.css";
+```
+
+For TypeScript, declare the virtual module's type, as the initializer's `zudo-website-planner-env.d.ts` does:
+
+```ts title="zudo-website-planner-env.d.ts"
+declare module "virtual:zudo-website-planner/boot" {
+  const boot: import("@takazudo/zudo-website-planner/page").BootData;
+  export default boot;
+}
+```
+
+### The boot module
+
+The plugin provides the virtual module `virtual:zudo-website-planner/boot` (the `BOOT_MODULE` constant). Its default export is the boot data:
+
+| Field         | Content                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| `environment` | `"local"` under `zfb dev`, `"published"` for `zfb build`.                                     |
+| `config`      | The validated `planner.config.json`, with defaults filled in.                                 |
+| `icons`       | The node icon catalog for `icons.family`, with SVG markup from the installed zudo-icons.      |
+| `uiIcons`     | Interface glyphs, always from the `rounded` family.                                           |
+| `projects`    | For `zfb build`: every configured project as `{ file, project }`. For `zfb dev`: empty.       |
+
+### What `zfb build` does
+
+The plugin reads `planner.config.json`, then reads, converts (version 1) and validates every project file, and embeds the projects in the page. An invalid config or project stops the build. The output is a static, read-only-by-default site: it contains no editing API, edits made in it stay in the browser tab, and it makes no requests to load project data.
+
+### What `zfb dev` does
+
+The boot module carries no project data. Instead, the plugin mounts a local editing API at `/__zwp/api` on the dev server, and the planner loads and saves projects through it. The API is an internal contract between the planner and its own dev server, not a public interface, and it is guarded:
+
+- It answers only requests whose `Host` is `localhost`, `127.0.0.1` or `[::1]`, and refuses cross-site requests.
+- Writes also need the same-origin `Origin`, a per-process session token, a JSON body of at most 4 MiB, the current file revision in `If-Match`, and `allowEdit: true`, which is re-read from `planner.config.json` on every request.
+- Only files listed in `projects` can be read or written. Symbolic links, paths outside the project and non-regular files are refused.
+- Every write validates the whole project, writes to a temporary file, flushes it and renames it over the original. If the file changed on disk in the meantime, the write is refused with a conflict.
+
+The initializer's `dev` script binds the server to `127.0.0.1`.
+
+## Using the model in scripts
+
+`/model` and `/config` have no dependency on ZFB or the browser, so they work in plain Node.js scripts, tests and agent tooling.
+
+```js title="check-plan.mjs"
+import { readFile } from "node:fs/promises";
+import { applyPagePatches, createChangeSet, parseProject, projectStats, ProjectValidationError } from "@takazudo/zudo-website-planner/model";
+
+const text = await readFile("planner/sitemap.json", "utf8");
+try {
+  const project = parseProject(text); // JSON.parse + version 1 conversion + validation
+  console.log(project.name, projectStats(project)); // e.g. { pages: 8, depth: 3 }
+
+  // Remove the icon and replace the note of one page, then describe the edit as a changes JSON.
+  const edited = applyPagePatches(project, [{ id: "about", icon: null, body: "Updated." }]);
+  console.log(JSON.stringify(createChangeSet(project, edited), null, 2));
+} catch (error) {
+  if (error instanceof ProjectValidationError) console.error(error.message);
+  else throw error;
+}
+```
+
+Commonly used model exports:
+
+| Export                                              | Purpose                                                                                                   |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `validateProject(value)`                            | Validates a version 2 project; returns `{ pageCount, depth }` or throws `ProjectValidationError`. Does not convert version 1. |
+| `assertProject(value)`                              | Same check, returning the value typed as `PlannerProject`.                                                |
+| `parseProject(text)`                                | `JSON.parse`, then `upgradeProject`, then validation. What the planner and the build use to read files.   |
+| `upgradeProject(value)`                             | Converts version 1 data to version 2; returns other input unchanged. See [Version 1 migration](./v1-migration.mdx). |
+| `serializeProject(project)`                         | The canonical file text: two-space JSON with a trailing newline.                                          |
+| `applyPagePatches(project, patches)`                | Returns a new, validated project with `props`, `body` or `icon` replaced on the given pages. `null` removes `icon` or `body`. Never mutates the input. |
+| `applySettingsChange(project, settings, options)`   | Returns a new, validated project with new `settings`, optionally renaming keys (`renames`) or removing values (`removeKeys`) on every page. |
+| `createChangeSet(base, project)`                    | Builds a [changes JSON](./changes-json.mdx). Both projects must have the same tree of page IDs.           |
+| `changeSetInstructions(changes)`                    | The Japanese agent instructions plus the JSON, as copied by the planner.                                  |
+| `projectInstructions(project)`                      | The Japanese prompt that 「生成用の指示をコピー」 (Copy generation instructions) copies, asking an agent for a new project with the same settings. |
+| `flattenTree`, `indexTree`, `findNode`, `projectStats`, `displayLabel` | Tree helpers.                                                                          |
+| `MAX_PAGES`, `MAX_DEPTH`, `CHANGES_FORMAT`, `PROPERTY_TYPES`, `ID_PATTERN`, `PATH_PATTERN`, `ICON_ID_PATTERN` | Constants (500, 12, `"zudo-website-planner/changes-v1"`, the six types, the patterns). |
+
+The model has no function that applies a changes JSON. Applying one is the job of the agent; see [Changes JSON format](./changes-json.mdx#applying-a-changes-json).
+
+The CLI's extra checks (duplicate object keys, refusing version 1 files) are not exported. Run `zudo-website-planner validate` for those.
+
+`/config` exports `normalizeAppConfig(value)`, which validates `planner.config.json` content and fills in defaults (throws `AppConfigError`), `initialViewMode(config, "local" | "published")`, `BUILTIN_APP_CONFIG`, `BUILTIN_EDITOR_PREFERENCES` and the related types.
+
+## Related pages
+
+- [planner.config.json](./planner-config.mdx)
+- [Initializer behavior](./initializer.mdx)
+- [CLI commands and options](./cli.mdx)

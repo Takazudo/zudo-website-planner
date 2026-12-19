@@ -1,0 +1,66 @@
+---
+title: Page node fields
+description: The eight fields a page can have, what each one means, and which ones the planner lets you edit.
+sidebar_position: 3
+---
+
+Every page in a project, including the root, is an object with the fields below. A page may contain only these eight fields. Anything else belongs in `props`.
+
+| Field      | Required | Type   | Rule                                                                                                                                                                       |
+| ---------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`       | Yes      | string | Letters `A–Z` `a–z`, digits, hyphen and underscore only (`^[A-Za-z0-9_-]+$`). Unique in the project.                                                                       |
+| `title`    | Yes      | string | The formal page name. Must contain a non-space character.                                                                                                                  |
+| `path`     | Yes      | string | A site path that starts with `/`. Must not start with `//` or contain whitespace or a backslash (`^/(?!/)[^\s\\]*$`). Unique in the project.                               |
+| `label`    | No       | string | A short name for diagrams. The tree and canvas show it instead of `title` unless full titles are switched on.                                                              |
+| `icon`     | No       | string | A zudo-icons subject ID in lowercase kebab case (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), for example `home` or `book-open`. Omit the field for a text-only node. See [Icon families and IDs](./icons.mdx). |
+| `body`     | No       | string | Free Markdown notes. See [Markdown support](./markdown-support.mdx).                                                                                                       |
+| `props`    | No       | array  | Ordered `{ "key": ..., "value": ... }` entries. See [Property definitions and value types](./property-definitions.mdx).                                                    |
+| `children` | No       | array  | Ordered child pages. Omit it when the page has no children.                                                                                                                |
+
+## `id`: stable identity
+
+The `id` identifies a page for the planner, for [changes JSON](./changes-json.mdx) and for your AI agent. Choose it once and keep it when the page is renamed, moved to another parent or given a new path. A changes JSON matches pages by `id` first, so changing an ID breaks every change copied against the old one.
+
+IDs are case-sensitive strings: `About` and `about` are different IDs. Spaces, dots and non-ASCII characters are not allowed.
+
+## `path`: one canonical URL path
+
+`path` is compared as an exact string. `/about` and `/about/` are two different paths, and both may exist, so normalize paths (trailing slash, case, query strings) before you write them. The path is a label for the page's location in the site; the planner does not fetch or open it.
+
+## `title` and `label`
+
+Use `title` for the official page name and `label` for a shorter name that fits on a canvas node, for example a title of "Modular synthesizers and accessories" with the label "Products". The planner falls back to `title` when `label` is missing or blank. `label` is not required to be non-empty, but an empty label has no effect.
+
+## `props` entries
+
+Each entry is an object with a `key` and a `value`:
+
+- `key` is a non-blank string without leading or trailing spaces or line breaks.
+- `value` is required and may be any JSON value, including `null`, arrays and objects, unless a property definition restricts it.
+- A key may appear once per page. To store several values, use an array.
+- The order of entries is kept and is the display order in the page details.
+
+## Unknown fields are errors
+
+A page field outside the list fails validation with a message that tells you to move it into `props`:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="home の status は props に入れてください。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": { "id": "home", "title": "Home", "path": "/", "status": "draft" }
+}
+```
+
+The CLI reports `home の status は props に入れてください。` ("put `status` of `home` into props"). Write it as `"props": [{ "key": "status", "value": "draft" }]` instead.
+
+## Which fields the planner edits
+
+The planner UI edits three page fields: `body` (the 「ノート」 (Notes) section), `props` (the 「プロパティ」 (Properties) section) and `icon` (the 「ページのアイコン」 (Page icon) dialog). It also edits project `settings` through 「プロパティ設定」 (Property settings).
+
+It has no controls to add, delete, move or rename pages, and it does not edit `id`, `title`, `label` or `path`. Structural changes are made in the JSON file, usually by an AI agent, and then checked with `npm run validate`. (The 「データ」 (Data) dialog can replace the whole project with pasted JSON, but that is an import, not a page edit.) This is also why a [changes JSON](./changes-json.mdx) only carries `props`, `body`, `icon` and `settings`.
+
+## Related pages
+
+- [Sitemap JSON version 2](./sitemap-json.mdx)
+- [Validation rules, errors and limits](./validation.mdx)

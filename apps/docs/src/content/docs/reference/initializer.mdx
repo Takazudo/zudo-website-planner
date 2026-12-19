@@ -1,0 +1,130 @@
+---
+title: Initializer behavior
+description: What create-zudo-website-planner writes, its options and samples, how it treats existing files, and how to run it before the packages are published.
+sidebar_position: 11
+---
+
+`@takazudo/create-zudo-website-planner` creates a new planner project: a small ZFB site with a sitemap file, the planner configuration and instructions for AI agents. It asks no questions; everything is set by arguments.
+
+:::warning[Not on npm yet]
+Neither `@takazudo/create-zudo-website-planner` nor `@takazudo/zudo-website-planner` is published on npm yet. The `npm create` command below is the intended path once they are. Until then, use the repository checkout, or run the initializer from packed tarballs as described in [Running it before publication](#running-it-before-publication).
+:::
+
+## Usage
+
+```sh
+npm create @takazudo/zudo-website-planner@latest [directory] -- [options]
+npx @takazudo/create-zudo-website-planner [directory] [options]
+```
+
+| Argument / option          | Meaning                                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `[directory]`              | Where to create the project, relative to the current directory. Default: `zudo-website-planner`. Only one directory may be given. |
+| `--sample <name>`          | Initial data: `minimal` or `zzmod`. Default: `minimal`.                                                    |
+| `--force`                  | Write into a directory that already has files, adding only files that do not exist yet.                    |
+| `-h`, `--help`             | Show the usage (in Japanese) and exit.                                                                     |
+| `-v`, `--version`          | Show the initializer version and exit.                                                                     |
+
+A literal `--` among the arguments is ignored, so options after `npm create ... --` work either way.
+
+## Samples
+
+| Sample    | Projects                                                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `minimal` | `planner/sitemap.json`: a small Japanese company-site example with 8 pages over 3 levels, four property definitions and Markdown notes.           |
+| `zzmod`   | Two projects: `planner/sitemap.json`, the public Takazudo Modular sample (25 pages, 3 levels), and `planner/guides.json`, a guide sample (10 pages, 2 levels). `planner.config.json` lists both. |
+
+Both samples pass `npm run validate`. Replace the sample data with your own site, or ask an AI agent to do it using `AGENTS.md`.
+
+## Files it writes
+
+| Path                                   | Purpose                                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `package.json`                         | Generated: name from the directory, `private: true`, `type: module`, scripts, dependencies, `engines.node >=24`. |
+| `planner.config.json`                  | App settings. See [planner.config.json](./planner-config.mdx).                                              |
+| `planner/sitemap.json`                 | The project data. With `zzmod`, also `planner/guides.json`.                                                 |
+| `schema/sitemap.schema.json`           | The structural JSON Schema, for editor completion.                                                          |
+| `AGENTS.md`, `CLAUDE.md`               | Instructions for AI agents. `CLAUDE.md` only includes `AGENTS.md`.                                          |
+| `.agents/skills/plan-sitemap/SKILL.md` | A step-by-step agent skill for creating and updating the sitemap.                                           |
+| `docs/node-spec.md`                    | The data format and rules (Japanese).                                                                       |
+| `docs/authoring.md`                    | How to build a sitemap and what to decide (Japanese).                                                       |
+| `docs/applying-changes.md`             | How to apply a [changes JSON](./changes-json.mdx) (Japanese).                                               |
+| `docs/icon-ids.json`                   | Every valid icon ID with Japanese and English labels.                                                       |
+| `README.md`                            | Project readme (Japanese).                                                                                  |
+| `zfb.config.ts`                        | ZFB configuration using `plannerPreset()`.                                                                  |
+| `pages/index.tsx`                      | The single page that renders the planner.                                                                   |
+| `styles/global.css`                    | Imports `@takazudo/zudo-website-planner/styles.css`.                                                        |
+| `tsconfig.json`, `zudo-website-planner-env.d.ts` | TypeScript settings and the type of the planner's virtual boot module.                            |
+| `.gitignore`                           | Ignores `node_modules/`, `dist/`, ZFB build folders and `*.tgz`.                                            |
+
+The generated `package.json`:
+
+```json title="package.json (for a directory named my-plan)" check="json"
+{
+  "name": "my-plan",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "zfb dev --host 127.0.0.1",
+    "build": "zfb build",
+    "preview": "zfb preview --host 127.0.0.1",
+    "validate": "zudo-website-planner validate",
+    "icons": "zudo-website-planner icons"
+  },
+  "dependencies": {
+    "@takazudo/zudo-website-planner": "0.1.0",
+    "@takazudo/zfb": "9.2.0",
+    "@takazudo/zfb-runtime": "9.2.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
+```
+
+The package name is the directory name lowercased, with characters other than `a–z`, digits, `.`, `_`, `~` and `-` replaced by hyphens. Versions are pinned exactly.
+
+## Existing files are never overwritten
+
+The initializer never overwrites or deletes anything.
+
+- **Without `--force`:** if any file it would write already exists, or a file sits where it needs a directory, it lists the conflicts, writes nothing and exits with code 1.
+- **With `--force`:** it writes only the missing files and lists the ones it skipped. If `package.json` was skipped, it prints the `scripts` and `dependencies` you need to add yourself.
+- If the target exists and is a file, it exits with code 1.
+- An invalid `--sample` value, an unknown option or more than one directory also exit with code 1.
+
+## After it finishes
+
+It prints the next steps:
+
+```sh
+cd my-plan
+npm install
+npm run dev        # local editing at http://127.0.0.1:3000/
+npm run validate   # validate planner/sitemap.json
+npm run build      # static read-only site in dist/
+```
+
+Point your AI agent at `AGENTS.md`.
+
+## Running it before publication
+
+The repository's end-to-end check, `npm run test:packed-init` (`scripts/test-packed-init.mjs`), shows the working path while the packages are not on npm. Run from a checkout with Node.js 24 or later:
+
+1. `npm ci`, then build the runtime package: `npm run build:package`.
+2. Pack both packages: `npm pack -w @takazudo/zudo-website-planner -w @takazudo/create-zudo-website-planner --pack-destination <dir>`.
+3. In an empty folder outside the repository, run the initializer from its tarball:
+   `npm exec --yes --package=<dir>/takazudo-create-zudo-website-planner-0.1.0.tgz -- create-zudo-website-planner my-plan`
+4. `cd my-plan`, then install the runtime from its tarball, which also installs the other dependencies from npm:
+   `npm install <dir>/takazudo-zudo-website-planner-0.1.0.tgz`
+   This rewrites the runtime dependency in `package.json` to the tarball path.
+5. `npm run validate`, `npm run dev` and `npm run build` then work as usual.
+
+The simpler path for trying the planner is the checkout itself; see [Installation and prerequisites](../getting-started/installation.mdx).
+
+## Related pages
+
+- [Installation and prerequisites](../getting-started/installation.mdx)
+- [Your first project](../getting-started/first-project.mdx)
+- [Runtime package exports and ZFB integration](./runtime-exports.mdx)

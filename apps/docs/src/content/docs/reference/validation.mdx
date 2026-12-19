@@ -1,0 +1,209 @@
+---
+title: Validation rules, errors and limits
+description: Every rule a project file must satisfy, which tool checks it, the exact error messages, and the 500-page and 12-level limits.
+sidebar_position: 7
+---
+
+A project file is checked in up to three places. They share one validator for the rules of the format, and differ in what they add around it.
+
+| Check                                      | Where it runs                                                                                     | What it covers                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| JSON Schema (`schema/sitemap.schema.json`) | Your editor, or any JSON Schema tool                                                              | Structure only: required fields, types, ID / path / icon / key patterns, allowed page fields, `select` needs `options`. |
+| Validator                                  | Every time the planner loads, imports, edits or saves a project, and when it builds                | All format rules below, including cross-page rules and limits.                                                          |
+| `zudo-website-planner validate`            | `npm run validate`, CI, AI agents                                                                 | The validator, plus duplicate object keys and a refusal of version 1 files.                                             |
+
+The schema cannot express uniqueness across pages, property types and required values, `allowUnknown`, or the limits. Treat the CLI as the authority: an AI agent should run `npm run validate` before it reports that a file is done.
+
+## Limits
+
+| Limit                | Value | Counting                                                                 |
+| -------------------- | ----- | ------------------------------------------------------------------------ |
+| Pages per project    | 500   | Every page, including the root.                                          |
+| Levels per project   | 12    | The root is level 1, so a page can be at most 11 levels below the root.  |
+
+Exceeding either limit gives `500ページ、12階層までです。` ("up to 500 pages and 12 levels"). The limits apply per project file; a planner can load several projects.
+
+## Rules and messages
+
+The validator stops at the first problem it finds and reports that one message. Fix it and run the check again to see the next one. Messages are in Japanese. In the table, `<id>`, `<title>` and `<key>` are replaced by the actual values.
+
+### Project
+
+| Rule                                                       | Message                                       |
+| ---------------------------------------------------------- | --------------------------------------------- |
+| The file is an object with `version: 2`, a non-blank `name` and a `root` | `version: 2、name、root が必要です。` |
+| `settings` is an object                                    | `settings はオブジェクトにしてください。`        |
+| Property definitions are valid                             | See [Property definitions](./property-definitions.mdx#definition-errors). |
+
+### Pages
+
+| Rule                                                       | Message                                                                          |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `id` matches `^[A-Za-z0-9_-]+$`                            | `root.children[0] の id は半角英数字・ハイフン・_ で指定してください。` (location of the page) |
+| `id` is unique                                             | `id が重複しています → <id>`                                                       |
+| `title` is a non-blank string                              | `<id> に title が必要です。`                                                       |
+| `path` starts with `/`, not `//`, has no whitespace or backslash | `<id> の path は / で始まるサイト内パスにしてください。`                     |
+| `path` is unique                                           | `path が重複しています → <path>`                                                   |
+| `label`, `icon`, `body` are strings                        | `<id> の label は文字列で指定してください。` (or `icon`, `body`)                     |
+| `icon` is a valid ID form                                  | `<id> の icon には zudo-icons の ID を指定するか、項目を省略してください。`             |
+| No fields other than the eight page fields                 | `<id> の <field> は props に入れてください。`                                       |
+| `children` is an array                                     | `<id> の children は配列にしてください。`                                           |
+| Depth and page count within the limits                     | `500ページ、12階層までです。`                                                       |
+
+### Page properties
+
+Property errors are prefixed with the page, as `<title> (<id>) — <message>`.
+
+| Rule                                                       | Message                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------- |
+| `props` is an array                                        | `props は配列にしてください。`                          |
+| Each entry has a valid `key` and a `value`                 | `各項目にキーと値が必要です。`                           |
+| A key appears once per page                                | `キーが重複しています → <key>`                          |
+| Undefined keys are allowed (`allowUnknown` is not `false`) | `未定義のキーです → <key>`                              |
+| A required property has a value                            | `<label or key> は必須です。`                          |
+| The value matches the definition's type                    | `<label or key> の値を確認してください（<type name>）。` |
+
+Type names in that message are 「テキスト」 (text), 「URL」 (url), 「選択肢」 (select), 「数値」 (number), 「真偽値」 (boolean) and 「JSON」 (json).
+
+## Invalid examples
+
+Each block below is an actual input with the error the CLI reports for it.
+
+A duplicate `id`, even on a different branch of the tree:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="id が重複しています → news"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "children": [
+      { "id": "news", "title": "News", "path": "/news/" },
+      { "id": "about", "title": "About us", "path": "/about/", "children": [{ "id": "news", "title": "Press", "path": "/about/press/" }] }
+    ]
+  }
+}
+```
+
+```text
+✗ planner/sitemap.json
+  - id が重複しています → news（場所: root.children[0]、root.children[1].children[0]）
+1件中1件のファイルにエラーがあります。
+```
+
+A path without the leading slash:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="about の path は / で始まるサイト内パスにしてください。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "children": [{ "id": "about", "title": "About us", "path": "about/" }]
+  }
+}
+```
+
+An ID with a space:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="root.children[0] の id は半角英数字・ハイフン・_ で指定してください。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "children": [{ "id": "about us", "title": "About us", "path": "/about/" }]
+  }
+}
+```
+
+The same key twice in one `props` array:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="Home (home) — キーが重複しています → status"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [
+      { "key": "status", "value": "Draft" },
+      { "key": "status", "value": "Final" }
+    ]
+  }
+}
+```
+
+A number stored as a string for a `number` property:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="Home (home) — itemsPerPage の値を確認してください（数値）。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": { "properties": [{ "key": "itemsPerPage", "type": "number" }] },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "itemsPerPage", "value": "24" }]
+  }
+}
+```
+
+A missing `name`:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="version: 2、name、root が必要です。"
+{
+  "version": 2,
+  "root": { "id": "home", "title": "Home", "path": "/" }
+}
+```
+
+## Checks only the CLI makes
+
+### Duplicate object keys
+
+`JSON.parse`, and therefore the planner, keeps only the last value of a repeated key. The CLI reports every repeated key with its object path, line and column, and does not run the other checks until they are fixed:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="が同じオブジェクト内で重複しています（root、4行44列）"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": { "id": "home", "title": "Home", "title": "Top", "path": "/" }
+}
+```
+
+```text
+✗ planner/sitemap.json
+  - キー "title" が同じオブジェクト内で重複しています（root、4行44列）。後の値だけが使われるため、1つにまとめてください。
+1件中1件のファイルにエラーがあります。
+```
+
+### Version 1 files
+
+The application converts version 1 data when it loads it. The CLI does not: a version 1 file fails, with a message that says whether the converted content would pass. See [Version 1 migration](./v1-migration.mdx).
+
+### Locations
+
+When a message names a page, the CLI appends its JSON location, for example `（場所: root.children[1]）` ("location: root.children[1]"). For a duplicate ID or path it lists every page involved.
+
+## Validation in the planner
+
+- **Loading.** Under `npm run dev` and when building, each configured project file is parsed, converted from version 1 if needed, and validated. A file that fails stops the build, and under `npm run dev` the planner shows the error instead of the project.
+- **Editing.** Every edit is applied to a copy of the project, and the whole copy is validated. A rejected edit leaves the previous valid data intact and shows the message.
+- **Saving.** The local editing API validates the complete project again before it replaces the file, and writes the file atomically.
+- **Importing.** The 「データ」 (Data) dialog validates pasted or loaded JSON as you type and shows the page count or the first error.
+
+## Related pages
+
+- [Sitemap JSON version 2](./sitemap-json.mdx)
+- [Page node fields](./page-node-fields.mdx)
+- [Property definitions and value types](./property-definitions.mdx)
+- [CLI commands and options](./cli.mdx)
