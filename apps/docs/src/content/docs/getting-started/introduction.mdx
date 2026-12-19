@@ -18,7 +18,7 @@ zudo-website-planner is a tool for planning the structure of a website. An AI co
 
 ## How the pieces fit together
 
-The sitemap is plain JSON (`version: 2`) in your project, for example `planner/sitemap.json`. The planner reads it; it is never the other way round. The usual loop looks like this:
+The sitemap is plain JSON (`version: 2`) in your project, for example `planner/sitemap.json`. That file is the single source of truth: the planner reads it, and in local edit mode (`npm run dev`) writes your edits back to the same file. The usual loop looks like this:
 
 1. Ask an AI agent to investigate a website or a brief.
 2. The agent writes structured sitemap data and runs `npm run validate`.
