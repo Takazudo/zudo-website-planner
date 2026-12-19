@@ -6,3 +6,5 @@ package-lock.json
 **/test/fixtures/**
 **/planner/*.json
 **/template/planner/*.json
+apps/docs/src/content/**
+apps/docs/public/**
