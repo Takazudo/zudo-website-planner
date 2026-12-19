@@ -6,3 +6,4 @@ package-lock.json
 **/test/fixtures/**
 **/planner/*.json
 **/template/planner/*.json
+apps/demo/snapshot

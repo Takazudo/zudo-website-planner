@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
-import { DEMO_ROOT, REPO_ROOT, readJson, writeJson } from "../support/planner-files.js";
+import { REPO_ROOT, SITE_DIR, SITE_ROOT, readJson, writeJson } from "../support/planner-files.js";
 import { details, expect, openPlanner, test } from "../support/fixtures.js";
 
 const LOCKED_PORT = 4313;
@@ -11,15 +11,15 @@ const LOCKED_URL = `http://127.0.0.1:${LOCKED_PORT}/`;
 const FORBIDDEN = { status: 403, message: "このプロジェクトでは編集が許可されていません。" };
 
 /**
- * A throwaway copy of apps/demo at the same depth under a temp root, with the repo's
+ * A throwaway copy of the fixture site at the same depth under a temp root, with the repo's
  * node_modules and packages linked in so workspace imports resolve. Editing its config never
  * touches files the shared local dev server (port 4312) watches.
  */
 function createDemoCopy(): { root: string; demo: string; config: string; sitemap: string } {
   const root = mkdtempSync(join(tmpdir(), "zwp-e2e-locked-"));
-  const demo = join(root, "apps/demo");
-  mkdirSync(join(root, "apps"));
-  cpSync(DEMO_ROOT, demo, { recursive: true, filter: (src) => !/[\\/](dist|public-dist|\.zfb-build|\.wrangler)$/.test(src) });
+  const demo = join(root, SITE_DIR);
+  mkdirSync(join(demo, ".."), { recursive: true });
+  cpSync(SITE_ROOT, demo, { recursive: true, filter: (src) => !/[\\/](dist|public-dist|\.zfb-build|\.wrangler)$/.test(src) });
   symlinkSync(join(REPO_ROOT, "node_modules"), join(root, "node_modules"), "dir");
   symlinkSync(join(REPO_ROOT, "packages"), join(root, "packages"), "dir");
   return { root, demo, config: join(demo, "planner.config.json"), sitemap: join(demo, "planner/sitemap.json") };

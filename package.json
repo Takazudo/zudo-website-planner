@@ -19,7 +19,10 @@
     "typecheck": "npm run typecheck -w @takazudo/zudo-website-planner && tsc -p tests/e2e/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:public": "npm run build && node scripts/prepare-public.mjs"
+    "build:public": "npm run build && node scripts/prepare-public.mjs",
+    "demo:snapshot:crawl": "NODE_USE_ENV_PROXY=1 node scripts/demo-snapshot/crawl.mjs",
+    "demo:snapshot": "npm run build:package && node scripts/demo-snapshot/generate.mjs",
+    "demo:snapshot:check": "npm run build:package && node scripts/demo-snapshot/generate.mjs --check"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

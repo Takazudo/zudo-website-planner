@@ -95,6 +95,24 @@ export function scopeForSelection(root: PlannerNode, scope: string | null, selec
   return shared <= 1 ? null : scopeTrail[shared - 1]!.id;
 }
 
+/** Projects up to this size open every sidebar branch on first view. */
+export const TREE_OPEN_ALL_LIMIT = 100;
+
+/**
+ * First sidebar view of a project: small projects open completely; larger ones show the first
+ * level, so a production-scale site opens as a readable outline instead of hundreds of rows.
+ * The selection's ancestors are opened separately when the panel reveals the selected row.
+ */
+export function initialTreeClosed(root: PlannerNode): Set<string> {
+  let count = 0;
+  const visit = (node: PlannerNode) => {
+    count++;
+    node.children?.forEach(visit);
+  };
+  visit(root);
+  return count <= TREE_OPEN_ALL_LIMIT ? new Set() : new Set(treeBranchIds(root));
+}
+
 export interface TreeState {
   /** Collapsed rows of the active project's tree; independent of the map. */
   closed: ReadonlySignal<ReadonlySet<string>>;
@@ -112,7 +130,19 @@ export function treeState(store: PlannerStore): TreeState {
   const existing = states.get(store);
   if (existing) return existing;
   const byFile = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
-  const closed = computed(() => byFile.value.get(store.activeFile.value) ?? EMPTY);
+  // Fold state is remembered per project while the tab is open; the first view depends on size.
+  const initial = new Map<string, ReadonlySet<string>>();
+  const initialFor = (file: string): ReadonlySet<string> => {
+    let set = initial.get(file);
+    if (!set) {
+      const record = store.projects.value.find((r) => r.file === file);
+      if (!record) return EMPTY;
+      set = initialTreeClosed(record.current.root);
+      initial.set(file, set);
+    }
+    return set;
+  };
+  const closed = computed(() => byFile.value.get(store.activeFile.value) ?? initialFor(store.activeFile.value));
   const scopeByFile = signal<ReadonlyMap<string, string | null>>(new Map());
   const scope = computed(() => scopeByFile.value.get(store.activeFile.value) ?? null);
   const state: TreeState = {

@@ -168,9 +168,25 @@ function SearchRow(props: { ctx: TreeContext; match: SearchMatch; query: string 
   );
 }
 
-function SearchResults(props: { ctx: TreeContext; root: ReadonlySignal<PlannerNode> }) {
+function SearchResults(props: { ctx: TreeContext; root: ReadonlySignal<PlannerNode>; onWiden: () => void }) {
   const { ctx } = props;
   const { store, map } = ctx;
+  // A narrowed sidebar searches its branch only; point out matches elsewhere so a scoped search on a
+  // large site never looks empty when the page exists.
+  const outside = (root: PlannerNode, query: string, inside: number) => {
+    const project = store.project.value.root;
+    if (root === project) return null;
+    const total = searchTree(project, query).length;
+    if (total <= inside) return null;
+    return (
+      <p class="zwp-tree__outside">
+        <span>このブランチの外に {total - inside} 件</span>
+        <button type="button" class="zwp-tree__broaden-button zwp-tree__outside-button" on:click={props.onWiden}>
+          ツリー全体を検索
+        </button>
+      </p>
+    );
+  };
   // Rebuilt per query and name setting; selection updates inside stay live.
   const results = computed(() => [
     {
@@ -184,8 +200,10 @@ function SearchResults(props: { ctx: TreeContext; root: ReadonlySignal<PlannerNo
       {(entry) => {
         const { query, root } = entry.value;
         const matches = searchTree(root, query);
-        if (!matches.length) return <p class="zwp-tree__empty">一致するページがありません</p>;
-        return matches.map((match) => <SearchRow ctx={ctx} match={match} query={query} />);
+        const hint = outside(root, query, matches.length);
+        // The hint leads the list so it stays visible above a long run of in-branch matches.
+        if (!matches.length) return [hint, <p class="zwp-tree__empty">一致するページがありません</p>];
+        return [hint, ...matches.map((match) => <SearchRow ctx={ctx} match={match} query={query} />)];
       }}
     </For>
   );
@@ -390,7 +408,16 @@ export function TreePanel(props: { store: PlannerStore }) {
       </Show>
       <nav class="zwp-tree__list" id="zwp-tree-list" aria-label="ページ一覧" ref={listRef} on:keydown={onListKey}>
         <Show when={searching} fallback={() => <TreeRows ctx={ctx} nodes={roots} depth={0} />}>
-          {() => <SearchResults ctx={ctx} root={visibleRoot} />}
+          {() => (
+            <SearchResults
+              ctx={ctx}
+              root={visibleRoot}
+              onWiden={() => {
+                tree.setScope(null);
+                inputRef.current?.focus();
+              }}
+            />
+          )}
         </Show>
       </nav>
       <div class="zwp-tree__foot">

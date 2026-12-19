@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { broaderScope, nodeTrail, scopeForSelection, scopeRoot, searchTree, treeBranchIds } from "../src/app/tree/tree-state.js";
+import {
+  broaderScope,
+  initialTreeClosed,
+  nodeTrail,
+  scopeForSelection,
+  scopeRoot,
+  searchTree,
+  TREE_OPEN_ALL_LIMIT,
+  treeBranchIds,
+} from "../src/app/tree/tree-state.js";
 import type { PlannerNode } from "../src/model/index.js";
 
 const root: PlannerNode = {
@@ -83,5 +92,29 @@ describe("helpers inside a scope", () => {
   it("searches only inside the scope", () => {
     expect(searchTree(scopeRoot(root, "products"), "coral").map((m) => m.node.id)).toEqual(["coral"]);
     expect(searchTree(scopeRoot(root, null), "coral").map((m) => m.node.id)).toEqual(["coral", "ep1"]);
+  });
+});
+
+describe("initialTreeClosed", () => {
+  it("opens small projects completely", () => {
+    expect(initialTreeClosed(root)).toEqual(new Set());
+  });
+
+  it("folds large projects to the first level", () => {
+    const big: PlannerNode = {
+      id: "home",
+      title: "Home",
+      path: "/",
+      children: [
+        {
+          id: "products",
+          title: "Products",
+          path: "/products/",
+          children: Array.from({ length: TREE_OPEN_ALL_LIMIT }, (_, i) => ({ id: `p${i}`, title: `P${i}`, path: `/products/p${i}/` })),
+        },
+        { id: "about", title: "About", path: "/about/" },
+      ],
+    };
+    expect(initialTreeClosed(big)).toEqual(new Set(["products"]));
   });
 });
