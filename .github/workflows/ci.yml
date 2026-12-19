@@ -31,6 +31,18 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build:public
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Upload verified public output
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
