@@ -102,8 +102,11 @@ async function request(path) {
 }
 
 async function sitemapPaths() {
-  const xml = await (await fetch(`${ORIGIN}/sitemap.xml`)).text();
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => normalizePath(decode(match[1].trim())));
+  const response = await fetch(`${ORIGIN}/sitemap.xml`);
+  if (!response.ok) throw new Error(`sitemap.xml answered ${response.status}`);
+  const paths = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => normalizePath(decode(match[1].trim())));
+  if (!paths.length) throw new Error("sitemap.xml lists no URLs");
+  return paths;
 }
 
 const xmlPaths = await sitemapPaths();

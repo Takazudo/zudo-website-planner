@@ -232,15 +232,24 @@ function buildProject(locale) {
     return brand;
   };
 
+  // Reserve every kept id first so a new page's generated id never takes a curated one.
+  const keptIds = new Map();
   const ids = new Set();
+  for (const { path } of pages) {
+    const id = previous.get(path)?.id;
+    if (id && ID_PATTERN.test(id) && !ids.has(id)) {
+      keptIds.set(path, id);
+      ids.add(id);
+    }
+  }
   const usedIds = new Map();
   const nodes = new Map();
   for (const entry of pages) {
     const { rel, path, page } = entry;
     const kind = kinds.get(rel);
     const prev = previous.get(path);
-    let id = prev?.id && ID_PATTERN.test(prev.id) ? prev.id : undefined;
-    if (!id || ids.has(id)) {
+    let id = keptIds.get(path);
+    if (!id) {
       const base =
         config.idPrefix +
         (rel === "/"
@@ -360,6 +369,15 @@ function buildProject(locale) {
     return kids.length ? { ...node, children: kids } : node;
   };
   const tree = build("/");
+  // Every page must hang off the root; a parent cycle (e.g. two aliases canonical to each other) would drop pages.
+  const reached = new Set();
+  const walk = (node) => {
+    reached.add(node.path);
+    node.children?.forEach(walk);
+  };
+  walk(tree);
+  const unreachable = pages.filter(({ path }) => !reached.has(path)).map(({ path }) => path);
+  if (unreachable.length) throw new Error(`${locale}: pages not reachable from the root: ${unreachable.join(", ")}`);
 
   const settings = {
     allowUnknown: true,
