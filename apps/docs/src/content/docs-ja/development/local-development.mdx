@@ -8,6 +8,7 @@ sidebar_position: 3
 
 - プランナーのワークスペースには Node.js 24 以降（ルートの `engines`）。
 - `apps/docs` のドキュメントサイトにだけ、Node.js 26.15 以降。
+- [mise](https://mise.jdx.dev/)。`mise.toml` を読み、ローカルと CI で Node.js 26.15.0 を入れます。
 - Git。エンドツーエンドテストには、Playwright がインストールできる Chromium。
 
 ## ワークスペースをセットアップする
@@ -15,6 +16,7 @@ sidebar_position: 3
 ```sh
 git clone https://github.com/Takazudo/zudo-website-planner.git
 cd zudo-website-planner
+mise install
 npm ci
 npm run dev
 ```

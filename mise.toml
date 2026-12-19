@@ -1,0 +1,4 @@
+[tools]
+# Single source of truth for the Node.js used by local development and CI.
+# Docs (zudo-doc) require >=26.15.0; planner packages still declare engines >=24.
+node = "26.15.0"

@@ -29,7 +29,7 @@ npm ci
 npm run build
 ```
 
-`npm run build` copies the planner's JSON Schema to `/schema/sitemap-v2.schema.json` (the URL in the schema's `$id`), runs `zfb build --strict-broken`, which fails on broken internal links, and adds a `_headers` file and an `.assetsignore` to `dist`. `npm run check:dist` then checks the output: required files, English and Japanese page parity, the five category icons, every internal link and asset, canonical URLs and metadata. From the repository root, `npm run check:docs-examples` (Node.js 24) runs every JSON example marked for checking in these pages against the planner's real validator.
+`npm run build` copies the planner's JSON Schema to `/schema/sitemap-v2.schema.json` (the URL in the schema's `$id`), runs `zfb build --strict-broken`, which fails on broken internal links, and adds a `_headers` file and an `.assetsignore` to `dist`. `npm run check:dist` then checks the output: required files, English and Japanese page parity, the five category icons, every internal link and asset, canonical URLs and metadata. From the repository root, `npm run check:docs-examples` (the `mise.toml` Node.js) runs every JSON example marked for checking in these pages against the planner's real validator.
 
 Unknown URLs are answered with the styled `404.html` and an HTTP 404 status.
 
@@ -37,7 +37,7 @@ Unknown URLs are answered with the styled `404.html` and an HTTP 404 status.
 
 Both sites deploy from `.github/workflows/ci.yml`:
 
-- Every pull request and every push to `main` runs two verification jobs without credentials. `Verify planner and demo` (Node.js 24) runs formatting, type checks, unit tests, the public demo build, the documented-example check, a Wrangler dry run, Playwright end-to-end tests and the packed initializer test. `Verify documentation` (Node.js 26) builds the docs, runs `check:dist` and a Wrangler dry run.
+- Every pull request and every push to `main` runs two verification jobs without credentials. `Verify planner and demo` (`mise.toml` Node.js 26.15.0) runs formatting, type checks, unit tests, the public demo build, the documented-example check, a Wrangler dry run, Playwright end-to-end tests and the packed initializer test. `Verify documentation` (the same Node.js) builds the docs, runs `check:dist` and a Wrangler dry run.
 - Each job uploads its verified output as an artifact named after the tested commit (`demo-dist-<sha>`, `docs-dist-<sha>`).
 - Deployment happens only on pushes to `main`, after verification passes, and uses the output that was verified for that commit.
 - Deploy jobs run one at a time. If `main` has moved to a newer commit by the time a deploy job starts, the older run skips deploying and leaves it to the newer one.

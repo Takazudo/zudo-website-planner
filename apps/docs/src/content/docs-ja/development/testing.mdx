@@ -4,7 +4,7 @@ description: CI が変更のたびに実行するチェックを、整形と型�
 sidebar_position: 4
 ---
 
-CI（`.github/workflows/ci.yml` のジョブ `verify`）は、ローカルでも実行できるのと同じコマンドを、Node.js 24 で次の順に実行します。
+CI（`.github/workflows/ci.yml` のジョブ `verify`）は、ローカルでも実行できるのと同じコマンドを、`mise.toml` の Node.js（26.15.0）で次の順に実行します。
 
 ```sh
 npm ci
@@ -18,7 +18,7 @@ npm run test:e2e
 npm run test:packed-init
 ```
 
-また、デモの Wrangler の設定を、認証情報なしでドライランします。別のジョブ `verify-docs` が、Node.js 26 でこのドキュメントサイトをビルドし、出力を確認します。プルリクエストを作る前に、少なくとも `format:check`、`typecheck`、`npm test` を実行してください。UI、ZFB 連携、ローカル API に手を入れた場合は、エンドツーエンドテストも実行してください。
+また、デモの Wrangler の設定を、認証情報なしでドライランします。別のジョブ `verify-docs` が、同じ `mise.toml` の Node.js でこのドキュメントサイトをビルドし、出力を確認します。プルリクエストを作る前に、少なくとも `format:check`、`typecheck`、`npm test` を実行してください。UI、ZFB 連携、ローカル API に手を入れた場合は、エンドツーエンドテストも実行してください。
 
 ## 整形
 

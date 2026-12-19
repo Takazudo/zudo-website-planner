@@ -11,8 +11,8 @@
 
 ## 流れ
 
-1. `verify` ジョブ (Node 24) が整形チェック、型チェック、テスト、`npm run build:public`、ドキュメント内の JSON 例の検証 (`npm run check:docs-examples`)、Wrangler のドライラン、E2E、パック済みパッケージでの初期化テストを実行し、`apps/demo/public-dist` を `demo-dist-<SHA>` として保存します。
-2. `verify-docs` ジョブ (Node 26) が `apps/docs` で `npm ci`、`npm run build`、`npm run check:dist`、Wrangler のドライランを実行し、`apps/docs/dist` を `docs-dist-<SHA>` として保存します。
+1. `verify` ジョブ (`mise.toml` の Node 26.15.0) が整形チェック、型チェック、テスト、`npm run build:public`、ドキュメント内の JSON 例の検証 (`npm run check:docs-examples`)、Wrangler のドライラン、E2E、パック済みパッケージでの初期化テストを実行し、`apps/demo/public-dist` を `demo-dist-<SHA>` として保存します。
+2. `verify-docs` ジョブ (同じく `mise.toml` の Node 26.15.0) が `apps/docs` で `npm ci`、`npm run build`、`npm run check:dist`、Wrangler のドライランを実行し、`apps/docs/dist` を `docs-dist-<SHA>` として保存します。
 3. main への push では、両方の検証が通った後に `deploy-demo` と `deploy-docs` が同じ SHA のアーティファクトをそれぞれの Worker にデプロイします。PR と手動実行 (`workflow_dispatch`) ではデプロイしません。
 4. デプロイジョブはそれぞれ `production-deploy-demo` / `production-deploy` の並行制御で直列に動きます。実行時点で main の先頭が別の SHA に進んでいれば、古い実行はデプロイせず、新しい実行に任せます。
 5. デプロイ後のスモークテスト:
@@ -25,7 +25,7 @@
 
 ## ドキュメントの出力
 
-`apps/docs` は zudo-doc 17 (Node >=26.15) のサイトで、ルートの npm ワークスペースには含めず、独自の `package-lock.json` でインストールします。ルートの `node_modules` に巻き上げると、zfb 9.2.0 のビルドが分離した `node_modules` から `@takazudo/zudo-doc` を解決できないためです。プランナーのパッケージは引き続き Node >=24 です。
+`apps/docs` は zudo-doc 17 (Node >=26.15) のサイトで、ルートの npm ワークスペースには含めず、独自の `package-lock.json` でインストールします。ルートの `node_modules` に巻き上げると、zfb 9.2.0 のビルドが分離した `node_modules` から `@takazudo/zudo-doc` を解決できないためです。`@takazudo/zudo-doc` 17.1.1 と 18.0.0 は `@takazudo/zfb` の peer を `^9.2.0` に固定しているため、ドキュメントサイトは zudo-doc が zfb 10 を受け入れるまで 9.2.0 のままです。Node.js のバージョンはリポジトリ直下の `mise.toml` が正本です。プランナーのパッケージは引き続き Node >=24 です。
 
 `npm run build` は次を行います。
 
@@ -71,11 +71,11 @@ Cloudflare は Worker ごとに過去のバージョンを保持しています�
 ## ローカルでの確認
 
 ```sh
-# デモ (Node 24)
+# デモ (mise.toml の Node 26.15.0)
 npm run build:public
 cd apps/demo && npx wrangler deploy --dry-run
 
-# ドキュメント (Node 26)
+# ドキュメント (mise.toml の Node 26.15.0)
 cd apps/docs
 npm ci
 npm run build

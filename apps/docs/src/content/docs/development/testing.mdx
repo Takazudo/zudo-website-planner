@@ -4,7 +4,7 @@ description: The checks CI runs on every change, from formatting and type checki
 sidebar_position: 4
 ---
 
-CI (`.github/workflows/ci.yml`, job `verify`) runs the same commands you can run locally, on Node.js 24, in this order:
+CI (`.github/workflows/ci.yml`, job `verify`) runs the same commands you can run locally, on the Node.js version in `mise.toml` (26.15.0), in this order:
 
 ```sh
 npm ci
@@ -18,7 +18,7 @@ npm run test:e2e
 npm run test:packed-init
 ```
 
-It also dry-runs the demo's Wrangler configuration without credentials. A separate job, `verify-docs`, builds this documentation site on Node.js 26 and checks its output. Run at least `format:check`, `typecheck` and `npm test` before opening a pull request, and the end-to-end tests when you touch the UI, the ZFB integration or the local API.
+It also dry-runs the demo's Wrangler configuration without credentials. A separate job, `verify-docs`, builds this documentation site on the same `mise.toml` Node.js and checks its output. Run at least `format:check`, `typecheck` and `npm test` before opening a pull request, and the end-to-end tests when you touch the UI, the ZFB integration or the local API.
 
 ## Formatting
 

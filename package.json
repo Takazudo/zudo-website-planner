@@ -10,6 +10,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "postinstall": "node scripts/ensure-workspace-zfb.mjs",
     "build": "npm run build -w @takazudo/zudo-website-planner && npm run build -w zudo-website-planner-demo",
     "build:package": "npm run build -w @takazudo/zudo-website-planner",
     "dev": "npm run build:package && npm run dev -w zudo-website-planner-demo",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "@takazudo/zfb": "10.0.0",
     "prettier": "3.10.3"
   }
 }
