@@ -1,0 +1,98 @@
+---
+title: Architecture and data flow
+description: How project files become a running planner, how edits are validated and saved locally, and how the published build turns edits into changes JSON.
+sidebar_position: 2
+---
+
+zudo-website-planner is a data model plus a ZFB application that displays and edits it. There is no server-side application and no database: the JSON files in a project are the only persistent state, and the published planner is a single static page.
+
+## Overview
+
+```text
+planner.config.json ─┐
+planner/*.json ──────┤
+                     ▼
+        ZFB + plannerPreset() ── plugin setup ──► virtual:zudo-website-planner/boot
+                     │                              (config, icon catalog, UI icons,
+                     │                               projects only in a build)
+                     ▼
+        pages/index.tsx renders <script type="application/json" id="zwp-boot">
+        and the PlannerApp island
+                     │
+        ┌────────────┴─────────────┐
+        ▼                          ▼
+  zfb dev (local)             zfb build (published)
+  projects loaded from        projects read from the
+  /__zwp/api, edits saved     boot data, edits kept in
+  back to the files           the tab, exported as
+                              changes-v1 JSON
+```
+
+## From files to the page
+
+1. A project's `zfb.config.ts` applies `plannerPreset()` from `@takazudo/zudo-website-planner/preset`. The preset registers the planner's ZFB plugin and declares the zudo-wind tokens and the package source root (`dist/app`) used for utility classes.
+2. During setup the plugin reads `planner.config.json` (normalized by `src/config`), builds an icon catalog from the installed zudo-icons family, and registers the virtual module `virtual:zudo-website-planner/boot`. In a build (`zfb build`) the module also contains every project listed in `projects`. Under `zfb dev` it contains no project data.
+3. `pages/index.tsx` imports the boot module and renders it with `PlannerBoot` as a JSON script element with id `zwp-boot`, then wraps `PlannerApp` in a ZFB `<Island>` with `PlannerLoading` as the server-rendered fallback. The whole app renders on the client.
+4. On the client, `PlannerApp` reads the boot data. In published output it uses the embedded projects. In local mode it loads projects and their revisions from the local API.
+
+## Two independent axes
+
+Read versus edit mode and local versus published environment are separate:
+
+| | Local (`zfb dev`) | Published (static build) |
+| --- | --- | --- |
+| Initial mode | `localMode` (default `edit`) | `publishedMode` (default `read`) |
+| Where edits go | Project files, through the local API | The tab only; exported as changes JSON |
+| `allowEdit: false` | No edit mode; writes refused by the API | No edit mode |
+
+## Application state
+
+`PlannerStore` in `src/app/state/store.ts` holds the whole application state. zudo-react has no context API, so the store is passed down as a prop.
+
+- For each project the store keeps an immutable **baseline** (the data as loaded) and a **working copy**. In published mode, the change list is computed by comparing the two with `createChangeSet` from the model.
+- All edits go through `commitPage` (page fields `props`, `body`, `icon`) or `commitSettings` (property definitions). Each builds a new project, validates all of it, and on failure returns an error while leaving the previous data untouched.
+- Saving is delegated to a `PersistenceAdapter`. Locally it is a write queue against the local API; in published mode it does nothing.
+- Unconfirmed Markdown note drafts are kept separately in `drafts`, so they never mix with committed changes and are not part of the changes JSON.
+
+Structural edits (adding, moving or deleting pages, changing `title` or `path`) are not UI operations. They are made in the JSON, by an agent or by importing a whole project in the Data dialog. In published mode, importing a JSON with a different structure rebases the change list on the imported data.
+
+## Local editing API
+
+Under `zfb dev` only, the plugin's `devMiddleware` mounts a local API at `/__zwp/api` (`src/zfb/local-api.ts`):
+
+- `GET /__zwp/api/session` returns every configured project with its revision, and a per-process session value when `allowEdit` is `true`.
+- `GET /__zwp/api/project?file=…` returns one project and its revision as an ETag.
+- `PATCH` applies page or settings patches; `PUT` replaces a whole project after a JSON import.
+
+Every request must use a loopback `Host`, and cross-site requests are rejected using `Origin` and `Sec-Fetch-Site`. Writes additionally need the same-origin `Origin`, the session header, a JSON body, an `If-Match` revision, and `allowEdit: true`, which is re-read from `planner.config.json` on every request. Only files listed in `projects` can be addressed.
+
+The file store (`src/zfb/local-store.ts`) uses the SHA-256 of the file text as the revision. Writes per file run one at a time; each write checks the revision, validates the full project, writes a temporary file, checks again that no other program changed the file meanwhile, and renames it into place. If the file changed on disk, the write is refused and the planner keeps the tab's edits so they can be saved as JSON or copied before reloading.
+
+:::warning
+ZFB's dev middleware does not expose the client's address, so the API cannot check it. Restricting access to this computer relies on starting the dev server on loopback (`--host 127.0.0.1`), which the template and demo scripts do. Exposing the dev server on a LAN (`--host 0.0.0.0`) is not supported.
+:::
+
+## Published output
+
+`zfb build` produces a static page with the boot data embedded, and no API or session. Edits made in the tab exist only in memory. The header's change counter opens the changes dialog, which copies short instructions plus the `zudo-website-planner/changes-v1` JSON (`changeSetInstructions` in `src/model/changes.ts`). An AI agent applies them to the source files; see [Changes JSON format](../reference/changes-json.mdx).
+
+## The model is shared by every consumer
+
+The same `src/model` code is used by the browser app, the local API, the CLI and the initializer's tests, so the planner, `npm run validate` and the local file store apply identical rules. The CLI is stricter in two ways: it reports duplicate keys inside one JSON object, and it rejects version 1 data that the app would upgrade on import. See [Validation rules](../reference/validation.mdx).
+
+## UI areas and CSS
+
+Each UI area under `src/app` has its own directory and stylesheet under `styles/`:
+
+| Directory | Area | Stylesheet |
+| --- | --- | --- |
+| `shell/` | Header, panel layout, theme, mode switch | `shell.css` |
+| `tree/` | Site tree, search, counts, focused branches | `tree.css` |
+| `map/` | Sitemap canvas, layout, minimap, display settings | `map.css` |
+| `details/` | Page details, properties, property definitions, icon picker, docked and floating panel | `details.css`, `float.css` |
+| `editor/`, `markdown/` | zudo-editor, safe Markdown rendering, user preferences | `editor.css` |
+| `data/` | Save state, change list, Data dialog, persistence | `dialogs.css` |
+
+Design tokens in `styles/tokens.css` have three layers: palette (`--zwp-palette-*`, raw values, not used by components), semantic (`--zwp-color-*`, spacing and so on; the dark theme overrides only this layer under `:root[data-theme="dark"]`), and component tokens (`--zwp-header-height`, `--zwp-node-width-default`, …). Cascade layers are ordered `zwp-tokens`, `zwp-base`, `zwp-components`, `zwp-state`. zudo-wind utilities are emitted outside these layers, so a utility class wins on the element it is applied to.
+
+The Japanese maintainer note [docs/architecture.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/architecture.md) covers the same ground.

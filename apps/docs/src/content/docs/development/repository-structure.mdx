@@ -1,7 +1,61 @@
 ---
-title: repository-structure
-description: placeholder
+title: Repository and package structure
+description: What lives where in the zudo-website-planner repository, which npm packages it produces, and which directories are installed separately.
 sidebar_position: 1
 ---
 
-Placeholder.
+The repository at [github.com/Takazudo/zudo-website-planner](https://github.com/Takazudo/zudo-website-planner) is an npm workspace with two publishable packages, the public demo, and this documentation site.
+
+## Top-level layout
+
+| Path | Contents |
+| --- | --- |
+| `packages/zudo-website-planner` | The runtime package `@takazudo/zudo-website-planner`: data model, validation, planner UI, ZFB preset and plugin, JSON Schema, styles and the `zudo-website-planner` CLI |
+| `packages/create-zudo-website-planner` | The initializer `@takazudo/create-zudo-website-planner` and the project template it copies |
+| `apps/demo` | The public demo (private workspace package `zudo-website-planner-demo`). Same layout as a generated project, with the Takazudo Modular sample and a guide sample |
+| `apps/docs` | This documentation site, built with zudo-doc. **Not** part of the npm workspace; it has its own `package-lock.json` |
+| `tests/e2e` | Playwright acceptance tests against the demo |
+| `scripts` | `test-packed-init.mjs` (end-to-end check of the packed packages) and `prepare-public.mjs` (allowlisted public demo output) |
+| `docs` | Maintainer notes in Japanese: `architecture.md`, `deployment.md`, `release.md` |
+| `.github/workflows/ci.yml` | Verification and deployment |
+
+The root `package.json` declares the workspaces `packages/*` and `apps/demo`, and requires Node.js 24 or later.
+
+## The runtime package
+
+`packages/zudo-website-planner` is one package on purpose: the model, the UI and the ZFB integration must always run at the same version. Module boundaries are expressed as subpath exports instead.
+
+| Source directory | Built to | Exported as | Contents |
+| --- | --- | --- | --- |
+| `src/model` | `dist/model` | `./model` | Types, `validateProject`, parsing and serialization, version 1 upgrade, page edits, property definition changes, changes-v1 |
+| `src/config` | `dist/config` | `./config` | `planner.config.json` types and normalization |
+| `src/app` | `dist/app` | `./app`, `./page` | The `PlannerApp` client island and the server-rendered `PlannerHead`, `PlannerBoot`, `PlannerLoading` |
+| `src/zfb` | `dist/zfb` | `./preset` | `plannerPreset()`, the ZFB plugin, the local editing API and file store |
+| `src/cli` | `dist/cli` | `bin: zudo-website-planner` | `validate` and `icons` commands |
+| `styles` | (as is) | `./styles.css` | CSS entry `planner.css` and per-area stylesheets |
+| `schema` | (as is) | `./schema/sitemap.schema.json` | Structural JSON Schema for version 2 |
+| `test` | | | Vitest unit tests and fixtures |
+
+The build is plain `tsc` into `dist/`. See [Runtime package exports and ZFB integration](../reference/runtime-exports.mdx) for how a project consumes these exports.
+
+## The initializer package
+
+`packages/create-zudo-website-planner` contains:
+
+- `bin/create.js` and `bin/init.js`: argument parsing, the `minimal` and `zzmod` samples, conflict detection, and the `package.json` that a new project gets. `RUNTIME_VERSION` in `bin/init.js` must equal the runtime package version; a test enforces it.
+- `template/`: the files a new project receives, including `AGENTS.md`, `CLAUDE.md`, `.agents/skills/plan-sitemap/SKILL.md`, `docs/` (data format, authoring guide, icon ids, changes procedure), `schema/`, `pages/index.tsx`, `zfb.config.ts` and the sample data. `template/_variants/zzmod/` holds the files that replace or extend the base template for the `zzmod` sample. `_gitignore` is renamed to `.gitignore` on copy because npm drops `.gitignore` files from packages.
+- `test/`: Vitest tests for the initializer and the template.
+
+Behavior from a user's point of view is described in [Initializer behavior](../reference/initializer.mdx).
+
+## The demo app
+
+`apps/demo` is wired exactly like a generated project: `zfb.config.ts` applies `plannerPreset()`, `pages/index.tsx` renders the planner, and `planner.config.json` lists `planner/sitemap.json` and `planner/guides.json`. It also holds two Wrangler configurations for the Cloudflare Workers that serve the demo. Its dependency on `@takazudo/zudo-website-planner` resolves to the workspace package, so the demo always runs the code in `packages/`.
+
+## The docs app
+
+`apps/docs` is a zudo-doc site. English pages are in `src/content/docs/`, Japanese pages in `src/content/docs-ja/` with the same file names. It requires Node.js 26 and is installed with its own `npm ci` inside `apps/docs`. See [Local development](./local-development.mdx).
+
+## Release status
+
+Both packages are at version `0.1.0` in the repository and are **not yet published** to npm. Until they are, use the repository checkout, or create a separate project from packed tarballs as described in [Installation](../getting-started/installation.mdx). Publishing is a manual step that requires the maintainer's explicit approval; CI never publishes. The procedure is in [docs/release.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/release.md).

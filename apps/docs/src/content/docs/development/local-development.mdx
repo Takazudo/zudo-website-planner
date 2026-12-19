@@ -1,0 +1,83 @@
+---
+title: Local development
+description: Set up the repository, run the demo in local edit mode, rebuild the runtime package, and work on the documentation site.
+sidebar_position: 3
+---
+
+## Requirements
+
+- Node.js 24 or later for the planner workspace (root `engines`).
+- Node.js 26.15 or later for the documentation site in `apps/docs` only.
+- Git, and for end-to-end tests a Chromium that Playwright can install.
+
+## Set up the workspace
+
+```sh
+git clone https://github.com/Takazudo/zudo-website-planner.git
+cd zudo-website-planner
+npm ci
+npm run dev
+```
+
+`npm run dev` builds the runtime package and starts the demo with `zfb dev --host 127.0.0.1`. Open the URL it prints. The demo opens in local edit mode, and edits are written to `apps/demo/planner/sitemap.json` and `apps/demo/planner/guides.json`.
+
+:::warning
+Those two files are the public sample data, and a test requires them to match the initializer's `zzmod` sample. Revert accidental edits (`git checkout -- apps/demo/planner`) before you commit, and do not commit sample changes unless that is the point of your change. The end-to-end suite also refuses to start while these files have uncommitted changes.
+:::
+
+## Root scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | `build:package`, then the demo's dev server on 127.0.0.1 |
+| `npm run build:package` | Compiles `packages/zudo-website-planner` with `tsc` into `dist/` |
+| `npm run build` | Builds the runtime package and the static demo (`apps/demo/dist`) |
+| `npm run build:public` | `build`, then `scripts/prepare-public.mjs` copies the allowlisted files to `apps/demo/public-dist` |
+| `npm run typecheck` | Type-checks the runtime package and the e2e tests |
+| `npm test` | Vitest unit tests of both packages |
+| `npm run test:e2e` | `build:package`, then the Playwright suite |
+| `npm run test:packed-init` | Packs both packages and runs the initializer in a temporary project |
+| `npm run format` / `npm run format:check` | Prettier write / check for the whole repository |
+
+Details on the test scripts are in [Testing and verification](./testing.mdx).
+
+## Working on the runtime package
+
+The demo imports the package through its `exports`, which point into `dist/`. After you change files under `packages/zudo-website-planner/src`, run `npm run build:package` again and restart `npm run dev` so the demo uses the new build. Stylesheets in `packages/zudo-website-planner/styles` are shipped as they are; `tsc` does not process them.
+
+To use the CLI from the checkout, call the built entry point directly:
+
+```sh
+node packages/zudo-website-planner/dist/cli/index.js validate apps/demo/planner/sitemap.json
+node packages/zudo-website-planner/dist/cli/index.js icons --json
+```
+
+Run from `apps/demo`, `validate` without arguments checks every project in that folder's `planner.config.json`:
+
+```sh
+cd apps/demo
+node ../../packages/zudo-website-planner/dist/cli/index.js validate
+```
+
+## Trying the initializer
+
+The initializer is not published yet, so `npm create @takazudo/zudo-website-planner@latest` does not work. Two ways to try it:
+
+- Run `npm run test:packed-init -- --keep`. It packs both packages, runs the initializer from its tarball in a temporary directory outside the repository, installs the runtime tarball and checks `validate`, `build` and `dev`. With `--keep` the temporary project is left on disk so you can open it.
+- Call the initializer directly for a quick look at the generated files: `node packages/create-zudo-website-planner/bin/create.js /tmp/my-plan --sample zzmod`. The generated `package.json` depends on `@takazudo/zudo-website-planner@0.1.0`, which `npm install` cannot fetch from the registry until it is published, so install the packed runtime tarball as the packed-init script does.
+
+## Working on the documentation
+
+The documentation site is installed separately from the root workspace, with Node.js 26:
+
+```sh
+cd apps/docs
+npm ci
+npm run dev
+```
+
+`npm run build` runs `zfb build --strict-broken`, so a broken internal link fails the build. English pages are in `apps/docs/src/content/docs/` and Japanese pages in `apps/docs/src/content/docs-ja/` with identical file names. Do not add `apps/docs` to the root workspaces; it pins its own dependency versions in its own `package-lock.json`.
+
+:::note
+`apps/docs/src/content` is excluded from the root Prettier check, so `npm run format:check` does not reformat documentation pages.
+:::

@@ -1,0 +1,137 @@
+---
+title: Track design and implementation status with properties
+description: Define select properties for design and build status, roll them out safely, update them in the planner and get progress reports from an AI agent.
+sidebar_position: 4
+---
+
+## Goal
+
+Record, per page, how far design and implementation have progressed and who owns the page, with values that the validator can check. Team members update the values in the planner; an AI agent produces progress summaries from the JSON.
+
+The example continues the fictional Tallyboard marketing site from [Document page specifications](./page-specs-for-developers.mdx).
+
+## Step 1: define the properties
+
+Use `select` properties so every value comes from a fixed list:
+
+```json title="planner/sitemap.json (settings excerpt)"
+{
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "designStatus", "label": "Design", "type": "select", "options": ["Not started", "In progress", "In review", "Approved"] },
+      { "key": "buildStatus", "label": "Build", "type": "select", "options": ["Not started", "In progress", "Done"] },
+      { "key": "owner", "label": "Owner", "type": "text" }
+    ]
+  }
+}
+```
+
+You can add these definitions yourself in the planner's 「プロパティ設定」 (Property settings) dialog, opened with the gear button in the 「プロパティ」 (Properties) section of the page details panel in 「編集」 (Edit) mode, or ask the agent. The key is the stable identifier; the label is only the display name, so you can rename `Build` later without touching any page.
+
+:::note
+In the property settings dialog, changing a key moves the existing values to the new key, and deleting a definition keeps the values on the pages. With `allowUnknown: false`, those leftover values then fail validation until you remove them.
+:::
+
+## Step 2: fill the values, then make them required
+
+`required: true` applies to every page including the root, and the validator rejects the whole file if one page lacks a value. Roll it out in this order:
+
+1. Define the property without `required`.
+2. Fill a value on every page.
+3. Set `required: true`.
+
+```text title="Prompt"
+Read AGENTS.md. In planner/sitemap.json, every page needs designStatus and
+buildStatus. Use these facts from our tracker export (docs/status.csv) and
+set "Not started" for pages the export does not mention. Do not change any
+other field. When every page has both values, set required: true on both
+definitions. Run npm run validate and report the counts per status.
+```
+
+## Step 3: update statuses during the project
+
+- **Local editing (`npm run dev`)**: change a value in the page details panel. The planner saves it to `planner/sitemap.json` right away.
+- **A published review copy**: a reviewer can switch to 「編集」 (Edit), change values, and use 「AI に渡す変更をコピー」 (Copy changes for AI). The copied changes JSON contains the whole `props` array of each changed page, before and after:
+
+```json title="Copied changes (shortened)"
+{
+  "format": "zudo-website-planner/changes-v1",
+  "project": "Tallyboard marketing site",
+  "pages": [
+    {
+      "id": "pricing",
+      "path": "/pricing/",
+      "before": {
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+          { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] },
+          { "key": "designStatus", "value": "In progress" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Growth team" }
+        ]
+      },
+      "after": {
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+          { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] },
+          { "key": "designStatus", "value": "In review" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Growth team" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+If the reviewer also edited a definition (for example added a `Blocked` option to `buildStatus`), the JSON gets a `projectChanges` entry with the complete `settings` object before and after. Applying these changes is covered in [Receive a reviewer's changes](./apply-reviewer-changes.mdx).
+
+## Step 4: get a progress report
+
+The planner's search matches titles, labels and paths, and the canvas does not color nodes by property, so it is not a status dashboard. Ask the agent instead, or run a small script yourself.
+
+```text title="Prompt"
+Read planner/sitemap.json. List pages grouped by buildStatus, with title and
+path, and list pages whose designStatus is not "Approved" but whose
+buildStatus is "In progress". Do not edit any file.
+```
+
+A dependency-free check you can run in the project root:
+
+```sh
+node -e '
+const p = JSON.parse(require("fs").readFileSync("planner/sitemap.json", "utf8"));
+const tally = {};
+const walk = (n) => {
+  const v = n.props?.find((x) => x.key === "buildStatus")?.value ?? "(unset)";
+  (tally[v] ??= []).push(n.id);
+  n.children?.forEach(walk);
+};
+walk(p.root);
+console.log(tally);'
+```
+
+For the example file it prints:
+
+```text
+{
+  'In progress': [ 'home', 'blog-post' ],
+  'Not started': [ 'features', 'pricing', 'signup' ],
+  Done: [ 'blog' ]
+}
+```
+
+## Verify
+
+- `npm run validate` passes. With `allowUnknown: false` and `select` types, a value outside the options fails with a message that names the property label and type, for example `Features (features) — Build の値を確認してください（選択肢）。（場所: root.children[0]）` ("check the value of Build (select)", followed by the page's JSON location).
+- In the planner, open a few pages and confirm the values appear in the property list with their labels.
+- After applying reviewer changes, run the report again and compare.
+
+## Related
+
+- [Custom properties and property definitions](../guides/custom-properties.mdx)
+- [Property definitions and value types](../reference/property-definitions.mdx)
+- [Changes JSON format](../reference/changes-json.mdx)

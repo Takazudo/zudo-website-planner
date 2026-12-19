@@ -1,0 +1,263 @@
+---
+title: Plan a site redesign
+description: Keep the current site's sitemap as evidence and have an AI agent draft a proposed structure with migration decisions recorded as properties.
+sidebar_position: 2
+---
+
+## Goal
+
+Produce a proposed sitemap for a redesign in which every page says what happens to it: kept, rewritten, merged from several current pages, or new. The team reviews the proposal in the planner, adjusts notes and decisions, and the agent keeps the JSON valid.
+
+This recipe continues from [Analyze an existing website](./analyze-existing-site.mdx). You need the current-site sitemap first; it becomes the evidence the proposal refers to.
+
+## Set up two projects
+
+Keep the current site and the proposal side by side as two projects in one planner. Add the proposal file to `planner.config.json`:
+
+```json title="planner.config.json (excerpt)"
+{
+  "projects": [{ "file": "planner/current-site.json" }, { "file": "planner/redesign.json" }]
+}
+```
+
+Each file is an independent project with its own `name`, ids and settings. The header's 「プロジェクト」 (Project) selector switches between them. More on this in [Manage related site plans](./multiple-related-plans.mdx) and [Multiple projects](../guides/multiple-projects.mdx).
+
+:::tip
+If the current sitemap is still in `planner/sitemap.json`, either rename it to `planner/current-site.json` and update `projects`, or keep the name and list it first. Paths must be relative to the project root and end in `.json`.
+:::
+
+## Prompt for the agent
+
+```text title="Prompt"
+Read AGENTS.md and .agents/skills/plan-sitemap/SKILL.md.
+
+planner/current-site.json describes the current Hearth & Crumb Bakery site.
+Create planner/redesign.json, a new project named
+"Hearth & Crumb Bakery redesign", with the structure we want after the
+redesign. Do not modify current-site.json.
+
+Goals of the redesign:
+- Cake ordering and today's bread must be one tap away on mobile.
+- The three menu category pages become one filterable menu with a
+  product detail template.
+- Shops and Contact become one "Visit Us" page.
+
+Settings for the new project (allowUnknown: false):
+- migration: select Keep, Rewrite, Merge, New, required on every page
+- currentUrl: url, the page on the current site it replaces
+- mergedFrom: json, an array of page ids from current-site.json
+- priority: select Must, Should, Could
+
+Reuse ids from current-site.json for pages that survive, so the two
+projects can be compared by id. Write the reasoning for each structural
+decision in "body". Template pages that do not have a final URL yet get a
+placeholder path and a note saying so.
+
+Run npm run validate and report the page count of both projects.
+```
+
+## Input
+
+- `planner/current-site.json` from the previous recipe.
+- The redesign goals, in your own words. The agent should not invent goals; if a goal is unclear it should ask.
+
+## Expected output
+
+A new project file. Pages keep their ids where possible, and merged pages record their sources:
+
+```json title="planner/redesign.json (excerpt)"
+{
+  "version": 2,
+  "name": "Hearth & Crumb Bakery redesign",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "migration", "label": "Migration", "type": "select", "options": ["Keep", "Rewrite", "Merge", "New"], "required": true },
+      { "key": "currentUrl", "label": "Current URL", "type": "url" },
+      { "key": "mergedFrom", "label": "Merged from (page ids of the current site)", "type": "json" },
+      { "key": "priority", "label": "Priority", "type": "select", "options": ["Must", "Should", "Could"] }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Hearth & Crumb Bakery",
+    "label": "Home",
+    "path": "/",
+    "icon": "home",
+    "props": [
+      { "key": "migration", "value": "Rewrite" },
+      { "key": "currentUrl", "value": "https://bakery.example/" },
+      { "key": "priority", "value": "Must" }
+    ],
+    "children": [
+      {
+        "id": "visit",
+        "title": "Visit Us",
+        "label": "Visit",
+        "path": "/visit/",
+        "icon": "map-pin",
+        "body": "Shops, opening hours and contact details on one page.",
+        "props": [
+          { "key": "migration", "value": "Merge" },
+          { "key": "currentUrl", "value": "https://bakery.example/shops/" },
+          { "key": "mergedFrom", "value": ["shops", "contact"] },
+          { "key": "priority", "value": "Must" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Why it is shaped this way:
+
+- `migration` is `required`, so the validator rejects any page without a decision. With `allowUnknown: false`, a typo such as `priorty` is also an error instead of a silent new key.
+- `mergedFrom` uses the `json` type because the value is an array of ids. The sitemap stays one tree; relationships to other pages or projects are expressed as property values, not as duplicate pages.
+- Removed pages simply do not appear in the proposal. They remain visible in `current-site.json`, so ask the agent to list current ids that are neither kept nor merged when you want a removal list.
+
+<Details title="Complete redesign file (8 pages, validated)">
+
+```json title="planner/redesign.json"
+{
+  "version": 2,
+  "name": "Hearth & Crumb Bakery redesign",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "migration", "label": "Migration", "type": "select", "options": ["Keep", "Rewrite", "Merge", "New"], "required": true },
+      { "key": "currentUrl", "label": "Current URL", "type": "url" },
+      { "key": "mergedFrom", "label": "Merged from (page ids of the current site)", "type": "json" },
+      { "key": "priority", "label": "Priority", "type": "select", "options": ["Must", "Should", "Could"] }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Hearth & Crumb Bakery",
+    "label": "Home",
+    "path": "/",
+    "icon": "home",
+    "body": "## Goal\n\nMake today's bread and cake ordering reachable in one tap on mobile.\n\n## Decisions\n\n- Hero shows today's bake, not a static photo\n- Newsletter moves to the footer",
+    "props": [
+      { "key": "migration", "value": "Rewrite" },
+      { "key": "currentUrl", "value": "https://bakery.example/" },
+      { "key": "priority", "value": "Must" }
+    ],
+    "children": [
+      {
+        "id": "menu",
+        "title": "Bread, Pastries and Cakes",
+        "label": "Menu",
+        "path": "/menu/",
+        "icon": "list",
+        "body": "One filterable listing replaces the three category pages. Category becomes a filter, not a page.",
+        "props": [
+          { "key": "migration", "value": "Merge" },
+          { "key": "currentUrl", "value": "https://bakery.example/menu/" },
+          { "key": "mergedFrom", "value": ["menu", "menu-bread", "menu-pastries", "menu-cakes"] },
+          { "key": "priority", "value": "Must" }
+        ],
+        "children": [
+          {
+            "id": "product-detail",
+            "title": "Product detail",
+            "label": "Product",
+            "path": "/menu/item/",
+            "body": "Template page for one product: photo, ingredients, allergens, price, which shops stock it today.\n\nThe path is a placeholder for the template; real URLs will be `/menu/<slug>/`.",
+            "props": [
+              { "key": "migration", "value": "New" },
+              { "key": "priority", "value": "Should" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "title": "Order a Celebration Cake",
+        "label": "Cake order",
+        "path": "/order/",
+        "icon": "cart",
+        "body": "## Changes\n\n- Split into steps: cake, pickup, contact\n- Show the earliest pickup date before the form starts",
+        "props": [
+          { "key": "migration", "value": "Rewrite" },
+          { "key": "currentUrl", "value": "https://bakery.example/order/" },
+          { "key": "priority", "value": "Must" }
+        ]
+      },
+      {
+        "id": "visit",
+        "title": "Visit Us",
+        "label": "Visit",
+        "path": "/visit/",
+        "icon": "map-pin",
+        "body": "Shops, opening hours and contact details on one page.",
+        "props": [
+          { "key": "migration", "value": "Merge" },
+          { "key": "currentUrl", "value": "https://bakery.example/shops/" },
+          { "key": "mergedFrom", "value": ["shops", "contact"] },
+          { "key": "priority", "value": "Must" }
+        ]
+      },
+      {
+        "id": "journal",
+        "title": "Bakery Journal",
+        "label": "Journal",
+        "path": "/journal/",
+        "icon": "newspaper",
+        "props": [
+          { "key": "migration", "value": "Keep" },
+          { "key": "currentUrl", "value": "https://bakery.example/journal/" },
+          { "key": "priority", "value": "Could" }
+        ]
+      },
+      {
+        "id": "about",
+        "title": "About Us",
+        "path": "/about/",
+        "icon": "team",
+        "props": [
+          { "key": "migration", "value": "Keep" },
+          { "key": "currentUrl", "value": "https://bakery.example/about/" },
+          { "key": "priority", "value": "Should" }
+        ],
+        "children": [
+          {
+            "id": "allergens",
+            "title": "Allergen Information",
+            "label": "Allergens",
+            "path": "/about/allergens/",
+            "icon": "shield",
+            "props": [
+              { "key": "migration", "value": "Keep" },
+              { "key": "currentUrl", "value": "https://bakery.example/about/allergens/" },
+              { "key": "priority", "value": "Must" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+</Details>
+
+## Verify
+
+1. `npm run validate` checks every project listed in `planner.config.json`:
+
+   ```text
+   ✓ planner/current-site.json: 11ページ、最大3階層。検証を通りました。
+   ✓ planner/redesign.json: 8ページ、最大3階層。検証を通りました。
+   ```
+
+2. Open the planner (`npm run dev`), switch between the two projects with 「プロジェクト」 (Project) and compare the shape of the trees on the canvas.
+
+3. Open each merged page and check that `mergedFrom` lists real ids from the current site. The validator cannot check ids across projects, so this is a review step. You can also ask the agent: "For every id in mergedFrom, confirm it exists in current-site.json."
+
+4. Record decisions in the planner as you discuss them: notes, `priority` values and icons are editable in 「編集」 (Edit) mode and are saved to the file during `npm run dev`. Structural changes (new pages, moves, renamed paths) go back to the agent.
+
+## Related
+
+- [Custom properties and property definitions](../guides/custom-properties.mdx)
+- [Property definitions and value types](../reference/property-definitions.mdx)
+- [Track design and implementation status](./track-status-with-properties.mdx)

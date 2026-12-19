@@ -1,0 +1,78 @@
+---
+title: Testing and verification
+description: The checks CI runs on every change, from formatting and type checking to unit tests, Playwright end-to-end tests in published and local modes, and the packed initializer test.
+sidebar_position: 4
+---
+
+CI (`.github/workflows/ci.yml`, job `verify`) runs the same commands you can run locally, on Node.js 24, in this order:
+
+```sh
+npm ci
+npm run format:check
+npm run typecheck
+npm test
+npm run build:public
+npx playwright install --with-deps chromium
+npm run test:e2e
+npm run test:packed-init
+```
+
+It also dry-runs both Wrangler configurations of the demo without credentials. Run at least `format:check`, `typecheck` and `npm test` before opening a pull request, and the end-to-end tests when you touch the UI, the ZFB integration or the local API.
+
+## Formatting
+
+Prettier 3 with `printWidth: 140` (`.prettierrc.json`). `npm run format` fixes files; `npm run format:check` fails on any difference. `.prettierignore` excludes build output, test fixtures, planner sample data (`**/planner/*.json`) and the documentation content.
+
+## Type checking
+
+`npm run typecheck` runs `tsc --noEmit` for the runtime package and `tsc -p tests/e2e/tsconfig.json` for the Playwright tests.
+
+## Unit tests
+
+`npm test` runs Vitest in both packages.
+
+- `packages/zudo-website-planner/test`: the model (validation, JSON Schema agreement, serialization, change sets, edits, property keys, rebasing), the CLI, the local API and persistence, the published review data, Markdown rendering including XSS cases, map layout and camera, tree search and focused branches, the details panel geometry and editor preferences. Fixtures are in `test/fixtures`.
+- `packages/create-zudo-website-planner/test`: the initializer (arguments, samples, conflict handling, generated `package.json`, version agreement with the runtime package) and the template (every sample validates with the model, the config normalizes, the CLI accepts the project).
+
+:::note
+A test requires the `zzmod` sample in `packages/create-zudo-website-planner/template/_variants/zzmod/planner/` to be byte-for-byte identical to `apps/demo/planner/`. If you change the demo sample, change the template copy too.
+:::
+
+## End-to-end tests
+
+`npm run test:e2e` builds the runtime package and runs Playwright (`playwright.config.ts`, tests in `tests/e2e`). Install the browser once with `npx playwright install chromium` (CI adds `--with-deps`).
+
+Playwright starts two web servers for the demo:
+
+| Project | Tests | Server | Notes |
+| --- | --- | --- | --- |
+| `published` | `tests/e2e/published/*.spec.ts` | Static build of the demo served by `zfb preview` on 127.0.0.1:4311 | Read mode, in-tab edits, map, tree focus, keyboard, docked and floating details, editor settings, mobile layout |
+| `local` | `tests/e2e/local/*.spec.ts` | `zfb dev` on 127.0.0.1:4312 | Edit mode and saving through the real local API; runs with one worker because all tests share one dev server |
+
+The `local` project edits `apps/demo/planner/*.json` for real. Global setup refuses to start if those files have uncommitted changes and backs them up to the OS temp directory; a fixture restores them around every local test, and global teardown restores them and fails if git still sees a change. The `allowEdit: false` test starts its own dev server on a temporary copy of the demo, on port 4313.
+
+Useful variations:
+
+```sh
+npx playwright test --project=published
+npx playwright test tests/e2e/local/saving.spec.ts
+```
+
+Run `npm run build:package` first when you call Playwright directly, because `test:e2e` normally does that for you. Outside CI, Playwright reuses a server that is already listening on the port.
+
+## Packed initializer test
+
+`npm run test:packed-init` checks what users would actually install. It:
+
+1. builds the runtime package and packs both packages with `npm pack`, checking that required files are in each tarball and tests are not;
+2. runs the initializer from its tarball in a fresh directory outside the repository, including a refusal case for a non-empty directory;
+3. installs the runtime tarball in the generated project;
+4. runs `npm run validate`, including a broken file that must fail;
+5. runs `npm run build` and checks the static output, then loads it in a browser and checks that no local API request is made (skipped if Playwright cannot be loaded);
+6. starts `npm run dev`, edits `planner/sitemap.json` through the local API, and validates the result.
+
+It needs network access, because `npm install` in the generated project fetches ZFB and other dependencies from the npm registry. Pass `-- --keep` to leave the temporary directory on disk for inspection.
+
+## Documentation build
+
+The documentation site is checked separately with Node.js 26: `cd apps/docs && npm ci && npm run build`. The build uses `--strict-broken`, so broken internal links fail it.
