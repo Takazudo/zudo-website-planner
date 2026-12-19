@@ -1,0 +1,42 @@
+---
+title: MIT ライセンスとプロジェクトのリンク
+description: zudo-website-planner のライセンス、現在のリリース状況、ソースコード、デモ、ドキュメント、関連プロジェクトの場所を説明します。
+sidebar_position: 7
+---
+
+## ライセンス
+
+zudo-website-planner は [MIT ライセンス](https://github.com/Takazudo/zudo-website-planner/blob/main/LICENSE)（copyright 2026 Takazudo）で公開されています。`@takazudo/zudo-website-planner` と `@takazudo/create-zudo-website-planner` の両パッケージとも `"license": "MIT"` を宣言しています。
+
+著作権表示とライセンス表示を残す限り、商用を含め、ソフトウェアを使用、複製、改変、配布できます。ソフトウェアは無保証で提供されます。
+
+## リリースの状況
+
+この文書の執筆時点では、どちらのパッケージも npm に公開されておらず、リポジトリ上ではどちらもバージョン `0.1.0` です。リポジトリのチェックアウトか、[インストール](../getting-started/installation.mdx)で説明しているパックした tarball を使ってください。公開後は、次のコマンドで新しいプロジェクトを作れるようになります。
+
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan
+```
+
+まだリリースしていないため、変更履歴はありません。公開は [docs/release.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/release.md) に従い、メンテナーの明示的な承認がある場合にだけ行います。
+
+## プロジェクトのリンク
+
+| | |
+| --- | --- |
+| ソースコード | [github.com/Takazudo/zudo-website-planner](https://github.com/Takazudo/zudo-website-planner) |
+| Issue | [github.com/Takazudo/zudo-website-planner/issues](https://github.com/Takazudo/zudo-website-planner/issues) |
+| コントリビューションガイド | [CONTRIBUTING.md](https://github.com/Takazudo/zudo-website-planner/blob/main/CONTRIBUTING.md) |
+| ライブデモ | [zudo-website-planner-demo.zudolab.dev](https://zudo-website-planner-demo.zudolab.dev/) |
+| ドキュメント | [zudo-website-planner.zudolab.dev](https://zudo-website-planner.zudolab.dev/) |
+
+## 使用している技術
+
+| プロジェクト | 役割 |
+| --- | --- |
+| [ZFB](https://www.npmjs.com/package/@takazudo/zfb)（`@takazudo/zfb`） | 静的サイトのフレームワーク。ページ、アイランド、開発サーバー、ビルド、プラグイン、プリセット |
+| zudo-react と zudo-wind | プランナーが使うリアクティブな JSX ランタイム（`@takazudo/zfb/zudo-react`）とユーティリティ CSS。どちらも ZFB から提供されます |
+| [zudo-icons](https://www.npmjs.com/package/@takazudo/zudo-icons)（`@takazudo/zudo-icons`） | ページのアイコンとインターフェースに使うアイコンセット |
+| [zudo-editor](https://www.npmjs.com/package/@takazudo/zudo-editor)（`@takazudo/zudo-editor`）と CodeMirror | Markdown のノートエディター。Vim モードも使えます |
+| [marked](https://www.npmjs.com/package/marked) | Markdown の解析。プランナーは生の HTML をエスケープし、安全なリンクのスキームだけを許可します |
+| [zudo-doc](https://github.com/zudolab/zudo-doc) | このドキュメントサイト |

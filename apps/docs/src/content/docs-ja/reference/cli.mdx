@@ -1,0 +1,100 @@
+---
+title: CLI のコマンドとオプション
+description: zudo-website-planner コマンドと、その validate・icons サブコマンド、オプション、出力先、終了コードを説明します。
+sidebar_position: 8
+---
+
+ランタイムパッケージ `@takazudo/zudo-website-planner` は、`zudo-website-planner` というコマンドを 1 つインストールします。サブコマンドは `validate` と `icons` の 2 つです。出力メッセージは日本語です。
+
+イニシャライザーで作ったプロジェクトでは、パッケージのスクリプトがこのコマンドを呼び出します。
+
+| スクリプト         | 実行内容                        |
+| ------------------ | ------------------------------- |
+| `npm run validate` | `zudo-website-planner validate` |
+| `npm run icons`    | `zudo-website-planner icons`    |
+
+追加の引数は `--` の後に書きます。たとえば `npm run validate -- planner/guides.json` や `npm run icons -- --json` です。このリポジトリのチェックアウトでは、`npm run build:package` の後に `node packages/zudo-website-planner/dist/cli/index.js <command>` で実行することもできます。
+
+## 書式
+
+```text
+zudo-website-planner validate [file...]
+zudo-website-planner icons [--family <name>] [--json]
+zudo-website-planner --help | -h | help
+zudo-website-planner --version | -v
+```
+
+## validate
+
+プロジェクトファイルを検証し、ファイルごとの結果をすべて報告します。
+
+```sh
+npx zudo-website-planner validate
+npx zudo-website-planner validate planner/sitemap.json planner/guides.json
+```
+
+**対象のファイル。** ファイルを引数に指定すると、現在のディレクトリから解決した各ファイルを検証します。引数がない場合は、現在のディレクトリの `planner.config.json` を読み、`projects` にあるすべてのファイルを検証します。`planner.config.json` がなければ `planner/sitemap.json` を検証します。`planner.config.json` が不正な場合は `✗ planner.config.json: <message>` と報告して終了コード 1 で終わり、プロジェクトは 1 つも確認されません。ファイルを引数に指定した場合、`planner.config.json` はまったく読まれません。
+
+**確認する内容。** 各ファイルについて、読み込めること、JSON であること、オブジェクト内でキーが重複していないこと、バージョン 1 のデータではないことを確認し、続いて[検証ルール、エラー、上限](./validation.mdx)のすべてのルールを確認します。失敗したファイルがあっても処理を続けるため、1 回の実行ですべてのファイルの結果がわかります。
+
+**出力。** 検証に通ったファイルは、ページ数と最大階層を含む 1 行を標準出力に出します。
+
+```text
+✓ planner/sitemap.json: 8ページ、最大3階層。検証を通りました。
+```
+
+失敗したファイルは、ファイル名と各エラーを標準エラー出力に出し、最後に集計を出します。
+
+```text
+✗ planner/sitemap.json
+  - path が重複しています → /about/（場所: root.children[0]、root.children[2]）
+1件中1件のファイルにエラーがあります。
+```
+
+ファイルごとに出るエラーには、ほかに `ファイルが見つかりません。`、`ファイルを読めません（<code>）。`、`JSON として読めません: <parser message>` があります。
+
+**`validate` には `--json` オプションはありません。** このコマンドは `--help` 以外のオプションを受け付けません。`--json` などほかのオプションを付けると `✗ Unknown option '--json'. ...` で失敗し、終了コード 1 になります。スクリプトからは終了コードと、必要なら標準エラー出力のテキストを使ってください。
+
+## icons
+
+`icon` フィールドに指定できるノードアイコンの ID を一覧表示します。
+
+```sh
+npx zudo-website-planner icons
+npx zudo-website-planner icons --family solid --json
+```
+
+| オプション        | 意味                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--family <name>` | 一覧表示する zudo-icons のファミリー。既定値は現在のディレクトリの `planner.config.json` の `icons.family`、なければ `rounded`。 |
+| `--json`          | テキストの一覧の代わりに、`{ "id", "ja", "en" }` オブジェクトの JSON 配列を標準出力に出します。                                   |
+
+テキストの一覧では、アイコンごとに `id  日本語 / English` の行を標準出力に出し、件数の行 `240件（rounded）。icon には左端の ID を指定します。` を標準エラー出力に出します。`--json` を付けると、それ以外は何も出力されません。
+
+存在しないファミリーを指定すると `✗ zudo-icons に <name> というファミリーはありません。` で失敗し、終了コード 1 になります。位置引数や未知のオプションはエラーになります。[アイコンファミリーと ID](./icons.mdx) を参照してください。
+
+## ヘルプとバージョン
+
+- `zudo-website-planner --help`、`-h`、`help` は使い方を表示して終了コード 0 で終わります。サブコマンドの後に `--help` を付けた場合も同じです。
+- 引数なしでコマンドを実行すると、使い方を表示して終了コード 1 で終わります。
+- `--version` または `-v` はパッケージのバージョン（例: `0.1.0`）を表示します。
+- 未知のサブコマンドを指定すると `不明なコマンドです: <name>` を表示して終了コード 1 で終わります。
+
+## 終了コード
+
+| コード | 意味                                                                                                       |
+| ------ | ---------------------------------------------------------------------------------------------------------- |
+| `0`    | 成功。すべてのファイルが検証に通った、アイコンの一覧を表示した、または求めに応じてヘルプやバージョンを表示した。 |
+| `1`    | 少なくとも 1 つのファイルが失敗した、`planner.config.json` が不正、オプションやコマンドが未知、ファミリーが存在しない、またはコマンドが指定されていない。 |
+
+## AI エージェントや CI から使う
+
+- プロジェクトファイルを変更するたびに、そして作業完了を報告する前に、`npm run validate` を実行してください。報告には `✓` 行のページ数を含めます。
+- CI では、終了コードにより、不正なプロジェクトがあれば `npm run validate` がジョブを失敗させます。
+- 使えるアイコン ID をエージェントに渡すには、`npm run icons -- --json` か、イニシャライザーが作る `docs/icon-ids.json` を使います。
+
+## 関連ページ
+
+- [検証ルール、エラー、上限](./validation.mdx)
+- [アイコンファミリーと ID](./icons.mdx)
+- [planner.config.json](./planner-config.mdx)

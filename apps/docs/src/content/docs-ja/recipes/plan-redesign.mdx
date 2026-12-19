@@ -1,0 +1,263 @@
+---
+title: サイトのリニューアルを計画する
+description: 現行サイトのサイトマップを根拠として残し、移行の判断をプロパティとして記録した新しい構成案を AI エージェントに作らせます。
+sidebar_position: 2
+---
+
+## 目的
+
+リニューアル用のサイトマップ案を作ります。その中では、すべてのページについて、そのページがどうなるか（そのまま残す、書き直す、現行の複数ページを統合する、新規に作る）が示されます。チームはプランナーで案を確認し、ノートや判断を調整し、エージェントは JSON を有効な状態に保ちます。
+
+このレシピは[既存のウェブサイトを分析する](./analyze-existing-site.mdx)の続きです。まず現行サイトのサイトマップが必要です。それが、案が参照する根拠になります。
+
+## 2 つのプロジェクトを用意する
+
+現行サイトと案を、1 つのプランナー内の 2 つのプロジェクトとして並べて扱います。案のファイルを `planner.config.json` に追加します。
+
+```json title="planner.config.json (excerpt)"
+{
+  "projects": [{ "file": "planner/current-site.json" }, { "file": "planner/redesign.json" }]
+}
+```
+
+各ファイルは独立したプロジェクトで、それぞれ独自の `name`、id、設定を持ちます。ヘッダーの「プロジェクト」セレクターで切り替えます。詳しくは[関連するサイト計画を管理する](./multiple-related-plans.mdx)と[複数のプロジェクト](../guides/multiple-projects.mdx)を参照してください。
+
+:::tip
+現行サイトのサイトマップがまだ `planner/sitemap.json` にある場合は、`planner/current-site.json` に名前を変えて `projects` を更新するか、名前はそのままで先頭に登録してください。パスはプロジェクトのルートからの相対パスで、`.json` で終わる必要があります。
+:::
+
+## エージェントへのプロンプト
+
+```text title="Prompt"
+AGENTS.md と .agents/skills/plan-sitemap/SKILL.md を読んでください。
+
+planner/current-site.json は現行の Hearth & Crumb Bakery のサイトを表しています。
+リニューアル後に目指す構成で、"Hearth & Crumb Bakery redesign" という名前の
+新しいプロジェクト planner/redesign.json を作ってください。
+current-site.json は変更しないでください。
+
+リニューアルの目的:
+- ケーキの注文と今日のパンに、モバイルでワンタップでたどり着けること。
+- 3 つのメニューのカテゴリーページを、絞り込みできる 1 つのメニューと
+  商品詳細のテンプレートにまとめること。
+- 店舗とお問い合わせを 1 つの "Visit Us" ページにまとめること。
+
+新しいプロジェクトの設定（allowUnknown: false）:
+- migration: select Keep, Rewrite, Merge, New。すべてのページで必須
+- currentUrl: url。置き換える現行サイトのページ
+- mergedFrom: json。current-site.json のページ id の配列
+- priority: select Must, Should, Could
+
+残るページには current-site.json の id を再利用し、2 つのプロジェクトを
+id で比較できるようにしてください。構成上の判断の理由は "body" に書いてください。
+まだ最終的な URL が決まっていないテンプレートページには仮のパスを付け、
+その旨をノートに書いてください。
+
+npm run validate を実行し、両方のプロジェクトのページ数を報告してください。
+```
+
+## 入力
+
+- 前のレシピで作った `planner/current-site.json`。
+- リニューアルの目的（自分の言葉で）。エージェントが目的をでっち上げてはいけません。目的がはっきりしない場合は質問させてください。
+
+## 期待される出力
+
+新しいプロジェクトファイルができます。ページはできるだけ id を引き継ぎ、統合したページは統合元を記録します。
+
+```json title="planner/redesign.json (excerpt)"
+{
+  "version": 2,
+  "name": "Hearth & Crumb Bakery redesign",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "migration", "label": "Migration", "type": "select", "options": ["Keep", "Rewrite", "Merge", "New"], "required": true },
+      { "key": "currentUrl", "label": "Current URL", "type": "url" },
+      { "key": "mergedFrom", "label": "Merged from (page ids of the current site)", "type": "json" },
+      { "key": "priority", "label": "Priority", "type": "select", "options": ["Must", "Should", "Could"] }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Hearth & Crumb Bakery",
+    "label": "Home",
+    "path": "/",
+    "icon": "home",
+    "props": [
+      { "key": "migration", "value": "Rewrite" },
+      { "key": "currentUrl", "value": "https://bakery.example/" },
+      { "key": "priority", "value": "Must" }
+    ],
+    "children": [
+      {
+        "id": "visit",
+        "title": "Visit Us",
+        "label": "Visit",
+        "path": "/visit/",
+        "icon": "map-pin",
+        "body": "Shops, opening hours and contact details on one page.",
+        "props": [
+          { "key": "migration", "value": "Merge" },
+          { "key": "currentUrl", "value": "https://bakery.example/shops/" },
+          { "key": "mergedFrom", "value": ["shops", "contact"] },
+          { "key": "priority", "value": "Must" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+この形にしている理由:
+
+- `migration` は `required` なので、判断のないページはバリデーターに拒否されます。`allowUnknown: false` なので、`priorty` のような打ち間違いも、黙って新しいキーになるのではなくエラーになります。
+- 値が id の配列なので、`mergedFrom` には `json` 型を使っています。サイトマップは 1 つのツリーのままで、ほかのページやプロジェクトとの関係は、ページを重複させるのではなくプロパティの値で表します。
+- 削除するページは案に登場しないだけです。`current-site.json` には残っているので、削除の一覧が欲しいときは、残すことも統合することもしない現行の id を列挙するようエージェントに頼んでください。
+
+<Details title="リニューアル案の完全なファイル（8 ページ、検証済み）">
+
+```json title="planner/redesign.json"
+{
+  "version": 2,
+  "name": "Hearth & Crumb Bakery redesign",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "migration", "label": "Migration", "type": "select", "options": ["Keep", "Rewrite", "Merge", "New"], "required": true },
+      { "key": "currentUrl", "label": "Current URL", "type": "url" },
+      { "key": "mergedFrom", "label": "Merged from (page ids of the current site)", "type": "json" },
+      { "key": "priority", "label": "Priority", "type": "select", "options": ["Must", "Should", "Could"] }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Hearth & Crumb Bakery",
+    "label": "Home",
+    "path": "/",
+    "icon": "home",
+    "body": "## Goal\n\nMake today's bread and cake ordering reachable in one tap on mobile.\n\n## Decisions\n\n- Hero shows today's bake, not a static photo\n- Newsletter moves to the footer",
+    "props": [
+      { "key": "migration", "value": "Rewrite" },
+      { "key": "currentUrl", "value": "https://bakery.example/" },
+      { "key": "priority", "value": "Must" }
+    ],
+    "children": [
+      {
+        "id": "menu",
+        "title": "Bread, Pastries and Cakes",
+        "label": "Menu",
+        "path": "/menu/",
+        "icon": "list",
+        "body": "One filterable listing replaces the three category pages. Category becomes a filter, not a page.",
+        "props": [
+          { "key": "migration", "value": "Merge" },
+          { "key": "currentUrl", "value": "https://bakery.example/menu/" },
+          { "key": "mergedFrom", "value": ["menu", "menu-bread", "menu-pastries", "menu-cakes"] },
+          { "key": "priority", "value": "Must" }
+        ],
+        "children": [
+          {
+            "id": "product-detail",
+            "title": "Product detail",
+            "label": "Product",
+            "path": "/menu/item/",
+            "body": "Template page for one product: photo, ingredients, allergens, price, which shops stock it today.\n\nThe path is a placeholder for the template; real URLs will be `/menu/<slug>/`.",
+            "props": [
+              { "key": "migration", "value": "New" },
+              { "key": "priority", "value": "Should" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "title": "Order a Celebration Cake",
+        "label": "Cake order",
+        "path": "/order/",
+        "icon": "cart",
+        "body": "## Changes\n\n- Split into steps: cake, pickup, contact\n- Show the earliest pickup date before the form starts",
+        "props": [
+          { "key": "migration", "value": "Rewrite" },
+          { "key": "currentUrl", "value": "https://bakery.example/order/" },
+          { "key": "priority", "value": "Must" }
+        ]
+      },
+      {
+        "id": "visit",
+        "title": "Visit Us",
+        "label": "Visit",
+        "path": "/visit/",
+        "icon": "map-pin",
+        "body": "Shops, opening hours and contact details on one page.",
+        "props": [
+          { "key": "migration", "value": "Merge" },
+          { "key": "currentUrl", "value": "https://bakery.example/shops/" },
+          { "key": "mergedFrom", "value": ["shops", "contact"] },
+          { "key": "priority", "value": "Must" }
+        ]
+      },
+      {
+        "id": "journal",
+        "title": "Bakery Journal",
+        "label": "Journal",
+        "path": "/journal/",
+        "icon": "newspaper",
+        "props": [
+          { "key": "migration", "value": "Keep" },
+          { "key": "currentUrl", "value": "https://bakery.example/journal/" },
+          { "key": "priority", "value": "Could" }
+        ]
+      },
+      {
+        "id": "about",
+        "title": "About Us",
+        "path": "/about/",
+        "icon": "team",
+        "props": [
+          { "key": "migration", "value": "Keep" },
+          { "key": "currentUrl", "value": "https://bakery.example/about/" },
+          { "key": "priority", "value": "Should" }
+        ],
+        "children": [
+          {
+            "id": "allergens",
+            "title": "Allergen Information",
+            "label": "Allergens",
+            "path": "/about/allergens/",
+            "icon": "shield",
+            "props": [
+              { "key": "migration", "value": "Keep" },
+              { "key": "currentUrl", "value": "https://bakery.example/about/allergens/" },
+              { "key": "priority", "value": "Must" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+</Details>
+
+## 確認
+
+1. `npm run validate` は `planner.config.json` に登録されたすべてのプロジェクトを確認します。
+
+   ```text
+   ✓ planner/current-site.json: 11ページ、最大3階層。検証を通りました。
+   ✓ planner/redesign.json: 8ページ、最大3階層。検証を通りました。
+   ```
+
+2. プランナーを開き（`npm run dev`）、「プロジェクト」で 2 つのプロジェクトを切り替えて、キャンバス上のツリーの形を比べます。
+
+3. 統合した各ページを開き、`mergedFrom` に現行サイトの実在する id が並んでいることを確認します。バリデーターはプロジェクトをまたいで id を確認できないため、これはレビューで行う手順です。エージェントに「mergedFrom のすべての id が current-site.json に存在することを確認してください」と頼むこともできます。
+
+4. 話し合いながら、判断をプランナーに記録していきます。ノート、`priority` の値、アイコンは「編集」モードで編集でき、`npm run dev` の実行中はファイルに保存されます。構成の変更（新しいページ、移動、パスの変更）はエージェントに戻します。
+
+## 関連ページ
+
+- [カスタムプロパティとプロパティ定義](../guides/custom-properties.mdx)
+- [プロパティ定義と値の型](../reference/property-definitions.mdx)
+- [デザインと実装の状況を追跡する](./track-status-with-properties.mdx)

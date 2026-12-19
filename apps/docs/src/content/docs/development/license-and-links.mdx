@@ -1,0 +1,42 @@
+---
+title: MIT license and project links
+description: The license zudo-website-planner is released under, its current release status, and where to find the source, demo, documentation and related projects.
+sidebar_position: 7
+---
+
+## License
+
+zudo-website-planner is released under the [MIT License](https://github.com/Takazudo/zudo-website-planner/blob/main/LICENSE), copyright 2026 Takazudo. Both packages, `@takazudo/zudo-website-planner` and `@takazudo/create-zudo-website-planner`, declare `"license": "MIT"`.
+
+You may use, copy, modify and distribute the software, including commercially, as long as the copyright and license notice are kept. The software is provided without warranty.
+
+## Release status
+
+As of this writing, neither package has been published to npm, and both are at version `0.1.0` in the repository. Use the repository checkout or the packed tarballs described in [Installation](../getting-started/installation.mdx). Once published, a new project will be created with:
+
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan
+```
+
+There is no changelog yet because there has been no release. Publishing follows [docs/release.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/release.md) and happens only with the maintainer's explicit approval.
+
+## Project links
+
+| | |
+| --- | --- |
+| Source code | [github.com/Takazudo/zudo-website-planner](https://github.com/Takazudo/zudo-website-planner) |
+| Issues | [github.com/Takazudo/zudo-website-planner/issues](https://github.com/Takazudo/zudo-website-planner/issues) |
+| Contributing guide | [CONTRIBUTING.md](https://github.com/Takazudo/zudo-website-planner/blob/main/CONTRIBUTING.md) |
+| Live demo | [zudo-website-planner-demo.zudolab.dev](https://zudo-website-planner-demo.zudolab.dev/) |
+| Documentation | [zudo-website-planner.zudolab.dev](https://zudo-website-planner.zudolab.dev/) |
+
+## Built with
+
+| Project | Role |
+| --- | --- |
+| [ZFB](https://www.npmjs.com/package/@takazudo/zfb) (`@takazudo/zfb`) | Static site framework: pages, islands, dev server, build, plugins and presets |
+| zudo-react and zudo-wind | The reactive JSX runtime (`@takazudo/zfb/zudo-react`) and the utility CSS used by the planner, both provided through ZFB |
+| [zudo-icons](https://www.npmjs.com/package/@takazudo/zudo-icons) (`@takazudo/zudo-icons`) | Icon set for page icons and the interface |
+| [zudo-editor](https://www.npmjs.com/package/@takazudo/zudo-editor) (`@takazudo/zudo-editor`) and CodeMirror | The Markdown note editor, with optional Vim mode |
+| [marked](https://www.npmjs.com/package/marked) | Markdown parsing; the planner escapes raw HTML and allows only safe link schemes |
+| [zudo-doc](https://github.com/zudolab/zudo-doc) | This documentation site |

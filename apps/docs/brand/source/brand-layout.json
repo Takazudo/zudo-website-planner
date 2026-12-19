@@ -1,0 +1,26 @@
+{
+  "productName": "zudo-website-planner",
+  "font": "../../public/fonts/jost-600.woff2",
+  "lockup": {
+    "wordmarkInkRatio": 0.6,
+    "gapRatio": 0.28,
+    "displayHeight": 64
+  },
+  "social": {
+    "width": 1200,
+    "height": 630,
+    "marginX": 110,
+    "maxLockupHeight": 150,
+    "background": "#000000",
+    "ink": "#ffffff"
+  },
+  "favicon": {
+    "rasterSizes": [16, 32, 48],
+    "backing": "#ffffff",
+    "ink": "#000000"
+  },
+  "appleTouchIcon": {
+    "size": 180,
+    "padding": 16
+  }
+}

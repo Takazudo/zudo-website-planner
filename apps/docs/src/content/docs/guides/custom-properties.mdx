@@ -1,0 +1,67 @@
+---
+title: Custom properties and property definitions
+description: Adding typed key-value properties to pages, and defining their labels, types, choices and required flags for the whole project.
+sidebar_position: 6
+---
+
+Properties are the structured part of a page: values you want to compare across pages, such as page type, status, owner or a prototype URL. Each page stores them in `props`, an ordered list of `{ "key": ..., "value": ... }` pairs. The project's `settings.properties` defines what the keys mean.
+
+## Property types
+
+| Type      | UI label              | Value                                                   |
+| --------- | --------------------- | ------------------------------------------------------- |
+| `text`    | 「テキスト」 (Text)       | A string.                                               |
+| `url`     | 「URL」                 | An absolute `http://` or `https://` URL. Shown as a link that opens in a new tab. |
+| `select`  | 「選択肢」 (Choice)       | One of the defined options.                             |
+| `number`  | 「数値」 (Number)         | A number.                                               |
+| `boolean` | 「真偽値」 (Boolean)      | 「はい」 (Yes) or 「いいえ」 (No).                          |
+| `json`    | 「JSON」                | Any JSON value, for example an array of team names.     |
+
+The value rules are in [Property definitions and value types](../reference/property-definitions.mdx).
+
+## Editing a page's properties
+
+Switch to 「編集」 (Edit) mode and select a page.
+
+- **Change a value.** Click a value, or the pencil button 「(name)を編集」 (Edit (name)) that appears next to it. A small form opens with a control that matches the type: a dropdown for choices, a text field for text and URLs, and so on.
+- **Add a property.** Click 「プロパティを追加」 (Add property) and choose a defined property, or 「自由なキー」 (Free key) to type your own key when the project allows undefined keys.
+- **Save or discard.** 「保存」 (Save) or 「追加」 (Add) writes the value. 「取消」 (Cancel) or <kbd>Esc</kbd> discards the input.
+- **Delete and reorder.** The form also has 「削除」 (Delete), 「上へ移動」 (Move up) and 「下へ移動」 (Move down).
+
+![The property form editing the ステータス (Status) property of 商品一覧 (Product list), with its current choice レビュー中 in a dropdown](/img/screenshots/property-editing.webp)
+
+If every defined property is already on the page and undefined keys are not allowed, the form says 「追加できる項目がありません。設定で項目を定義してください。」 (Nothing left to add; define properties in the settings).
+
+## Defining properties for the project
+
+The gear button 「プロパティ設定」 (Property settings) next to the 「プロパティ」 heading opens the definitions for the whole project. The dialog states that its changes apply to every page of the project.
+
+![The プロパティ設定 dialog of the Takazudo Modular / 日本語 project, showing the first definitions pageType, status, prototypeUrl and sourceUrl with their labels, types and choices; the list continues below](/img/screenshots/property-definitions.webp)
+
+Each row has:
+
+- 「キー」 (Key): the identifier stored in `props`, for example `status`.
+- 「表示名」 (Display name): the label shown in the details, for example 「ステータス」.
+- 「型」 (Type): one of the types above.
+- 「選択肢（1行に1つ）」 (Choices, one per line): for the choice type.
+- 「必須」 (Required): every page, including the root, must have a value.
+- A trash button 「定義を削除」 (Delete definition).
+
+Below the rows are 「項目を追加」 (Add field) and the checkbox 「定義にないキーも許可する」 (Also allow undefined keys), which is the project's `allowUnknown` setting. Press 「設定を保存」 (Save settings) to apply.
+
+Things to know:
+
+- **Renaming a key moves the existing values** to the new key on every page.
+- **Deleting a definition keeps the values.** The pages still have them as undefined keys.
+- **Turning off undefined keys** while some pages still use them is refused. The dialog lists each key with the affected pages and offers 「これらの値を削除して保存」 (Delete these values and save).
+- **Required properties** make validation fail for pages without a value, so fill in the values on all pages before you mark a property as required.
+
+## Properties versus the note
+
+Use a property when you want the same kind of value on many pages, or when an agent or a script should be able to read it reliably. Use the [Markdown note](./markdown-notes.mdx) for explanations, sections and discussion.
+
+## Saving
+
+In local mode, property and definition changes are written to the project file (see [Local editing versus published review](./local-vs-published.mdx)). In a static build they stay in the tab. Definition changes appear in the 「変更内容」 (Changes) dialog as 「プロジェクト設定」 (Project settings) and are included in the changes JSON as `projectChanges`.
+
+See [Track design and implementation status with properties](../recipes/track-status-with-properties.mdx) for a worked example.

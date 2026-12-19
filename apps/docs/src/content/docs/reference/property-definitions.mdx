@@ -1,0 +1,165 @@
+---
+title: Property definitions and value types
+description: How settings.properties defines typed page properties, what each value type accepts, and how allowUnknown and required work.
+sidebar_position: 4
+---
+
+Page properties (`props`) hold structured facts such as a page type, a status or a prototype URL. A project can define some keys in `settings.properties` so that their values are typed and checked. Keys without a definition are free-form unless the project is strict.
+
+## `settings`
+
+| Field          | Type    | Default | Meaning                                                                         |
+| -------------- | ------- | ------- | ------------------------------------------------------------------------------- |
+| `allowUnknown` | boolean | `true`  | When `false`, every key used in `props` on any page must have a definition.     |
+| `properties`   | array   | none    | Property definitions, in display order.                                         |
+
+Definitions belong to one project. Two projects in the same planner can define the same key differently.
+
+## Property definition fields
+
+| Field      | Required          | Rule                                                                                                                |
+| ---------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `key`      | Yes               | Non-blank string without leading or trailing spaces or line breaks. Case-sensitive. Unique among the definitions.   |
+| `type`     | Yes               | One of `text`, `url`, `select`, `number`, `boolean`, `json`.                                                        |
+| `label`    | No                | Display name in the planner. Must be non-blank when present. Changing it does not change the key.                   |
+| `options`  | For `select` only | A non-empty array of unique, non-blank strings.                                                                     |
+| `required` | No                | Boolean. When `true`, every page, including the root, must have a value for this key.                               |
+
+`options` on a type other than `select` is accepted and ignored.
+
+## Value types
+
+| `type`    | Planner label     | Accepted values                                                                                                   |
+| --------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `text`    | 「テキスト」 (Text)     | Any string, including an empty string.                                                                            |
+| `url`     | 「URL」             | An absolute `http://` or `https://` URL with a host and without credentials, whitespace or backslashes.          |
+| `select`  | 「選択肢」 (Choice)     | A string equal to one of `options`.                                                                               |
+| `number`  | 「数値」 (Number)       | A finite JSON number. A numeric string such as `"3"` is rejected.                                                |
+| `boolean` | 「真偽値」 (Boolean)    | `true` or `false`. Shown as 「はい」 (Yes) or 「いいえ」 (No).                                                        |
+| `json`    | 「JSON」            | Any JSON value: string, number, boolean, `null`, array or object.                                                |
+
+In the page details, `url` values are shown as links that open in a new tab. The planner never fetches, previews or embeds the URL. Undefined keys are displayed as a link when the value is a safe http(s) URL, as text when it is a string, and as JSON otherwise.
+
+## Undefined keys and `allowUnknown`
+
+With `allowUnknown` omitted or `true`, a page may use keys that have no definition, with any JSON value. This suits early research, when you do not yet know which facts you will track.
+
+With `allowUnknown: false`, an undefined key is an error:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="未定義のキーです → owner"
+{
+  "version": 2,
+  "name": "Strict project",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [{ "key": "status", "type": "select", "options": ["Draft", "Final"] }]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "owner", "value": "Design team" }]
+  }
+}
+```
+
+The error reads `Home (home) — 未定義のキーです → owner` ("undefined key → owner").
+
+## Required values
+
+`required: true` applies to every page in the project. A value is missing when the key is absent, the value is `null`, or the value is a string that is empty or only spaces. `0` and `false` count as values.
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="Owner は必須です。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": {
+    "properties": [{ "key": "owner", "label": "Owner", "type": "text", "required": true }]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "owner", "value": "Web team" }],
+    "children": [{ "id": "about", "title": "About us", "path": "/about/" }]
+  }
+}
+```
+
+The `about` page has no `owner`, so validation fails with `About us (about) — Owner は必須です。` ("Owner is required"). The message uses the definition's `label` when it has one, otherwise the key.
+
+To make an existing property required, define it as optional first, fill in a value on every page, then set `required` to `true`.
+
+## Type errors
+
+A value that does not match its definition's type fails with the label or key and the type name:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="status の値を確認してください（選択肢）。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": {
+    "properties": [{ "key": "status", "type": "select", "options": ["Draft", "Final"] }]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "status", "value": "Done" }]
+  }
+}
+```
+
+`Home (home) — status の値を確認してください（選択肢）。` means "check the value of status (choice)".
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="prototypeUrl の値を確認してください（URL）。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": { "properties": [{ "key": "prototypeUrl", "type": "url" }] },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "props": [{ "key": "prototypeUrl", "value": "https://user:secret@example.com/" }]
+  }
+}
+```
+
+URLs with a user name or password, relative URLs, `ftp:` and other schemes, and empty strings are all rejected for `url` properties. To leave a URL unknown, omit the entry.
+
+## Definition errors
+
+| Problem                                         | Message                                              |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| Two definitions with the same key               | `キーが重複しています → <key>` (duplicate key)          |
+| Unknown `type`                                  | `<key> の型を選んでください。` (choose a type)           |
+| `select` without valid `options`                | `<key> に重複しない選択肢を指定してください。` (give unique options) |
+| Blank `label`                                   | `<key> の表示名を確認してください。` (check the label)    |
+| `required` not a boolean                        | `<key> の必須設定は真偽値で指定してください。`            |
+| `allowUnknown` not a boolean                    | `allowUnknown は真偽値で指定してください。`              |
+| Empty key, or a key with outer spaces or line breaks | `空のキー、前後に空白のあるキー、改行を含むキーは使えません。` |
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="status に重複しない選択肢を指定してください。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": { "properties": [{ "key": "status", "type": "select", "options": ["Draft", "Draft"] }] },
+  "root": { "id": "home", "title": "Home", "path": "/" }
+}
+```
+
+## Changing definitions in the planner
+
+In edit mode, 「プロパティ設定」 (Property settings) edits the active project's definitions. Its rules come from the model:
+
+- Renaming a key moves the values of that key on every page to the new key.
+- Deleting a definition keeps the existing values on pages. In a strict project (`allowUnknown: false`) those leftover values would make the project invalid, so the dialog lists the affected keys and pages and does not save. You can restore the definition, turn on 「定義にないキーも許可する」 (Also allow keys without a definition), or choose 「これらの値を削除して保存」 (Delete these values and save).
+- Every change is validated against the whole project. A change that would make any page invalid, for example making a key required while some page lacks it, is refused and the file is left unchanged.
+
+Settings changes are reported as `projectChanges` in a [changes JSON](./changes-json.mdx), as the whole `settings` object before and after.
+
+## Related pages
+
+- [Page node fields](./page-node-fields.mdx)
+- [Validation rules, errors and limits](./validation.mdx)

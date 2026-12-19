@@ -1,0 +1,66 @@
+---
+title: Building and deploying the demo and the documentation
+description: How the public demo and this documentation site are built, verified and deployed to Cloudflare Workers from CI, and how to check the output locally.
+sidebar_position: 6
+---
+
+Two static sites are deployed from this repository, each to its own Cloudflare Worker serving static assets:
+
+| Site | URL | Worker | Deployed directory |
+| --- | --- | --- | --- |
+| Documentation | [zudo-website-planner.zudolab.dev](https://zudo-website-planner.zudolab.dev/) | `zudo-website-planner` | `apps/docs/dist` |
+| Demo | [zudo-website-planner-demo.zudolab.dev](https://zudo-website-planner-demo.zudolab.dev/) | `zudo-website-planner-demo` | `apps/demo/public-dist` |
+
+Operational details (secrets, token renewal, ownership and rollback) are maintained in [docs/deployment.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/deployment.md). This page summarizes how it works.
+
+## The demo
+
+1. `npm run build:public` builds the runtime package and the static demo into `apps/demo/dist`, then runs `scripts/prepare-public.mjs`.
+2. `prepare-public.mjs` copies only an allowlist, `index.html` and `assets/*.js|css`, into `apps/demo/public-dist`. Anything else in the build output is skipped, and the script fails if a copied file looks like it contains a private key or a Cloudflare token, or if `index.html` lacks the planner's boot data. It writes a `_headers` file with security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) and a long-lived `Cache-Control` for the hashed files under `/assets/`.
+3. The published demo is the same planner as a static build: it opens in 「閲覧」 (Read) mode, edits stay in the visitor's tab, and there is no local editing API in the output.
+
+## The documentation
+
+The docs app in `apps/docs` is not part of the root npm workspace. It is installed and built with Node.js 26 and its own lock file:
+
+```sh
+cd apps/docs
+npm ci
+npm run build
+```
+
+`npm run build` copies the planner's JSON Schema to `/schema/sitemap-v2.schema.json` (the URL in the schema's `$id`), runs `zfb build --strict-broken`, which fails on broken internal links, and adds a `_headers` file and an `.assetsignore` to `dist`. `npm run check:dist` then checks the output: required files, English and Japanese page parity, the five category icons, every internal link and asset, canonical URLs and metadata. From the repository root, `npm run check:docs-examples` (Node.js 24) runs every JSON example marked for checking in these pages against the planner's real validator.
+
+Unknown URLs are answered with the styled `404.html` and an HTTP 404 status.
+
+## CI and deployment
+
+Both sites deploy from `.github/workflows/ci.yml`:
+
+- Every pull request and every push to `main` runs two verification jobs without credentials. `Verify planner and demo` (Node.js 24) runs formatting, type checks, unit tests, the public demo build, the documented-example check, a Wrangler dry run, Playwright end-to-end tests and the packed initializer test. `Verify documentation` (Node.js 26) builds the docs, runs `check:dist` and a Wrangler dry run.
+- Each job uploads its verified output as an artifact named after the tested commit (`demo-dist-<sha>`, `docs-dist-<sha>`).
+- Deployment happens only on pushes to `main`, after verification passes, and uses the output that was verified for that commit.
+- Deploy jobs run one at a time. If `main` has moved to a newer commit by the time a deploy job starts, the older run skips deploying and leaves it to the newer one.
+- After deploying, smoke tests check both hosts: the docs answer 200 with documentation (no planner boot data) and 404 for unknown URLs, and the demo answers 200 with the planner while `/__zwp/api/session`, `/__zfb/routes.json` and `/planner/sitemap.json` stay unavailable.
+
+Cloudflare settings that are deliberately not managed by CI:
+
+- Custom domains are attached in the Cloudflare dashboard. The Wrangler configurations contain no routes, and CI never edits DNS or domain settings.
+- `workers_dev` and `preview_urls` are disabled, so the custom domains are the only public addresses.
+- The API token and account id are repository secrets and are not passed to pull request runs.
+
+## Checking locally
+
+```sh
+npm run build:public
+cd apps/demo
+npx wrangler deploy --dry-run
+```
+
+A dry run validates the Worker configuration and the asset directory without credentials and without deploying. To look at the demo build in a browser, run `npx zfb preview --host 127.0.0.1` in `apps/demo` after `npm run build`.
+
+For the docs, `npm run build` followed by `npm run preview` in `apps/docs` serves the built site.
+
+## Deploying your own planner
+
+These Workers serve the project's own demo and documentation. To share a planner you made, build it with `npm run build` and host the `dist/` folder on any static host; see [Sharing a static planner](../guides/share-static-planner.mdx) and [Prepare a static review site for a client](../recipes/client-review-site.mdx).

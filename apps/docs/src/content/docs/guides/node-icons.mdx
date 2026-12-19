@@ -1,0 +1,61 @@
+---
+title: Node icons
+description: Giving pages an icon from zudo-icons, choosing an icon family, and how unknown icon IDs are handled.
+sidebar_position: 7
+---
+
+A page can have one optional icon. It appears on the map card, in the tree row and next to the title in the page details, which makes large maps easier to scan. Icons are stored by ID in the page's `icon` field, for example `"icon": "home"`.
+
+## Where icons come from
+
+Icons come from the zudo-icons package, which the planner bundles. Only its IDs are valid; there is no way to add your own image. There are 240 icon subjects, each with a Japanese and an English name.
+
+List them from a project:
+
+```sh
+npm run icons
+```
+
+```text title="Output (excerpt)"
+accessibility     アクセシビリティ / Accessibility
+activity          監視 / Monitoring
+alert             注意事項 / Warnings
+...
+240件（rounded）。icon には左端の ID を指定します。
+```
+
+The last line says "240 icons (rounded). Use the ID on the left for `icon`." `npm run icons -- --json` prints the same list as JSON. A new project also has the list in `docs/icon-ids.json`, which AI agents are told to use as the only source of icon IDs.
+
+## Choosing an icon in the planner
+
+In 「編集」 (Edit) mode, click the icon next to the page title, labeled 「ページのアイコンを変更」 (Change the page icon). Pages without an icon show an add button in the same place.
+
+![The ページのアイコン dialog with a search box, the アイコンなし button and a grid of named icons](/img/screenshots/icon-picker.webp)
+
+- Search with 「名前や ID で検索」 (Search by name or ID). Japanese names, English names and IDs all work, so `ホーム`, `house` and `home` find the same icon.
+- Click an icon to assign it. The choice is applied immediately and the dialog closes.
+- 「アイコンなし」 (No icon) removes the icon from the page.
+- The footer shows the icon set, the number of icons and 「現在の ID」 (Current ID).
+
+In local mode the change is saved to the file right away. In a static build it is recorded as a change in the tab, shown as 「アイコン」 (Icon) in the 「変更内容」 (Changes) dialog.
+
+## Icon family and turning icons off
+
+`planner.config.json` controls icons for the whole app:
+
+```json title="planner.config.json (excerpt)"
+{
+  "icons": { "enabled": true, "family": "rounded" }
+}
+```
+
+- `family` selects the zudo-icons style. The default is `rounded`. The installed zudo-icons package also contains other styles, such as `solid`, `duotone` and `fine-line`; an unknown family name stops the build with an error.
+- `enabled: false` hides icons everywhere in the app. The `icon` values in the data are kept.
+
+`npm run icons -- --family solid` lists a different family. The family and ID rules are in the [icons reference](../reference/icons.mdx).
+
+## Unknown icon IDs
+
+If a page's `icon` is not a known ID, for example after a typo or a family change, the planner shows no icon for that page and keeps the value unchanged. The page details show the unknown ID so you can fix it, and the icon dialog marks it as 「（未登録）」 (not registered).
+
+Choose a valid icon, choose 「アイコンなし」, or ask your agent to correct the data. `npm run validate` checks that `icon` is a well-formed ID, but not that the ID exists, so check icon IDs against `docs/icon-ids.json`.

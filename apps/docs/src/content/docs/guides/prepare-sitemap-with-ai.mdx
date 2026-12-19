@@ -1,0 +1,81 @@
+---
+title: Preparing a sitemap with an AI agent
+description: How to have an AI coding agent create or update planner/sitemap.json using the instructions, skill and validation that ship with every project.
+sidebar_position: 1
+---
+
+The planner does not generate sitemaps itself. An AI agent you already use (Claude Code, Codex or a similar coding agent) writes the JSON, and the planner shows it. Every project is prepared for this: it contains instructions the agent reads, a skill describing the procedure, the data rules and a validation command.
+
+## What the agent reads
+
+| File                                   | Role                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `AGENTS.md`                            | Main instructions: which files are the source of truth, the data rules, and "run `npm run validate` before finishing". Claude Code loads it through `CLAUDE.md`. |
+| `.agents/skills/plan-sitemap/SKILL.md` | The step-by-step procedure for creating or updating a sitemap and for applying changes JSON.            |
+| `docs/node-spec.md`                    | The JSON format (`version: 2`) and its rules.                                                          |
+| `docs/authoring.md`                    | How to decide parents, titles, labels, notes and properties.                                           |
+| `docs/icon-ids.json`                   | The only icon IDs the agent may use.                                                                   |
+| `schema/sitemap.schema.json`           | JSON Schema for the structure (for editor completion; validation is done by the CLI).                  |
+
+The files are written in Japanese because the planner UI is Japanese. Agents follow them regardless of the language you prompt in.
+
+## Step by step
+
+### 1. Give the agent a clear brief
+
+Open your agent in the project directory and describe the target and the scope. For example:
+
+```text title="Example prompt"
+Investigate https://example.com/ (the public pages linked from the main
+navigation and the footer, up to two levels deep) and replace the sample in
+planner/sitemap.json with its sitemap. Follow AGENTS.md. Write each page's
+purpose and main sections in the note, set pageType and status, and leave
+anything you could not confirm out. Run npm run validate and report the page
+count.
+```
+
+Good briefs name the site or source documents, the language of titles, how deep to go, and which properties matter to you.
+
+### 2. Let the agent write and validate
+
+Following `AGENTS.md`, the agent:
+
+- keeps one root, a unique `id` and `path` for every page, and places each page once, under the parent implied by the main navigation or breadcrumbs (not just the URL);
+- writes the free-form specification into `body` (Markdown) and structured values into `props`, using the keys and types defined in the project's `settings`;
+- uses only icon IDs from `docs/icon-ids.json`, and omits the icon when nothing fits;
+- does not invent URLs or values, and asks when a required value is unknown;
+- runs `npm run validate` until it passes.
+
+```text title="npm run validate"
+✓ planner/sitemap.json: 25ページ、最大3階層。検証を通りました。
+```
+
+The message reads "25 pages, at most 3 levels. Validation passed." Errors are listed per file; see [Validation rules](../reference/validation.mdx).
+
+### 3. Open the result in the planner
+
+Run `npm run dev` and open http://127.0.0.1:3000/. The planner loads the project files when the page opens, so **reload the page** after the agent changes the JSON. If you edited something in the planner in the meantime, the planner does not overwrite the newer file: it reports the conflict and offers 「ディスクから再読み込み」 (Reload from disk).
+
+### 4. Review and iterate
+
+Walk through the tree and the map, read the notes, and fix small things directly in the planner (notes, properties, icons). For structural changes, such as adding, moving or removing pages, or renaming a title or path, ask the agent again; the planner does not change the page structure.
+
+## Using an AI without access to the files
+
+If the AI you want to use cannot read your project (for example a chat assistant), the 「データ」 (Data) dialog helps:
+
+1. Switch to 「編集」 (Edit) mode and open 「データ」.
+2. Press 「生成用の指示をコピー」 (Copy generation instructions). This copies a prompt that describes the JSON format, the rules and your project's current property definitions.
+3. Give the prompt and your source material to the AI, and ask it to output only the JSON.
+4. Paste the JSON into the dialog's text area (or use 「読み込み」 (Load) to pick a file). The dialog checks it and shows, for example, 「25 ページの形式を確認しました。」 (Checked the format of 25 pages).
+5. Press 「マップに反映」 (Apply to map). In local mode this replaces the project file after a confirmation; in a static build it replaces the data in the tab only, and you can save it with 「JSONを保存」 (Save JSON).
+
+![The サイトマップデータ dialog in edit mode with the 生成用の指示をコピー, 読み込み, JSONを保存 and マップに反映 buttons](/img/screenshots/data-dialog.webp)
+
+Run `npm run validate` afterwards in any case.
+
+## Related
+
+- [Sitemap JSON version 2](../reference/sitemap-json.mdx) and [Page node fields](../reference/page-node-fields.mdx)
+- [Analyze an existing website and create its sitemap](../recipes/analyze-existing-site.mdx)
+- [Copying and applying changes with AI](./copy-changes-to-ai.mdx)

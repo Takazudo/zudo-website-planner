@@ -1,0 +1,60 @@
+---
+title: Markdown support
+description: Which Markdown a page body supports, how the planner renders it safely, and how the note editor saves it.
+sidebar_position: 5
+---
+
+A page's `body` is a Markdown string. The planner shows it in the 「ノート」 (Notes) section of the page details and lets you edit it there in edit mode.
+
+## Supported syntax
+
+The body is rendered with [marked](https://marked.js.org/) in GitHub Flavored Markdown mode. Single line breaks are not turned into `<br>`; leave a blank line to start a new paragraph.
+
+| Syntax                | Example                          | Notes                                                       |
+| --------------------- | -------------------------------- | ----------------------------------------------------------- |
+| Headings              | `## Purpose`                     | Use `##` and below for sections inside a note.              |
+| Emphasis              | `**bold**`, `*italic*`, `~~old~~` |                                                             |
+| Lists                 | `- item`, `1. step`              | Nested lists work.                                          |
+| Task lists            | `- [ ] decide the hero image`    | Rendered as disabled checkboxes; toggle them by editing the text. |
+| Links                 | `[spec](https://example.com/)`   | See the link rules below.                                   |
+| Autolinks             | `https://example.com/`, `www.example.org`, `<me@example.com>` |                                |
+| Inline code and code blocks | `` `code` ``, fenced blocks |                                                             |
+| Tables                | Pipe tables with an alignment row | Left, center and right alignment are kept.               |
+| Blockquotes, rules    | `> quote`, `---`                 |                                                             |
+
+In JSON, line breaks in the body are written as `\n`:
+
+```json title="A page with a structured note" check="json"
+{
+  "id": "products",
+  "title": "Products",
+  "path": "/products/",
+  "body": "## Purpose\n\nList every module with filters.\n\n## Open questions\n\n- [ ] Sort order\n- [x] Items per page: 24\n\n| Filter | Type |\n|:--|:--|\n| Brand | select |"
+}
+```
+
+## What is not rendered
+
+The body may come from an AI agent, a pasted document or a crawl of an existing site, so the renderer treats it as untrusted:
+
+- **Raw HTML is shown as text.** `<div>`, `<script>`, `<iframe>` and other tags appear literally; nothing is interpreted.
+- **Images are never loaded.** `![Hero](https://example.com/hero.png)` shows only its alternative text, "Hero". The planner makes no request to the image URL.
+- **Links are filtered by scheme.** `http:`, `https:` and `mailto:` links, and scheme-less relative or `#hash` links, become links. Anything else, such as `javascript:` or `data:`, is shown as plain text. Control characters and whitespace are stripped before the check, and links containing a backslash are dropped.
+- **External links open in a new tab** with `rel="noopener noreferrer"`. `mailto:`, relative and hash links open in the same tab.
+
+## Editing notes
+
+In edit mode, the note editor is a CodeMirror-based Markdown editor (`@takazudo/zudo-editor`), loaded the first time you open it.
+
+- 「完了」 (Done), or Ctrl+Enter / ⌘+Enter, confirms the note.
+- 「キャンセル」 (Cancel), or Escape, restores the note as it was when you opened the editor, after asking for confirmation if you changed it. With Vim mode on, Escape inside the editor leaves insert mode instead.
+- 「プレビュー」 (Preview) shows the rendered result; 「編集に戻る」 (Back to editing) returns to the editor.
+- Saving an empty or whitespace-only note removes the `body` field from the page.
+- In local editing, typing is saved to the file after an idle delay (1 second by default, set by `editor.delay` in [planner.config.json](./planner-config.mdx) or per browser in 「ユーザー設定」 (User settings)). In the published planner, the edit stays in the browser tab.
+
+Personal editor settings such as font, size, line numbers, wrapping, spell check and Vim mode are stored in the browser, never in the project file. See [planner.config.json](./planner-config.mdx#editor-defaults-and-browser-preferences).
+
+## Related pages
+
+- [Page node fields](./page-node-fields.mdx)
+- [Changes JSON format](./changes-json.mdx)

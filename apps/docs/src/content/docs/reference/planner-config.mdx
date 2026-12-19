@@ -1,0 +1,164 @@
+---
+title: planner.config.json
+description: The application settings file that controls editing permission, initial view modes, icons, editor defaults and the list of project files.
+sidebar_position: 1
+---
+
+`planner.config.json` sits at the root of a planner project, next to `zfb.config.ts`. It holds application settings: whether editing is allowed, which mode the planner opens in, the icon family, editor defaults and which project files to load. Sitemap content does not go here, and neither do personal preferences, which each browser stores for itself.
+
+The file is optional. Without it, the built-in defaults apply and the planner loads `planner/sitemap.json`.
+
+## Full example
+
+This is the file the initializer writes for the minimal sample. Every value shown is also the built-in default.
+
+```json title="planner.config.json" check="valid-config"
+{
+  "allowEdit": true,
+  "localMode": "edit",
+  "publishedMode": "read",
+  "icons": {
+    "enabled": true,
+    "family": "rounded"
+  },
+  "editor": {
+    "family": "mono",
+    "size": 15,
+    "height": 1.75,
+    "spacing": "regular",
+    "numbers": false,
+    "wrap": true,
+    "hanging": true,
+    "bar": true,
+    "spell": false,
+    "vim": false,
+    "delay": 1
+  },
+  "projects": [
+    {
+      "file": "planner/sitemap.json"
+    }
+  ]
+}
+```
+
+## Fields
+
+| Field           | Type                 | Default                              | Meaning                                                                                      |
+| --------------- | -------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `allowEdit`     | boolean              | `true`                               | Whether the planner may switch to edit mode at all. `false` forces read mode everywhere.     |
+| `localMode`     | `"read"` or `"edit"` | `"edit"`                             | Initial mode under `npm run dev` (local editing).                                            |
+| `publishedMode` | `"read"` or `"edit"` | `"read"`                             | Initial mode of the built static site.                                                       |
+| `icons.enabled` | boolean              | `true`                               | Show node icons. See [Icon families and IDs](./icons.mdx).                                   |
+| `icons.family`  | string               | `"rounded"`                          | zudo-icons family for node icons.                                                            |
+| `editor`        | object               | see below                            | Default Markdown editor settings for everyone who opens this planner.                        |
+| `projects`      | array                | `[{ "file": "planner/sitemap.json" }]` | Project files to load, in order. Each entry is `{ "file": "<relative path>.json" }`.       |
+
+Keys not in this table are ignored.
+
+### Modes and `allowEdit`
+
+The mode is the 「閲覧」 (View) / 「編集」 (Edit) switch in the planner header. `localMode` and `publishedMode` only choose the mode a freshly opened page starts in; people can switch modes unless `allowEdit` is `false`. With `allowEdit: false`, the header shows only 「閲覧」 and nothing can be edited.
+
+What an edit does depends on where the planner runs, not on the mode:
+
+- Under `npm run dev`, edits are written to the project files on disk through the local editing API.
+- In the built static site, edits stay in the browser tab. They can be copied as a [changes JSON](./changes-json.mdx) for an AI agent, or downloaded as JSON. Nothing is sent to a server.
+
+The local editing API re-reads `planner.config.json` on every request, so setting `allowEdit` to `false` blocks writes immediately, even in a tab that was opened earlier.
+
+### `projects`
+
+Each `file` must be a relative path inside the project that ends in `.json`: letters, digits, `.`, `_`, `-` and `/` only, no leading `/`, no `.` or `..` segments, no `//` and no backslash. Each file may be listed once. The list must not be empty.
+
+```json title="planner.config.json" check="valid-config"
+{
+  "projects": [{ "file": "planner/sitemap.json" }, { "file": "planner/guides.json" }]
+}
+```
+
+The planner shows the projects in this order and starts with the first one (or the one last selected in this browser). `zudo-website-planner validate` without arguments validates every listed file. Project files must be regular files; the planner refuses symbolic links.
+
+### Editor defaults
+
+`editor` sets the starting point for the Markdown note editor. Unlike the other fields, invalid `editor` values are not errors: each invalid or out-of-range value silently falls back to the built-in default.
+
+| Key       | Values                                   | Default     | Planner label                        |
+| --------- | ---------------------------------------- | ----------- | ------------------------------------ |
+| `family`  | `"mono"`, `"sans"`, `"serif"`            | `"mono"`    | 「フォント」 (Font)                    |
+| `size`    | integer 10–24 (px)                       | `15`        | 「文字サイズ」 (Font size)             |
+| `height`  | number 1.2–2.4                           | `1.75`      | 「行の高さ」 (Line height)             |
+| `spacing` | `"compact"`, `"regular"`, `"spacious"`   | `"regular"` | 「余白」 (Padding)                     |
+| `numbers` | boolean                                  | `false`     | 「行番号」 (Line numbers)              |
+| `wrap`    | boolean                                  | `true`      | 「折り返し」 (Wrap lines)              |
+| `hanging` | boolean                                  | `true`      | 「ぶら下げインデント」 (Hanging indent)  |
+| `bar`     | boolean                                  | `true`      | 「ステータスバー」 (Status bar)          |
+| `spell`   | boolean                                  | `false`     | 「スペルチェック」 (Spell check)         |
+| `vim`     | boolean                                  | `false`     | 「Vim モード」 (Vim mode)               |
+| `delay`   | `1`, `3`, `10` or `30` (seconds)         | `1`         | 「自動保存（ローカル）」 (Autosave, local) |
+
+## Editor defaults and browser preferences
+
+Each person can override the editor settings in 「ユーザー設定」 (User settings), the gear button in the header. The effective value of each setting is resolved in this order, later winning:
+
+1. Built-in defaults.
+2. `editor` in `planner.config.json`.
+3. That person's overrides, stored in this browser.
+
+Only the settings a person changed away from the current app defaults are stored, so a later change to `planner.config.json` still reaches every setting they never touched. Browser preferences never enter project files, exports or changes JSON. If the browser blocks storage, the dialog says so and the settings apply to the current tab only.
+
+The planner keeps these items in the browser's `localStorage`, under keys prefixed with `zudo-website-planner:`:
+
+| Key         | Content                                                        |
+| ----------- | -------------------------------------------------------------- |
+| `editor:v1` | Personal editor overrides.                                     |
+| `theme`     | Light or dark theme. Without it, the system preference is used. |
+| `selection` | The last selected project file and page.                       |
+| `map:v1`    | Canvas node width mode, width, full-title and path display.    |
+| `panel:v1`  | Page details layout (docked right or bottom, floating, or minimized) and its geometry. |
+
+### Local autosave timing
+
+Under `npm run dev`, the planner writes edits to disk like this:
+
+- Typing in a note is saved after the autosave delay (`delay`, 1 second by default) passes without further typing. 「完了」 (Done) saves at once.
+- Property edits are queued and written after the same delay.
+- Icon changes and property definition changes are written immediately.
+- Writes to one file are sent one at a time. Each write carries the revision of the file it was based on; if the file changed on disk in the meantime (an agent, an editor or git wrote it), the write is refused, nothing is overwritten, and the planner reports a conflict and offers 「ディスクから再読み込み」 (Reload from disk).
+- Every write validates the whole project first. An edit that would make the project invalid is rejected and the file stays as it was.
+
+## Invalid values
+
+Apart from `editor`, an invalid value is an error. The planner, the build and `zudo-website-planner validate` report it with the file name, for example:
+
+```json title="planner.config.json" check="invalid-config" expect="localMode は read か edit で指定してください。"
+{
+  "localMode": "view"
+}
+```
+
+`planner.config.json: localMode は read か edit で指定してください。` ("specify localMode as read or edit").
+
+```json title="planner.config.json" check="invalid-config" expect="projects[].file にはプロジェクト内の .json の相対パスを指定してください。"
+{
+  "projects": [{ "file": "../shared/sitemap.json" }]
+}
+```
+
+| Problem                                     | Message                                                              |
+| ------------------------------------------- | -------------------------------------------------------------------- |
+| The file is not a JSON object               | `planner.config.json はオブジェクトにしてください。`                     |
+| `allowEdit` not a boolean                   | `allowEdit は真偽値で指定してください。`                                |
+| `localMode` / `publishedMode` not read/edit | `localMode は read か edit で指定してください。`                         |
+| `icons` not an object                       | `icons はオブジェクトにしてください。`                                   |
+| `icons.enabled` not a boolean               | `icons.enabled は真偽値で指定してください。`                             |
+| `icons.family` not lowercase letters, digits and hyphens | `icons.family を確認してください。`                          |
+| `projects` empty or not an array            | `projects は1件以上の配列にしてください。`                               |
+| A `file` that is not a safe relative `.json` path | `projects[].file にはプロジェクト内の .json の相対パスを指定してください。` |
+| The same `file` twice                       | `projects[].file が重複しています → <file>`                              |
+
+## Related pages
+
+- [Icon families and IDs](./icons.mdx)
+- [CLI commands and options](./cli.mdx)
+- [Runtime package exports and ZFB integration](./runtime-exports.mdx)

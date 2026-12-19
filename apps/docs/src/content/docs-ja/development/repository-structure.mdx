@@ -1,0 +1,61 @@
+---
+title: リポジトリとパッケージの構成
+description: zudo-website-planner リポジトリのどこに何があるか、どの npm パッケージを生成するか、どのディレクトリを別途インストールするかを説明します。
+sidebar_position: 1
+---
+
+[github.com/Takazudo/zudo-website-planner](https://github.com/Takazudo/zudo-website-planner) のリポジトリは npm ワークスペースで、公開用の 2 つのパッケージ、公開デモ、そしてこのドキュメントサイトを含んでいます。
+
+## トップレベルの構成
+
+| パス | 内容 |
+| --- | --- |
+| `packages/zudo-website-planner` | ランタイムパッケージ `@takazudo/zudo-website-planner`。データモデル、検証、プランナーの UI、ZFB のプリセットとプラグイン、JSON Schema、スタイル、`zudo-website-planner` CLI |
+| `packages/create-zudo-website-planner` | イニシャライザー `@takazudo/create-zudo-website-planner` と、それがコピーするプロジェクトのテンプレート |
+| `apps/demo` | 公開デモ（非公開のワークスペースパッケージ `zudo-website-planner-demo`）。生成したプロジェクトと同じ構成で、Takazudo Modular の公開ページすべてを収めた日本語と英語のプロジェクト、小さなガイドのプロジェクト、それらの生成元である本番サイトのスナップショットを持ちます |
+| `apps/docs` | zudo-doc で作ったこのドキュメントサイト。npm ワークスペースには**含まれず**、独自の `package-lock.json` を持ちます |
+| `tests/e2e` | Playwright の受け入れテスト。ほとんどは `tests/e2e/fixture-site`（軽いサンプルを入れた小さなプランナーのサイト）に対して実行し、`tests/e2e/demo` が公開デモ全体を確認します |
+| `scripts` | `test-packed-init.mjs`（パックしたパッケージのエンドツーエンドのチェック）、`prepare-public.mjs`（許可リストに基づく公開デモの出力）、`check-docs-examples.mjs`（このドキュメントの JSON の例のチェック）、`demo-snapshot/`（本番サイトの巡回とデモのプロジェクトの生成） |
+| `docs` | 日本語のメンテナー向けノート: `architecture.md`、`deployment.md`、`release.md`、`demo-snapshot.md` |
+| `.github/workflows/ci.yml` | 検証とデプロイ |
+
+ルートの `package.json` はワークスペース `packages/*` と `apps/demo` を宣言し、Node.js 24 以降を必要とします。
+
+## ランタイムパッケージ
+
+`packages/zudo-website-planner` は意図的に 1 つのパッケージにしています。モデル、UI、ZFB 連携は、常に同じバージョンで動く必要があるからです。モジュールの境界は、代わりにサブパスのエクスポートで表しています。
+
+| ソースディレクトリ | ビルド先 | エクスポート | 内容 |
+| --- | --- | --- | --- |
+| `src/model` | `dist/model` | `./model` | 型、`validateProject`、解析とシリアライズ、バージョン 1 からの変換、ページの編集、プロパティ定義の変更、changes-v1 |
+| `src/config` | `dist/config` | `./config` | `planner.config.json` の型と正規化 |
+| `src/app` | `dist/app` | `./app`, `./page` | クライアントのアイランド `PlannerApp` と、サーバーレンダリングされる `PlannerHead`、`PlannerBoot`、`PlannerLoading` |
+| `src/zfb` | `dist/zfb` | `./preset` | `plannerPreset()`、ZFB プラグイン、ローカル編集 API とファイルストア |
+| `src/cli` | `dist/cli` | `bin: zudo-website-planner` | `validate` と `icons` コマンド |
+| `styles` | （そのまま） | `./styles.css` | CSS のエントリー `planner.css` と、領域ごとのスタイルシート |
+| `schema` | （そのまま） | `./schema/sitemap.schema.json` | バージョン 2 の構造を定義した JSON Schema |
+| `test` | | | Vitest の単体テストとフィクスチャ |
+
+ビルドは `tsc` で `dist/` に出力するだけです。プロジェクトがこれらのエクスポートをどう使うかは、[ランタイムパッケージのエクスポートと ZFB 連携](../reference/runtime-exports.mdx)を参照してください。
+
+## イニシャライザーのパッケージ
+
+`packages/create-zudo-website-planner` には次のものが含まれます。
+
+- `bin/create.js` と `bin/init.js`: 引数の解析、`minimal` と `zzmod` のサンプル、競合の検出、新しいプロジェクトが受け取る `package.json`。`bin/init.js` の `RUNTIME_VERSION` はランタイムパッケージのバージョンと一致している必要があり、テストでこれを強制しています。
+- `template/`: 新しいプロジェクトが受け取るファイル。`AGENTS.md`、`CLAUDE.md`、`.agents/skills/plan-sitemap/SKILL.md`、`docs/`（データ形式、作成ガイド、アイコン ID、変更の適用手順）、`schema/`、`pages/index.tsx`、`zfb.config.ts`、サンプルデータを含みます。`template/_variants/zzmod/` には、`zzmod` サンプルで基本テンプレートを置き換えたり拡張したりするファイルがあります。npm はパッケージから `.gitignore` ファイルを除外するため、`_gitignore` はコピー時に `.gitignore` へ名前が変わります。
+- `test/`: イニシャライザーとテンプレートの Vitest テスト。
+
+利用者から見た動作は[イニシャライザーの動作](../reference/initializer.mdx)で説明しています。
+
+## デモアプリ
+
+`apps/demo` は、生成したプロジェクトとまったく同じようにつながっています。`zfb.config.ts` が `plannerPreset()` を適用し、`pages/index.tsx` がプランナーを表示し、`planner.config.json` には 3 つのプロジェクト、`planner/sitemap.json`（「Takazudo Modular / 日本語」、既定）、`planner/sitemap-en.json`（「Takazudo Modular / English」）、`planner/guides.json`（「Takazudo Modular / ガイド」）が登録されています。2 つのサイトのプロジェクトは、本番サイトの公開ページのスナップショットとしてコミットされている `snapshot/inventory.json` から、`scripts/demo-snapshot/` が生成します。`snapshot/coverage.md` には、収録した範囲と除外したものがまとめられています。[デモのデータを更新する](./local-development.mdx)を参照してください。`wrangler.jsonc` は、デモを配信する Cloudflare Worker の設定です。`@takazudo/zudo-website-planner` への依存はワークスペースのパッケージに解決されるので、デモは常に `packages/` のコードで動きます。
+
+## ドキュメントアプリ
+
+`apps/docs` は zudo-doc のサイトです。英語のページは `src/content/docs/` に、日本語のページは同じファイル名で `src/content/docs-ja/` にあります。Node.js 26 が必要で、`apps/docs` の中で独自に `npm ci` を実行してインストールします。[ローカル開発](./local-development.mdx)を参照してください。
+
+## リリースの状況
+
+どちらのパッケージもリポジトリ上ではバージョン `0.1.0` で、npm には**まだ公開されていません**。公開されるまでは、リポジトリのチェックアウトを使うか、[インストール](../getting-started/installation.mdx)で説明しているように、パックした tarball から別のプロジェクトを作ってください。公開は手動の手順で、メンテナーの明示的な承認が必要です。CI が公開することはありません。手順は [docs/release.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/release.md) にあります。

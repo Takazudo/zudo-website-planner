@@ -1,0 +1,102 @@
+---
+title: CLI commands and options
+description: The zudo-website-planner command, its validate and icons subcommands, options, output streams and exit codes.
+sidebar_position: 8
+---
+
+The runtime package `@takazudo/zudo-website-planner` installs one command, `zudo-website-planner`. It has two subcommands: `validate` and `icons`. Output messages are in Japanese.
+
+In a project created by the initializer, the package scripts call it for you:
+
+| Script             | Runs                            |
+| ------------------ | ------------------------------- |
+| `npm run validate` | `zudo-website-planner validate` |
+| `npm run icons`    | `zudo-website-planner icons`    |
+
+Extra arguments go after `--`, for example `npm run validate -- planner/guides.json` or `npm run icons -- --json`. In this repository's checkout, after `npm run build:package`, you can also run `node packages/zudo-website-planner/dist/cli/index.js <command>`.
+
+## Synopsis
+
+```text
+zudo-website-planner validate [file...]
+zudo-website-planner icons [--family <name>] [--json]
+zudo-website-planner --help | -h | help
+zudo-website-planner --version | -v
+```
+
+## validate
+
+Validates project files and reports every file's result.
+
+```sh
+npx zudo-website-planner validate
+npx zudo-website-planner validate planner/sitemap.json planner/guides.json
+```
+
+**Which files.** With file arguments, each argument is validated, resolved from the current directory. Without arguments, it reads `planner.config.json` in the current directory and validates every file in `projects`; without that file, it validates `planner/sitemap.json`. An invalid `planner.config.json` is reported as `✗ planner.config.json: <message>` with exit code 1, and no project is checked. File arguments skip `planner.config.json` entirely.
+
+**What it checks.** For each file: that it can be read, that it is JSON, that no object repeats a key, that it is not version 1 data, and then every rule in [Validation rules, errors and limits](./validation.mdx). It keeps going after a failing file, so one run reports all files.
+
+**Output.** A passing file prints one line to standard output with its page count and maximum depth:
+
+```text
+✓ planner/sitemap.json: 8ページ、最大3階層。検証を通りました。
+```
+
+("8 pages, at most 3 levels. Passed validation.")
+
+A failing file prints its name and each error to standard error, followed by a summary:
+
+```text
+✗ planner/sitemap.json
+  - path が重複しています → /about/（場所: root.children[0]、root.children[2]）
+1件中1件のファイルにエラーがあります。
+```
+
+("1 of 1 files has errors.") Other errors you may see per file: `ファイルが見つかりません。` (file not found), `ファイルを読めません（<code>）。` (cannot read the file), `JSON として読めません: <parser message>` (not valid JSON).
+
+**There is no `--json` option for `validate`.** The command accepts no options besides `--help`; any other option, such as `--json`, fails with `✗ Unknown option '--json'. ...` and exit code 1. Scripts should use the exit code and, if needed, the text on standard error.
+
+## icons
+
+Lists the node icon IDs that the `icon` field accepts.
+
+```sh
+npx zudo-website-planner icons
+npx zudo-website-planner icons --family solid --json
+```
+
+| Option            | Meaning                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--family <name>` | zudo-icons family to list. Defaults to `icons.family` from `planner.config.json` in the current directory, or `rounded`.    |
+| `--json`          | Print a JSON array of `{ "id", "ja", "en" }` objects to standard output instead of the text list.                         |
+
+The text list prints one `id  日本語 / English` line per icon to standard output and a count line, `240件（rounded）。icon には左端の ID を指定します。` ("240 icons (rounded). Use the ID at the left for icon."), to standard error. With `--json`, nothing else is printed.
+
+An unknown family fails with `✗ zudo-icons に <name> というファミリーはありません。` ("zudo-icons has no family named ...") and exit code 1. Positional arguments and unknown options are errors. See [Icon families and IDs](./icons.mdx).
+
+## Help and version
+
+- `zudo-website-planner --help`, `-h` or `help` prints the usage and exits with 0. `--help` after a subcommand does the same.
+- Running the command with no arguments prints the usage and exits with 1.
+- `--version` or `-v` prints the package version, for example `0.1.0`.
+- An unknown subcommand prints `不明なコマンドです: <name>` ("unknown command") and exits with 1.
+
+## Exit codes
+
+| Code | Meaning                                                                                                    |
+| ---- | ---------------------------------------------------------------------------------------------------------- |
+| `0`  | Success: every file passed, the icon list was printed, or help / version was shown on request.             |
+| `1`  | At least one file failed, `planner.config.json` is invalid, an option or command is unknown, the family does not exist, or no command was given. |
+
+## Using it from an AI agent or CI
+
+- Run `npm run validate` after every change to a project file and before reporting the work as done. Report the page count from the `✓` line.
+- In CI, `npm run validate` fails the job on any invalid project because of the exit code.
+- To give an agent the allowed icon IDs, use `npm run icons -- --json` or the initializer's `docs/icon-ids.json`.
+
+## Related pages
+
+- [Validation rules, errors and limits](./validation.mdx)
+- [Icon families and IDs](./icons.mdx)
+- [planner.config.json](./planner-config.mdx)

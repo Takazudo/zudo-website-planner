@@ -1,0 +1,138 @@
+---
+title: プロパティでデザインと実装の状況を追跡する
+description: デザインと実装のステータスを select プロパティとして定義して安全に導入し、プランナーで更新しながら、AI エージェントに進捗をまとめさせます。
+sidebar_position: 4
+---
+
+## 目的
+
+ページごとに、デザインと実装がどこまで進んだか、そしてページの担当者が誰かを、バリデーターで確認できる値として記録します。チームのメンバーはプランナーで値を更新し、AI エージェントは JSON から進捗のまとめを作ります。
+
+例として、[ページの仕様を記録する](./page-specs-for-developers.mdx)の架空の Tallyboard マーケティングサイトを引き続き使います。
+
+## ステップ 1: プロパティを定義する
+
+すべての値が決まった一覧から選ばれるように、`select` プロパティを使います。
+
+```json title="planner/sitemap.json (settings excerpt)"
+{
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "designStatus", "label": "Design", "type": "select", "options": ["Not started", "In progress", "In review", "Approved"] },
+      { "key": "buildStatus", "label": "Build", "type": "select", "options": ["Not started", "In progress", "Done"] },
+      { "key": "owner", "label": "Owner", "type": "text" }
+    ]
+  }
+}
+```
+
+これらの定義は、プランナーの「プロパティ設定」ダイアログで自分で追加することも、エージェントに頼むこともできます。ダイアログは、「編集」モードでページ詳細パネルの「プロパティ」セクションにある歯車ボタンから開きます。キーは変わらない識別子で、ラベルは表示名にすぎません。そのため、後で `Build` の名前を変えても、どのページにも手を入れる必要はありません。
+
+:::note
+プロパティ設定ダイアログでは、キーを変えると既存の値が新しいキーへ移り、定義を削除してもページ上の値は残ります。`allowUnknown: false` の場合、残った値は削除するまで検証に失敗します。
+:::
+
+## ステップ 2: 値を埋めてから必須にする
+
+`required: true` はルートを含むすべてのページに適用され、1 つのページでも値がなければバリデーターはファイル全体を拒否します。次の順序で導入してください。
+
+1. `required` なしでプロパティを定義する。
+2. すべてのページに値を入れる。
+3. `required: true` を設定する。
+
+```text title="Prompt"
+AGENTS.md を読んでください。planner/sitemap.json のすべてのページに
+designStatus と buildStatus が必要です。タスク管理ツールのエクスポート
+（docs/status.csv）にある事実を使い、エクスポートに出てこないページには
+"Not started" を設定してください。ほかのフィールドは変更しないでください。
+すべてのページに両方の値が入ったら、両方の定義に required: true を設定して
+ください。npm run validate を実行し、ステータスごとの件数を報告してください。
+```
+
+## ステップ 3: プロジェクトの進行に合わせてステータスを更新する
+
+- **ローカル編集（`npm run dev`）**: ページ詳細パネルで値を変更します。プランナーはすぐに `planner/sitemap.json` に保存します。
+- **公開したレビュー用のコピー**: レビュー担当者は「編集」に切り替えて値を変更し、「AI に渡す変更をコピー」を使えます。コピーされる変更 JSON には、変更された各ページの `props` 配列全体が、変更前と変更後の両方で入ります。
+
+```json title="Copied changes (shortened)"
+{
+  "format": "zudo-website-planner/changes-v1",
+  "project": "Tallyboard marketing site",
+  "pages": [
+    {
+      "id": "pricing",
+      "path": "/pricing/",
+      "before": {
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+          { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] },
+          { "key": "designStatus", "value": "In progress" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Growth team" }
+        ]
+      },
+      "after": {
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+          { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] },
+          { "key": "designStatus", "value": "In review" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Growth team" }
+        ]
+      }
+    }
+  ]
+}
+```
+
+レビュー担当者が定義も編集した場合（たとえば `buildStatus` に `Blocked` という選択肢を追加した場合）、JSON には `projectChanges` のエントリーが加わり、変更前と変更後の `settings` オブジェクト全体が入ります。これらの変更の適用については[レビュー担当者の変更を受け取る](./apply-reviewer-changes.mdx)で説明しています。
+
+## ステップ 4: 進捗のまとめを得る
+
+プランナーの検索が対象にするのはタイトル、ラベル、パスで、キャンバスもプロパティでノードを色分けしないため、ステータスのダッシュボードにはなりません。代わりにエージェントに頼むか、小さなスクリプトを自分で実行してください。
+
+```text title="Prompt"
+planner/sitemap.json を読んでください。buildStatus ごとにページをまとめて
+タイトルとパスを一覧にし、designStatus が "Approved" ではないのに buildStatus が
+"In progress" になっているページも一覧にしてください。ファイルは編集しないでください。
+```
+
+プロジェクトのルートで実行できる、依存関係のないチェック:
+
+```sh
+node -e '
+const p = JSON.parse(require("fs").readFileSync("planner/sitemap.json", "utf8"));
+const tally = {};
+const walk = (n) => {
+  const v = n.props?.find((x) => x.key === "buildStatus")?.value ?? "(unset)";
+  (tally[v] ??= []).push(n.id);
+  n.children?.forEach(walk);
+};
+walk(p.root);
+console.log(tally);'
+```
+
+例のファイルでは次のように表示されます。
+
+```text
+{
+  'In progress': [ 'home', 'blog-post' ],
+  'Not started': [ 'features', 'pricing', 'signup' ],
+  Done: [ 'blog' ]
+}
+```
+
+## 確認
+
+- `npm run validate` に通ること。`allowUnknown: false` と `select` 型の組み合わせでは、選択肢にない値はプロパティのラベルと型を示すメッセージで失敗します。たとえば `Features (features) — Build の値を確認してください（選択肢）。（場所: root.children[0]）` です。
+- プランナーでいくつかのページを開き、プロパティの一覧に値がラベル付きで表示されることを確認します。
+- レビュー担当者の変更を適用した後は、もう一度まとめを実行して比べます。
+
+## 関連ページ
+
+- [カスタムプロパティとプロパティ定義](../guides/custom-properties.mdx)
+- [プロパティ定義と値の型](../reference/property-definitions.mdx)
+- [変更 JSON の形式](../reference/changes-json.mdx)

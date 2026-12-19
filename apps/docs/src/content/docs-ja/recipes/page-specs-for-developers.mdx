@@ -1,0 +1,213 @@
+---
+title: 開発チーム向けにページの仕様を記録する
+description: Markdown のノートと型付きのプロパティを使い、プランナーの各ページを、開発者が読めてエージェントが確認できる仕様書としても機能させます。
+sidebar_position: 3
+---
+
+## 目的
+
+各ページに何が必要か（セクション、データソース、振る舞い、受け入れ条件、プロトタイプへのリンク）を、開発者が 1 か所で調べられるようにします。サイトマップ JSON が信頼できる唯一の情報源で、プランナーはそれを読むための画面、AI エージェントは仕様を書き込んで保守する役です。
+
+例として、架空の SaaS 製品 Tallyboard のマーケティングサイトを使います。
+
+## 自由記述とプロパティを分ける
+
+| 情報 | 置き場所 | 理由 |
+| --- | --- | --- |
+| セクション、振る舞い、受け入れ条件、未解決の疑問 | `body`（Markdown） | 自由形式で読みやすく、見出し、リスト、チェックリスト、表、コードが使える |
+| テンプレート、データソース、計測イベント、プロトタイプのリンク | `settings` で定義した `props` | どのページでも同じキーと型になるため、値を比較・検証できる |
+
+`url` 型のプロパティ（プロトタイプのリンクなど）は、新しいタブで開くリンクとして表示されます。プランナーがリンク先を取得したり埋め込んだりすることはありません。`body` で表示できるものについては [Markdown のサポート](../reference/markdown-support.mdx)を参照してください。HTML はテキストとして表示され、外部の画像は読み込まれません。
+
+## エージェントへのプロンプト
+
+```text title="Prompt"
+AGENTS.md と .agents/skills/plan-sitemap/SKILL.md を読んでください。
+
+planner/sitemap.json（プロジェクト "Tallyboard marketing site"）を更新し、
+各ページが開発用の仕様書として機能するようにしてください。
+
+1. settings.allowUnknown を false にし、次のものを定義してください:
+   template (select: home, landing, listing, article, form; 必須),
+   prototypeUrl (url), dataSource (text), analyticsEvents (json)。
+   既存の定義とそのキーは残してください。
+2. すべてのページについて、該当する場合は次の見出しを使って "body" を
+   Markdown で書いてください: Purpose, Sections, Behaviour,
+   Acceptance criteria（"- [ ]" のチェックリストで）, Open questions。
+3. すべてのページに template を入れてください。dataSource と analyticsEvents は、
+   docs/brief.md の概要に書かれている場合だけ入れ、推測しないでください。
+4. id、パス、children の順序、関係のないフィールドは変更しないでください。
+
+npm run validate を実行し、まだ未解決の疑問が残っているページを報告してください。
+```
+
+`docs/brief.md` は、プロジェクトの概要が実際にある場所に置き換えてください。プロジェクト内のファイル、貼り付けたテキスト、エージェントが読める設計資料などです。
+
+## 入力
+
+- 既存のサイトマップ（構成はすでに合意済み）。
+- 仕様の根拠となる事実が書かれた、製品またはプロジェクトの概要。
+
+## 期待される出力
+
+ページノードは短い仕様書のように読めます。
+
+```json title="planner/sitemap.json (one page)"
+{
+  "id": "pricing",
+  "title": "Pricing",
+  "path": "/pricing/",
+  "icon": "credit-card",
+  "body": "## Content\n\n| Plan | Monthly | Seats |\n| --- | --- | --- |\n| Starter | from the billing API | 3 |\n| Team | from the billing API | 20 |\n\n## Rules\n\n- Prices are never hard-coded; read them at build time.\n- Monthly/annual toggle defaults to annual.",
+  "props": [
+    { "key": "template", "value": "landing" },
+    { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+    { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] }
+  ]
+}
+```
+
+ルートページには受け入れ条件がチェックリストとして入ります。
+
+```json title="planner/sitemap.json (root body)"
+"body": "## Purpose\n\nExplain the product in one screen and send visitors to the free trial.\n\n## Sections\n\n1. Hero: headline, sub-copy, \"Start free trial\" button\n2. Logo strip (max 6 logos)\n3. Three feature cards linking to `/features/`\n4. Pricing teaser linking to `/pricing/`\n\n## Acceptance criteria\n\n- [ ] Trial button is visible without scrolling at 375 px width\n- [ ] Page weight under 500 KB on first load"
+```
+
+テンプレートページ（ブログ記事のように、多くの URL を代表する 1 つのページ）には、代表のパスとノートを付けます。たとえば `"path": "/blog/post/"` とし、`body` に「Real URLs are `/blog/<slug>/`」と書きます。パスは一意で `/` で始まる必要がありますが、実際のサーバーに存在している必要はありません。
+
+<Details title="完全なファイルの例（6 ページ、検証済み）">
+
+```json title="planner/sitemap.json"
+{
+  "version": 2,
+  "name": "Tallyboard marketing site",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "template", "label": "Template", "type": "select", "options": ["home", "landing", "listing", "article", "form"], "required": true },
+      { "key": "prototypeUrl", "label": "Prototype URL", "type": "url" },
+      { "key": "dataSource", "label": "Data source", "type": "text" },
+      { "key": "analyticsEvents", "label": "Analytics events", "type": "json" },
+      { "key": "designStatus", "label": "Design", "type": "select", "options": ["Not started", "In progress", "In review", "Approved"] },
+      { "key": "buildStatus", "label": "Build", "type": "select", "options": ["Not started", "In progress", "Done"] },
+      { "key": "owner", "label": "Owner", "type": "text" }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Tallyboard: shared dashboards for small teams",
+    "label": "Home",
+    "path": "/",
+    "icon": "home",
+    "body": "## Purpose\n\nExplain the product in one screen and send visitors to the free trial.\n\n## Sections\n\n1. Hero: headline, sub-copy, \"Start free trial\" button\n2. Logo strip (max 6 logos)\n3. Three feature cards linking to `/features/`\n4. Pricing teaser linking to `/pricing/`\n\n## Acceptance criteria\n\n- [ ] Trial button is visible without scrolling at 375 px width\n- [ ] Page weight under 500 KB on first load",
+    "props": [
+      { "key": "template", "value": "home" },
+      { "key": "prototypeUrl", "value": "https://prototype.tallyboard.example/" },
+      { "key": "analyticsEvents", "value": ["cta_trial_click", "pricing_teaser_click"] },
+      { "key": "designStatus", "value": "Approved" },
+      { "key": "buildStatus", "value": "In progress" },
+      { "key": "owner", "value": "Web team" }
+    ],
+    "children": [
+      {
+        "id": "features",
+        "title": "Features",
+        "path": "/features/",
+        "icon": "sparkles",
+        "body": "Landing page with one section per feature. Anchor links in a sticky sub-navigation.",
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "designStatus", "value": "In review" },
+          { "key": "buildStatus", "value": "Not started" }
+        ]
+      },
+      {
+        "id": "pricing",
+        "title": "Pricing",
+        "path": "/pricing/",
+        "icon": "credit-card",
+        "body": "## Content\n\n| Plan | Monthly | Seats |\n| --- | --- | --- |\n| Starter | from the billing API | 3 |\n| Team | from the billing API | 20 |\n\n## Rules\n\n- Prices are never hard-coded; read them at build time.\n- Monthly/annual toggle defaults to annual.",
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+          { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] },
+          { "key": "designStatus", "value": "In progress" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Growth team" }
+        ]
+      },
+      {
+        "id": "blog",
+        "title": "Blog",
+        "path": "/blog/",
+        "icon": "newspaper",
+        "props": [
+          { "key": "template", "value": "listing" },
+          { "key": "dataSource", "value": "CMS collection: posts" },
+          { "key": "designStatus", "value": "Approved" },
+          { "key": "buildStatus", "value": "Done" }
+        ],
+        "children": [
+          {
+            "id": "blog-post",
+            "title": "Blog post (template)",
+            "label": "Post",
+            "path": "/blog/post/",
+            "body": "Article template. Real URLs are `/blog/<slug>/`. Shows author, date, reading time and two related posts.",
+            "props": [
+              { "key": "template", "value": "article" },
+              { "key": "dataSource", "value": "CMS collection: posts" },
+              { "key": "designStatus", "value": "Approved" },
+              { "key": "buildStatus", "value": "In progress" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "signup",
+        "title": "Start your free trial",
+        "label": "Sign up",
+        "path": "/signup/",
+        "icon": "user-plus",
+        "body": "## Fields\n\n- Work email (required)\n- Team name (required)\n\n## Behaviour\n\n- On success, redirect to the app onboarding.\n- Errors are shown inline under each field.",
+        "props": [
+          { "key": "template", "value": "form" },
+          { "key": "analyticsEvents", "value": ["signup_submit", "signup_error"] },
+          { "key": "designStatus", "value": "In review" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Web team" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+このファイルには、[デザインと実装の状況を追跡する](./track-status-with-properties.mdx)で使うステータスのプロパティも含まれています。
+
+</Details>
+
+## 確認
+
+1. `npm run validate` を実行します。`template` は必須で `allowUnknown` は `false` なので、テンプレートのないページやキーを打ち間違えたページは失敗します。
+
+   ```text
+   ✗ planner/sitemap.json
+     - Features (features) — Template は必須です。（場所: root.children[0]）
+   1件中1件のファイルにエラーがあります。
+   ```
+
+   メッセージには、ページ、プロパティのラベル（「Template は必須です」）、ページの JSON 上の場所が示されます。すべてのルールは[検証ルール](../reference/validation.mdx)を参照してください。
+
+2. プランナーでツリーのページを選び、「ページ詳細」パネルを読みます。表示された Markdown、プロパティの一覧、プロトタイプのリンクがあります。[ページ詳細のドッキングとフローティング](../guides/page-details-layouts.mdx)で説明しているように、読む間はパネルをドッキングするか、キャンバスの横にフローティングさせておけます。
+
+3. プロジェクトを動かさない開発者とも仕様を共有できます。静的なプランナーをビルドし（`npm run build`）、`dist/` をホストしてください。[静的なレビュー用サイトを用意する](./client-review-site.mdx)を参照してください。
+
+:::warning
+`body` や `props` に、秘密情報、認証情報、顧客の非公開データを入れないでください。静的ビルドはプロジェクトのデータ全体をページに埋め込みます。
+:::
+
+## 関連ページ
+
+- [Markdown の仕様とノート](../guides/markdown-notes.mdx)
+- [カスタムプロパティとプロパティ定義](../guides/custom-properties.mdx)

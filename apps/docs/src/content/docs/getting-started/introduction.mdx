@@ -1,0 +1,43 @@
+---
+title: What is zudo-website-planner?
+description: A static website planner where AI agents write the sitemap data and people review the structure, page notes and properties visually.
+sidebar_position: 1
+---
+
+zudo-website-planner is a tool for planning the structure of a website. An AI coding agent investigates a site or a brief and writes the plan as structured JSON. You open that JSON in the planner to see the hierarchy as a tree and a sitemap canvas, read each page's specification, and adjust notes and properties until the plan is right.
+
+![The planner showing the live demo's Takazudo Modular site: the site tree on the left and the sitemap canvas on the right, folded to the first level with three branches unfolded](/img/screenshots/overview.webp)
+
+## What you get
+
+- **A site tree and a sitemap canvas.** The same page hierarchy is shown as a searchable tree 「サイトツリー」 (Site tree) and as a zoomable map with horizontal 「横型」 or vertical 「縦型」 layout.
+- **Page details.** Every page has a title, URL path, optional icon, a Markdown note 「ノート」 (Note) for free-form specification, and typed properties 「プロパティ」 (Properties) such as page type, status or a prototype URL.
+- **Two kinds of environment.** On your own machine (`npm run dev`) the planner edits the project files directly. A static build (`npm run build`) is a read-only review site that you can host anywhere.
+- **A hand-off format for AI.** Edits made in a static build stay in the browser tab. The planner can copy them as a changes JSON document with instructions, which you give to an AI agent so it can apply them to the source files.
+- **Files an agent can work with.** A new project contains `AGENTS.md`, a `plan-sitemap` skill, the JSON Schema, the list of valid icon IDs, and a `validate` command.
+
+## How the pieces fit together
+
+The sitemap is plain JSON (`version: 2`) in your project, for example `planner/sitemap.json`. That file is the single source of truth: the planner reads it, and in local edit mode (`npm run dev`) writes your edits back to the same file. The usual loop looks like this:
+
+1. Ask an AI agent to investigate a website or a brief.
+2. The agent writes structured sitemap data and runs `npm run validate`.
+3. You open the planner and inspect the hierarchy.
+4. You review individual page specifications and properties.
+5. You refine notes and decisions, locally or in a shared static build.
+6. Changes made in a static build are copied back to the AI agent.
+7. The agent applies them and validates the updated source data.
+
+## What it is not
+
+zudo-website-planner has no server-side component beyond the local development server. It does not crawl websites by itself, does not call an AI service, does not store anything in the cloud, and has no collaboration backend. Copied changes are applied only when you hand them to an agent (or apply them yourself). The AI work happens in whichever agent you already use, such as Claude Code or Codex, reading the files in your project.
+
+## Built with
+
+The planner is a static site built with [ZFB](https://www.npmjs.com/package/@takazudo/zfb), zudo-react and zudo-wind. Icons come from zudo-icons, and the Markdown editor is zudo-editor (CodeMirror). The source is on [GitHub](https://github.com/Takazudo/zudo-website-planner) under the MIT license.
+
+## Next steps
+
+- [When and why to use it](./why-use-it.mdx)
+- [Installation and prerequisites](./installation.mdx)
+- [Explore the live demo](./live-demo.mdx)

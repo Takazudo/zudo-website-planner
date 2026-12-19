@@ -1,0 +1,90 @@
+---
+title: Your first project
+description: Create a separate planner project with the minimal or the Takazudo Modular sample, using locally packed tarballs until the packages are published.
+sidebar_position: 4
+---
+
+A planner project is a small ZFB site with your sitemap JSON, an app configuration and instructions for AI agents. The initializer package (`@takazudo/create-zudo-website-planner`) creates it from a template.
+
+## Choose a sample
+
+The initializer takes `--sample minimal` (the default) or `--sample zzmod`.
+
+| Sample    | What you get                                                                                                                                      | Use it when                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `minimal` | One project, `planner/sitemap.json`: a small example site named 「サンプルサイト」 (8 pages) with page type, status, prototype URL and owner properties. | You are starting your own plan and want little to delete. |
+| `zzmod`   | Two projects: the public Takazudo Modular sample in `planner/sitemap.json` (25 pages) and its guide series in `planner/guides.json` (10 pages).  | You want a realistic example, or want to try multiple projects. |
+
+Both samples are meant to be replaced. When an agent creates a new plan, the bundled skill tells it to replace the template's sample data.
+
+## Create a project today (packed tarballs)
+
+Because the packages are not published yet, pack them from a checkout and run the initializer from the tarball. This is the same path that `npm run test:packed-init` exercises in the repository.
+
+```sh title="In the repository checkout"
+git clone https://github.com/Takazudo/zudo-website-planner.git
+cd zudo-website-planner
+npm ci
+npm run build:package
+mkdir -p /tmp/zwp-packs
+npm pack --pack-destination /tmp/zwp-packs \
+  -w @takazudo/zudo-website-planner \
+  -w @takazudo/create-zudo-website-planner
+```
+
+This produces `takazudo-zudo-website-planner-0.1.0.tgz` (the runtime) and `takazudo-create-zudo-website-planner-0.1.0.tgz` (the initializer). Then create the project **outside** the repository:
+
+```sh title="In a directory outside the repository"
+npm exec --yes --package=/tmp/zwp-packs/takazudo-create-zudo-website-planner-0.1.0.tgz \
+  -- create-zudo-website-planner my-plan --sample zzmod
+cd my-plan
+npm install /tmp/zwp-packs/takazudo-zudo-website-planner-0.1.0.tgz
+npm run validate
+npm run dev
+```
+
+Installing the runtime tarball replaces the `0.1.0` dependency that the initializer wrote with a `file:` reference to the tarball; `@takazudo/zfb` and the other dependencies come from npm as usual. Omit `--sample zzmod` for the minimal sample.
+
+`npm run dev` serves the planner at **http://127.0.0.1:3000/** in local edit mode.
+
+:::note[After publication]
+Once the packages are on npm, the equivalent is `npm create @takazudo/zudo-website-planner@latest my-plan -- --sample zzmod`, followed by a plain `npm install`.
+:::
+
+## What the initializer does
+
+- Creates the target directory (default `zudo-website-planner`) and writes the template files.
+- **Never overwrites or deletes anything.** If any file it would write already exists, it stops before writing and lists the conflicts. `--force` writes only the files that are missing and leaves existing ones alone.
+- Writes a `package.json` with the scripts below. If a `package.json` already exists, it is kept and the initializer prints the scripts and dependencies to add.
+
+Run `create-zudo-website-planner --help` for the options. The details are in the [initializer reference](../reference/initializer.mdx).
+
+## What is in the project
+
+| Path                                 | Purpose                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `planner/sitemap.json`               | The sitemap, the source of truth. The `zzmod` sample also has `planner/guides.json`.                 |
+| `planner.config.json`                | App settings: edit permission, initial modes, icons, editor defaults and the project list. See [planner.config.json](../reference/planner-config.mdx). |
+| `AGENTS.md`, `CLAUDE.md`             | Instructions for AI agents. `CLAUDE.md` only imports `AGENTS.md`.                                    |
+| `.agents/skills/plan-sitemap/`       | A skill describing how to create or update the sitemap and how to apply changes JSON.                |
+| `docs/`                              | `node-spec.md` (data rules), `authoring.md` (how to write a plan), `icon-ids.json`, `applying-changes.md`. |
+| `schema/sitemap.schema.json`         | JSON Schema for editor completion.                                                                   |
+| `pages/`, `styles/`, `zfb.config.ts` | The ZFB page and configuration. Normally left unchanged.                                             |
+
+## Project scripts
+
+| Command            | What it does                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `npm run dev`      | Local planner on `127.0.0.1`; edits are saved to the project files.                              |
+| `npm run build`    | Static, read-only planner in `dist/`, without the editing API.                                   |
+| `npm run preview`  | Serves the `dist/` output locally.                                                               |
+| `npm run validate` | Validates every project listed in `planner.config.json`, or the files you pass.                  |
+| `npm run icons`    | Lists the icon IDs you can use; `npm run icons -- --json` prints JSON.                           |
+
+The commands are described in the [CLI reference](../reference/cli.mdx).
+
+## Next steps
+
+- Replace the sample with your own plan: [Preparing a sitemap with an AI agent](../guides/prepare-sitemap-with-ai.mdx).
+- Learn the planner screen: [Exploring the site tree and sitemap canvas](../guides/site-tree-and-canvas.mdx).
+- Share it: [Sharing a static planner](../guides/share-static-planner.mdx).

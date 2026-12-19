@@ -1,0 +1,81 @@
+---
+title: テストと検証
+description: CI が変更のたびに実行するチェックを、整形と型チェックから、単体テスト、フィクスチャのサイトと公開デモ全体に対する Playwright のエンドツーエンドテスト、パックしたイニシャライザーのテストまで説明します。
+sidebar_position: 4
+---
+
+CI（`.github/workflows/ci.yml` のジョブ `verify`）は、ローカルでも実行できるのと同じコマンドを、Node.js 24 で次の順に実行します。
+
+```sh
+npm ci
+npm run format:check
+npm run typecheck
+npm test
+npm run build:public
+npm run check:docs-examples
+npx playwright install --with-deps chromium
+npm run test:e2e
+npm run test:packed-init
+```
+
+また、デモの Wrangler の設定を、認証情報なしでドライランします。別のジョブ `verify-docs` が、Node.js 26 でこのドキュメントサイトをビルドし、出力を確認します。プルリクエストを作る前に、少なくとも `format:check`、`typecheck`、`npm test` を実行してください。UI、ZFB 連携、ローカル API に手を入れた場合は、エンドツーエンドテストも実行してください。
+
+## 整形
+
+Prettier 3 を `printWidth: 140` で使っています（`.prettierrc.json`）。`npm run format` はファイルを修正し、`npm run format:check` は差分が 1 つでもあれば失敗します。`.prettierignore` は、ビルドの出力、テストのフィクスチャ、プランナーのサンプルデータ（`**/planner/*.json`）、ドキュメントのコンテンツを除外しています。
+
+## 型チェック
+
+`npm run typecheck` は、ランタイムパッケージに対して `tsc --noEmit` を、Playwright のテストに対して `tsc -p tests/e2e/tsconfig.json` を実行します。
+
+## 単体テスト
+
+`npm test` は両方のパッケージで Vitest を実行します。
+
+- `packages/zudo-website-planner/test`: モデル（検証、JSON Schema との一致、シリアライズ、変更セット、編集、プロパティのキー、リベース）、CLI、ローカル API と永続化、公開レビューのデータ、XSS のケースを含む Markdown の表示、マップのレイアウトとカメラ、ツリーの検索、フォーカスした枝、最初の折りたたみ状態、詳細パネルの位置・サイズ、エディターの設定。フィクスチャは `test/fixtures` にあります。
+- `packages/zudo-website-planner/test/public-demo.test.ts`: `apps/demo` にある公開デモ全体のデータ。3 つのプロジェクトの順序と名前、検証の上限、アイコンがすべて zudo-icons の rounded の ID であること、スナップショットの sitemap.xml にある URL がすべて `sourceUrl` 付きで表されていること、文書化した入れ子の構成、以前の厳選版デモから引き継いだ id とノートを確認します。
+- `packages/create-zudo-website-planner/test`: イニシャライザー（引数、サンプル、競合の扱い、生成される `package.json`、ランタイムパッケージとのバージョンの一致）とテンプレート（すべてのサンプルがモデルで検証に通ること、設定が正規化できること、CLI がプロジェクトを受け付けること）。
+
+:::note
+イニシャライザーのテストは、`packages/create-zudo-website-planner/template/_variants/zzmod/planner/` の `zzmod` サンプルが 2 つのコピーとバイト単位で一致することを求めています。`sitemap.json` は `tests/e2e/fixture-site/planner/sitemap.json` と、`guides.json` は `apps/demo/planner/guides.json` と同じでなければなりません。軽いサンプルを変更したら、これらのコピーも変更してください。デモの日本語と英語のプロジェクトはサンプルとは連動していません。
+:::
+
+## エンドツーエンドテスト
+
+`npm run test:e2e` はランタイムパッケージをビルドし、Playwright を実行します（`playwright.config.ts`、テストは `tests/e2e`）。ブラウザーは `npx playwright install chromium` で一度インストールしておきます（CI では `--with-deps` を付けます）。
+
+ほとんどのテストは `tests/e2e/fixture-site/` に対して実行します。生成されるプロジェクトと同じ構成の小さなプランナーのサイトで、25 ページの軽い Takazudo Modular サンプルと 10 ページのガイドのサンプルが入っているので、アサーションが公開デモ全体のデータに左右されません。Playwright は 3 つのウェブサーバーを起動します。
+
+| プロジェクト | テスト | サーバー | 補足 |
+| --- | --- | --- | --- |
+| `published` | `tests/e2e/published/*.spec.ts` | `zfb preview` が 127.0.0.1:4311 で配信するフィクスチャのサイトの静的ビルド | 閲覧モード、タブ内の編集、マップ、ツリーのフォーカス、キーボード、ドッキングとフローティングの詳細、エディターの設定、モバイルのレイアウト |
+| `local` | `tests/e2e/local/*.spec.ts` | 127.0.0.1:4312 で動くフィクスチャのサイトの `zfb dev` | 編集モードと、実際のローカル API を通じた保存。すべてのテストが 1 つの開発サーバーを共有するため、ワーカー 1 つで実行 |
+| `demo` | `tests/e2e/demo/*.spec.ts` | `zfb preview` が 127.0.0.1:4314 で配信する `apps/demo` の本番ビルド | 公開デモ全体。プロジェクトメニューとページ数、大きなプロジェクトの第 1 階層のアウトライン、サイト全体の検索とブランチ内の検索、140 ページのブランチをカードが重ならずに展開できること、英語のプロジェクトへの切り替え |
+
+`local` プロジェクトは `tests/e2e/fixture-site/planner.config.json` と `tests/e2e/fixture-site/planner/*.json` を実際に編集します。グローバルセットアップは、これらのファイルにコミットしていない変更があると起動を拒否し、OS の一時ディレクトリにバックアップします。フィクスチャがローカルの各テストの前後でファイルを復元し、グローバルティアダウンは最後に復元したうえで、git がまだ変更を検出すれば失敗します。`allowEdit: false` のテストは、フィクスチャのサイトの一時的なコピーに対して、ポート 4313 で独自の開発サーバーを起動します。エンドツーエンドテストが `apps/demo` に書き込むことはありません。
+
+便利な実行例:
+
+```sh
+npx playwright test --project=published
+npx playwright test tests/e2e/local/saving.spec.ts
+```
+
+Playwright を直接呼び出すときは、先に `npm run build:package` を実行してください。通常は `test:e2e` がそれを代わりに行っているためです。CI の外では、Playwright はすでにそのポートで待ち受けているサーバーを再利用します。
+
+## パックしたイニシャライザーのテスト
+
+`npm run test:packed-init` は、利用者が実際にインストールするものを確認します。次の処理を行います。
+
+1. ランタイムパッケージをビルドし、`npm pack` で両パッケージをパックして、必要なファイルが各 tarball に含まれ、テストは含まれていないことを確認する。
+2. リポジトリの外の新しいディレクトリで、tarball からイニシャライザーを実行する。空でないディレクトリで拒否されるケースも含む。
+3. 生成されたプロジェクトにランタイムの tarball をインストールする。
+4. `npm run validate` を実行する。失敗しなければならない壊れたファイルのケースも含む。
+5. `npm run build` を実行して静的な出力を確認し、続いてそれをブラウザーで読み込んで、ローカル API へのリクエストが発生しないことを確認する（Playwright を読み込めない場合はスキップ）。
+6. `npm run dev` を起動し、ローカル API を通じて `planner/sitemap.json` を編集して、結果を検証する。
+
+生成されたプロジェクトでの `npm install` が ZFB などの依存関係を npm レジストリから取得するため、ネットワークへのアクセスが必要です。`-- --keep` を付けると、一時ディレクトリが確認用にディスクに残ります。
+
+## ドキュメントのビルド
+
+ドキュメントサイトは Node.js 26 で別にチェックします: `cd apps/docs && npm ci && npm run build`。ビルドは `--strict-broken` を使うので、内部リンクが切れていると失敗します。

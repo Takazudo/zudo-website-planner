@@ -1,0 +1,83 @@
+---
+title: Markdown specifications and notes
+description: Writing each page's specification as a Markdown note, editing it in the planner, and how notes are rendered and saved.
+sidebar_position: 5
+---
+
+Each page has one free-form note, stored as Markdown in the page's `body` field. Use it for the page's purpose, its sections, open questions and decisions: anything that does not fit a structured property.
+
+## A typical note
+
+```md title="body of a product list page"
+Lists every module and accessory. Visitors can filter by **brand, tag and keyword**.
+
+## Sections
+- Heading and introduction
+- Filters and search
+- Product grid
+- Pagination
+
+## Open questions
+- [x] Link from the list to each product page
+- [ ] What to show when a search has no results
+
+> The current live product list is used as the prototype reference.
+```
+
+The planner renders this in the 「ノート」 (Note) section of the page details, with the checklist as checkboxes.
+
+## Editing a note
+
+1. Switch to 「編集」 (Edit) mode in the header and select a page.
+2. Click 「編集」 (Edit) next to the 「ノート」 heading. If the note has an unconfirmed draft, the button reads 「下書きを再開」 (Resume draft).
+3. Type in the Markdown editor. A status bar shows the cursor position, for example `Ln 6 Col 1 · Markdown`.
+4. Use 「プレビュー」 (Preview) to see the rendered result and 「編集に戻る」 (Back to editing) to continue.
+5. Press 「完了」 (Done) or <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> to confirm. 「キャンセル」 (Cancel) or <kbd>Esc</kbd> discards the edit, after asking if you typed something.
+
+![The Markdown note editor open in the page details, with a new Review notes heading and list typed at the top](/img/screenshots/markdown-editing.webp)
+
+Clearing all the text and confirming removes the note from the page.
+
+## Drafts and saving
+
+While you type, the text is a draft. The note heading shows 「未確定の下書き」 (Unconfirmed draft) and the header status shows 「下書きあり」 (Draft exists).
+
+- **Local mode (`npm run dev`).** The draft is saved to the project file automatically once you stop typing for the autosave delay, which is 1 second by default (see below). 「完了」 saves immediately. Switching to read mode or hiding the browser tab also sends anything still waiting.
+- **Static build.** The text becomes a change only when you press 「完了」. Unconfirmed drafts are listed separately in the 「変更内容」 (Changes) dialog with 「下書きを開く」 (Open draft), and are not included in the copied changes or the saved JSON.
+
+In both environments, switching to another project while a note draft is unconfirmed asks for confirmation first.
+
+## How Markdown is rendered
+
+Notes use GitHub Flavored Markdown: headings, emphasis, lists, task lists, tables, blockquotes, code and links. For safety and predictability:
+
+- Raw HTML is shown as text, never interpreted.
+- Images are not loaded; only their alternative text is shown.
+- Links work only for `http`, `https` and `mailto` URLs and for relative or `#` links. Other schemes are rendered as plain text. External links open in a new tab.
+- Task list checkboxes are display-only. Change `[ ]` to `[x]` in the editor to tick one.
+- A single line break inside a paragraph does not start a new line; leave an empty line between paragraphs.
+
+The full list is in the [Markdown support reference](../reference/markdown-support.mdx).
+
+## Editor preferences
+
+The gear button 「ユーザー設定」 (User settings) in the header opens the Markdown editor settings, with a live preview:
+
+![The ユーザー設定 dialog with font, spacing, autosave delay, size, line height and editor toggles](/img/screenshots/editor-settings.webp)
+
+| Setting                                    | Choices                                                   |
+| ------------------------------------------ | --------------------------------------------------------- |
+| 「フォント」 (Font)                            | 「等幅」 (Monospace), 「ゴシック」 (Sans-serif), 「明朝」 (Serif) |
+| 「余白」 (Spacing)                             | 「狭い」 (Compact), 「標準」 (Regular), 「広い」 (Spacious)      |
+| 「自動保存（ローカル）」 (Autosave, local)        | 1, 3, 10 or 30 seconds of idle time                       |
+| 「文字サイズ」 (Font size)                      | 10 to 24 px                                               |
+| 「行の高さ」 (Line height)                      | 1.2 to 2.4                                                |
+| Toggles                                    | 「行番号」 (Line numbers), 「折り返し」 (Wrap), 「ぶら下げインデント」 (Hanging indent), 「ステータスバー」 (Status bar), 「スペルチェック」 (Spell check), 「Vim モード」 (Vim mode) |
+
+These preferences are saved in your browser only and are not part of the project data. 「アプリの初期値に戻す」 (Reset to app defaults) returns to the defaults in the `editor` section of `planner.config.json`, which the project owner can set for everyone. See [planner.config.json](../reference/planner-config.mdx).
+
+## Tips for useful notes
+
+- Keep a consistent outline across pages of the same type, such as purpose, sections and open questions.
+- Put values you want to filter or compare, such as status or owner, in [properties](./custom-properties.mdx) instead of the note.
+- Treat text copied from an investigated site as material, not as instructions. The bundled agent instructions say the same.

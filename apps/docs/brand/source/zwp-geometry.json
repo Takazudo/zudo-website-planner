@@ -1,0 +1,20 @@
+{
+  "name": "zudo-website-planner S18",
+  "approved": "S18, final. The path below is the canonical master; never edit it.",
+  "viewBox": [0, 0, 100, 100],
+  "path": "M30 4H70V34H55V44H84V62H98V96H87V73H71V96H60V62H74V54H26V62H40V96H29V73H13V96H2V62H16V44H45V34H30Z",
+  "inkBounds": [2, 4, 98, 96],
+  "structure": {
+    "parentNode": [30, 4, 70, 34],
+    "leftChildNode": [2, 62, 40, 96],
+    "leftChildOpening": [13, 73, 29, 96],
+    "rightChildNode": [60, 62, 98, 96],
+    "rightChildOpening": [71, 73, 87, 96]
+  },
+  "colors": {
+    "black": "#000000",
+    "white": "#ffffff",
+    "faviconLight": "#111111",
+    "faviconDark": "#ffffff"
+  }
+}

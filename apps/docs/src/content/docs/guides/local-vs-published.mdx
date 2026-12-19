@@ -1,0 +1,86 @@
+---
+title: Local editing versus published review
+description: The difference between the local development server, which saves edits to files, and a static build, which keeps edits in the browser tab, plus the settings that control both.
+sidebar_position: 9
+---
+
+The planner runs in one of two environments, and in one of two view modes. They are independent:
+
+- **Environment**: *local* when served by `npm run dev`, *published* when opened from the static output of `npm run build`.
+- **View mode**: 「閲覧」 (Read) or 「編集」 (Edit), switched in the header.
+
+## At a glance
+
+|                         | Local (`npm run dev`)                                   | Published (`npm run build` output)                        |
+| ----------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
+| Opens in                | `localMode` (default `edit`)                            | `publishedMode` (default `read`)                          |
+| Where edits go          | Written to the project JSON files                       | Kept in the browser tab only                              |
+| How edits leave         | Already in the files                                    | Copied as changes JSON for an AI agent, or saved as a JSON file |
+| Header status           | 「保存待ち」, 「保存中…」, 「ローカル保存済み」              | 「このタブのみ」, 「変更 N 件」                                |
+| Data source             | Read from the files through a local API when the page loads | Embedded in `index.html` at build time                  |
+| With `allowEdit: false` | No edit mode, and the local API refuses writes          | No edit mode                                              |
+
+In both environments, the planner edits notes, properties, icons and property definitions. Adding, removing or moving pages and changing a title or path happen in the JSON.
+
+## Settings in planner.config.json
+
+```json title="planner.config.json (defaults)"
+{
+  "allowEdit": true,
+  "localMode": "edit",
+  "publishedMode": "read"
+}
+```
+
+- `allowEdit` (`true` / `false`): whether edit mode exists at all. With `false`, the header shows a fixed 「閲覧」 label, and in local mode the API rejects writes even from a page that was opened while editing was allowed, because it re-reads the configuration on every request.
+- `localMode` (`"read"` / `"edit"`): the mode a fresh page opens in under `npm run dev`.
+- `publishedMode` (`"read"` / `"edit"`): the mode a fresh page opens in from a static build. Set it to `"edit"` if reviewers should land directly in edit mode.
+
+Anyone can still switch modes in the header while `allowEdit` is `true`. See [planner.config.json](../reference/planner-config.mdx).
+
+## Local editing
+
+`npm run dev` serves the planner on `127.0.0.1` with a small editing API under `/__zwp/api` that exists only in the development server.
+
+### When edits are saved
+
+| Edit                                      | When it is written                                            |
+| ----------------------------------------- | ------------------------------------------------------------- |
+| Icon                                      | Immediately.                                                   |
+| Property definitions (「プロパティ設定」)      | Immediately.                                                   |
+| Note, after 「完了」 (Done)                   | Immediately.                                                   |
+| Note, while typing                        | After the autosave delay of idle time.                        |
+| Property value                            | After the autosave delay.                                     |
+
+The autosave delay is 1, 3, 10 or 30 seconds. The project default comes from `editor.delay` in `planner.config.json` (1 second in the template); each person can override it in 「ユーザー設定」 (User settings) as 「自動保存（ローカル）」 (Autosave, local). Pending writes are also sent when you switch to read mode or hide the browser tab, and the browser warns before you leave with unsaved work.
+
+The header status shows 「保存待ち」 (Waiting to save), 「保存中…」 (Saving), then 「ローカル保存済み」 (Saved locally). Its tooltip shows the file name.
+
+### When a save fails
+
+The planner never overwrites a file that changed on disk after it was loaded, for example because an agent edited it. Instead the status shows 「保存できません」 (Cannot save) and the 「変更内容」 (Changes) dialog explains the problem:
+
+- **Conflict.** 「ファイルが更新されました。…」 (The file was updated.) Your edits are still in the tab. Save them with 「JSON を保存」 (Save JSON) or copy them with 「AI に渡す変更をコピー」 (Copy changes for AI), then use 「ディスクから再読み込み」 (Reload from disk) to load the newer file.
+- **Failure.** For other errors, 「保存を再試行」 (Retry saving) tries again.
+
+:::warning[Keep the development server private]
+The editing API checks the Host and Origin headers and a per-session token, but it relies on listening on the loopback address. Do not start it with `--host 0.0.0.0` or otherwise expose it to your network. To share the planner, use a static build.
+:::
+
+## Published review
+
+A static build contains the project data and the app, and nothing that can write files.
+
+- Read mode is the default. Switching to 「編集」 makes every editing feature available, and the header status reads 「このタブのみ」 (This tab only; tooltip 「公開版ではファイルに直接保存されません」, "the published version does not save to files").
+- Each confirmed edit is compared with the data the page loaded with. The header shows the number of changed pages, for example 「変更 2 件」 (2 changes). Changing a value back to its original removes it from the count.
+- Edits disappear when the tab is closed or reloaded. The browser asks for confirmation before you leave with changes.
+- To keep edits, open the 「変更内容」 (Changes) dialog and either copy them for an AI agent or save the whole updated project with 「JSON を保存」 (Save JSON). See [Copying and applying changes with AI](./copy-changes-to-ai.mdx).
+
+## Personal preferences
+
+In both environments, the theme, panel layout, map display settings, selection and editor preferences are stored in the browser's local storage under keys that start with `zudo-website-planner:`. They are not project data and are never written to the JSON or included in changes.
+
+## Related
+
+- [Sharing a static planner](./share-static-planner.mdx)
+- [Architecture and data flow](../development/architecture.mdx)

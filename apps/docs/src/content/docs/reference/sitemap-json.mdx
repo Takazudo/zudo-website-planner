@@ -1,0 +1,109 @@
+---
+title: Sitemap JSON version 2
+description: The project file format that the planner reads and writes, with a complete example and the rules for the top-level fields.
+sidebar_position: 2
+---
+
+A planner project is one JSON file, by default `planner/sitemap.json`. The file holds one site tree: a single root page whose `children` nest the rest of the site. The planner reads it, shows it as a site tree and sitemap canvas, and in local editing writes it back in the same format.
+
+The current format is version 2. Files in the older version 1 format are converted by the application but rejected by the CLI; see [Version 1 migration](./v1-migration.mdx).
+
+## A complete example
+
+This file uses every field of the format. It passes `npm run validate`.
+
+```json title="planner/sitemap.json" check="valid-sitemap"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": {
+    "allowUnknown": true,
+    "properties": [
+      { "key": "pageType", "label": "Page type", "type": "select", "options": ["Top", "List", "Detail", "Static"] },
+      { "key": "status", "label": "Status", "type": "select", "options": ["Draft", "In review", "Final"] },
+      { "key": "prototypeUrl", "label": "Prototype URL", "type": "url" }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "icon": "home",
+    "body": "## Purpose\n\nThe entrance to the shop. Leads to products and news.",
+    "props": [
+      { "key": "pageType", "value": "Top" },
+      { "key": "status", "value": "In review" }
+    ],
+    "children": [
+      {
+        "id": "products",
+        "title": "Modular synthesizers and accessories",
+        "label": "Products",
+        "path": "/products/",
+        "body": "## Open questions\n\n- [ ] What to show when a search has no results",
+        "props": [
+          { "key": "pageType", "value": "List" },
+          { "key": "prototypeUrl", "value": "https://example.com/prototype/products/" },
+          { "key": "teams", "value": ["Design", "Editorial"] }
+        ],
+        "children": [{ "id": "product-detail", "title": "Product detail", "path": "/products/item/" }]
+      },
+      { "id": "about", "title": "About us", "path": "/about/", "icon": "building" }
+    ]
+  }
+}
+```
+
+The smallest valid project has a version, a name and a root page with `id`, `title` and `path`:
+
+```json title="planner/sitemap.json" check="valid-sitemap"
+{
+  "version": 2,
+  "name": "Minimal",
+  "root": { "id": "home", "title": "Home", "path": "/" }
+}
+```
+
+## Top-level fields
+
+| Field      | Required | Rule                                                                                                                                                                                                       |
+| ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`  | Yes      | The number `2`.                                                                                                                                                                                            |
+| `name`     | Yes      | A non-blank string. Shown as the project name, and used to match a [changes JSON](./changes-json.mdx) to its project.                                                                                      |
+| `settings` | No       | Property definitions for this project: `allowUnknown` and `properties`. Omitted or empty settings allow any property key. See [Property definitions and value types](./property-definitions.mdx).         |
+| `root`     | Yes      | The root page. A project has exactly one root. Every page, including the root, follows [Page node fields](./page-node-fields.mdx).                                                                         |
+
+Neither the validator nor the JSON Schema rejects other top-level keys, and the planner keeps them when it rewrites the file, but nothing in the planner reads them. Keep project information in `settings`, page `body` and page `props` instead.
+
+## How the tree works
+
+- Nesting is the hierarchy. A page's parent is the page whose `children` array contains it. There is no `parent` field.
+- The order of `children` is the display order in the tree and on the canvas.
+- Each page appears once. A page that several menus link to still has one record, one `id`, one `path` and one place in the tree. To record other relationships, use a property whose value is an array of page IDs.
+- `id` and `path` are unique across the whole project, not only among siblings.
+- A project holds at most 500 pages and 12 levels, the root counting as level 1. See [Validation rules, errors and limits](./validation.mdx).
+
+## File handling
+
+- The canonical text is JSON with two-space indentation and a trailing newline. When local editing saves the file, the planner writes it in that form, so your first save may reformat a hand-written file.
+- Object keys must be unique within each object. `JSON.parse` would silently keep the last of two equal keys, so `zudo-website-planner validate` reports duplicates as errors.
+- One file is one project. To keep several projects, list each file in `projects` in [planner.config.json](./planner-config.mdx).
+
+## JSON Schema
+
+The runtime package ships a JSON Schema (draft 2020-12) for this format at `schema/sitemap.schema.json`, and the initializer copies it into new projects as `schema/sitemap.schema.json`. Editors can use it for completion and structural errors.
+
+The schema checks structure only. Unique IDs and paths, property types, required values, `allowUnknown`, duplicate object keys and the page and depth limits are checked by the validator. Always finish with:
+
+```sh
+npm run validate
+```
+
+The schema's `$id` (`https://zudo-website-planner.zudolab.dev/schema/sitemap-v2.schema.json`) is an identifier; point your editor at the local file rather than that URL.
+
+## Related pages
+
+- [Page node fields](./page-node-fields.mdx)
+- [Property definitions and value types](./property-definitions.mdx)
+- [Validation rules, errors and limits](./validation.mdx)
+- [CLI commands and options](./cli.mdx)

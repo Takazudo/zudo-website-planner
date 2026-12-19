@@ -1,0 +1,86 @@
+---
+title: Icon families and IDs
+description: Where node icon IDs come from, how icon families change their style, and how to list valid IDs with the CLI.
+sidebar_position: 6
+---
+
+A page can show an optional icon next to its name in the tree, on the canvas and in the page details. Icons come from the [@takazudo/zudo-icons](https://www.npmjs.com/package/@takazudo/zudo-icons) package that the planner depends on.
+
+## Icon IDs
+
+The page's `icon` field holds a zudo-icons subject ID such as `home`, `book-open`, `building` or `newspaper`. The installed zudo-icons version (0.1.0) has 240 subjects.
+
+- The field is optional. Omit it for a text-only node. Do not write an empty string.
+- The validator checks only the ID's form: lowercase letters and digits in hyphen-separated words (`^[a-z0-9]+(?:-[a-z0-9]+)*$`). `Home`, `book_open` and `""` fail.
+- The validator does not check that the ID exists. An ID with a valid form that is not in the catalog passes `npm run validate`, renders no icon, and the 「ページのアイコン」 (Page icon) dialog marks it 「（未登録）」 (not registered). The stored value is left unchanged.
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="home の icon には zudo-icons の ID を指定するか、項目を省略してください。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "root": { "id": "home", "title": "Home", "path": "/", "icon": "Home" }
+}
+```
+
+The message means "for the icon of `home`, give a zudo-icons ID or omit the field".
+
+Do not guess IDs. List them with the CLI, or in projects created by the initializer read `docs/icon-ids.json`, which holds the same list.
+
+## Listing IDs
+
+```sh
+npx zudo-website-planner icons
+```
+
+In a project created by the initializer, `npm run icons` runs the same command. Each line shows the ID, then the Japanese and English labels. The count and family go to standard error, so redirecting standard output gives a clean list:
+
+```text
+accessibility     アクセシビリティ / Accessibility
+activity          監視 / Monitoring
+alert             注意事項 / Warnings
+...
+240件（rounded）。icon には左端の ID を指定します。
+```
+
+`--json` prints an array instead:
+
+```json title="npx zudo-website-planner icons --json (first entries)" check="json"
+[
+  { "id": "accessibility", "ja": "アクセシビリティ", "en": "Accessibility" },
+  { "id": "activity", "ja": "監視", "en": "Monitoring" }
+]
+```
+
+See [CLI commands and options](./cli.mdx#icons) for all options.
+
+## Families
+
+A family is a drawing style. The IDs are the same in every family; the family only changes how the icons look. zudo-icons 0.1.0 has ten families:
+
+`chisel`, `copper`, `duotone`, `fine-line`, `folded`, `pixel`, `prism`, `reverse`, `rounded`, `solid`
+
+The project's family is set in [planner.config.json](./planner-config.mdx):
+
+```json title="planner.config.json" check="valid-config"
+{
+  "icons": { "enabled": true, "family": "solid" }
+}
+```
+
+- `icons.family` defaults to `rounded`.
+- `icons.enabled: false` hides node icons everywhere. The `icon` values stay in the file.
+- The planner's own interface glyphs (buttons, toolbar) always use the `rounded` family, whatever `icons.family` says.
+- `planner.config.json` only checks that the family is lowercase letters, digits and hyphens. A family name that zudo-icons does not have fails later, when the planner builds or starts (`Unknown zudo-icons family: ...`), and `zudo-website-planner icons` reports it with exit code 1.
+
+## Choosing an icon in the planner
+
+In edit mode, the icon button in the page details (「ページのアイコンを変更」, Change page icon) opens the 「ページのアイコン」 (Page icon) dialog, which lists every icon of the configured family with search by name or ID (Japanese and English labels and aliases). 「アイコンなし」 (No icon) removes the `icon` field. Choosing an icon, or no icon, saves immediately in local editing.
+
+## How icons are embedded
+
+Icon SVG markup is read from the installed zudo-icons package when the planner builds or the dev server starts, and embedded in the page. The planner never inserts SVG from project data, and published output makes no request to an icon service.
+
+## Related pages
+
+- [Page node fields](./page-node-fields.mdx)
+- [planner.config.json](./planner-config.mdx)

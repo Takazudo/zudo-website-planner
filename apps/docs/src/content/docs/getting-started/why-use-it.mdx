@@ -1,0 +1,40 @@
+---
+title: When and why to use it
+description: The situations where zudo-website-planner helps, who it is for, and when a different tool is a better fit.
+sidebar_position: 2
+---
+
+AI agents are good at reading a lot of pages and producing structured data quickly. People are better at judging whether a structure makes sense. zudo-website-planner sits between the two: the agent writes the sitemap as JSON, and the planner turns that JSON into something a person can review, discuss and correct without reading raw data.
+
+## Good fits
+
+**Analyzing an existing website.** Ask an agent to investigate a site and record each page with its URL, purpose and notes. The planner shows the result as a tree and a map, so gaps, duplicates and odd hierarchy are visible at a glance. See [Analyze an existing website](../recipes/analyze-existing-site.mdx).
+
+**Planning a redesign or a new site.** Keep the proposed structure in one JSON file, with status and decisions per page in properties and the open questions in each page's Markdown note. See [Plan a site redesign](../recipes/plan-redesign.mdx).
+
+**Writing page specifications for developers.** Each page carries a free-form Markdown note (sections, checklists, quotes, links) next to typed properties such as page type or prototype URL. Developers browse the plan instead of a long spreadsheet. See [Document page specifications](../recipes/page-specs-for-developers.mdx).
+
+**Getting feedback from people who should not edit the source.** `npm run build` produces a static, read-only planner. A reviewer can switch to edit mode in their browser, make changes, and copy them as a changes JSON document for you or your agent. Nothing is written to the source until someone applies those changes. See [Prepare a static review site for a client](../recipes/client-review-site.mdx).
+
+## Who it is for
+
+| Role                   | What they do in the planner                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| Web designers          | Review hierarchy, naming and page purpose; record decisions in notes.                          |
+| Developers             | Read page specifications and properties; keep the JSON in the repository next to the code.     |
+| Project planners       | Track status per page with properties; share a static build for review.                        |
+| AI coding agents       | Create and update `planner/sitemap.json` following `AGENTS.md`, then run `npm run validate`.   |
+| Clients and reviewers  | Browse the published planner, try edits in the tab and send back the copied changes.           |
+
+## Why a file-based tool
+
+- The plan lives in your repository as JSON, so it is versioned, diffable and readable by any agent.
+- Validation is a command (`npm run validate`), so an agent can check its own work before reporting.
+- The published planner is a static page with the data embedded. There is no account, database or API to operate.
+
+## When something else fits better
+
+- **You need real-time collaboration.** There is no shared editing or comment backend. Changes from several reviewers arrive as separate changes JSON documents and are applied one by one.
+- **You want to restructure pages by dragging them.** The planner edits notes, properties, icons and property definitions. Adding, removing or moving pages, and changing a page's title or path, is done in the JSON (by an agent, or through the 「データ」 (Data) dialog).
+- **You need a visual design tool.** The planner describes structure and specifications, not layouts or wireframes.
+- **The site is very large.** A project is limited to 500 pages and 12 levels. Larger sites can be split into [multiple projects](../guides/multiple-projects.mdx).

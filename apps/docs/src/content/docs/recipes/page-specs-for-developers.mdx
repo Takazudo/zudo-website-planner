@@ -1,0 +1,213 @@
+---
+title: Document page specifications for a development team
+description: Use Markdown notes and typed properties so each page in the planner doubles as a specification that developers can read and an agent can check.
+sidebar_position: 3
+---
+
+## Goal
+
+Give developers one place to look up what each page must contain: sections, data sources, behaviour, acceptance criteria and links to prototypes. The sitemap JSON stays the source of truth, the planner is the reading view, and an AI agent fills in and maintains the specs.
+
+The example is the marketing site of a fictional SaaS product, Tallyboard.
+
+## Decide what is free text and what is a property
+
+| Information | Where | Why |
+| --- | --- | --- |
+| Sections, behaviour, acceptance criteria, open questions | `body` (Markdown) | Free-form, readable, supports headings, lists, checklists, tables and code |
+| Template, data source, analytics events, prototype link | `props` with definitions in `settings` | Same key and type on every page, so values can be compared and validated |
+
+Properties with type `url` (such as a prototype link) are shown as links that open in a new tab. The planner never fetches or embeds the target. See [Markdown support](../reference/markdown-support.mdx) for what `body` can render: HTML is shown as text and external images are not loaded.
+
+## Prompt for the agent
+
+```text title="Prompt"
+Read AGENTS.md and .agents/skills/plan-sitemap/SKILL.md.
+
+Update planner/sitemap.json (project "Tallyboard marketing site") so each
+page works as a development specification.
+
+1. Set settings.allowUnknown to false and define:
+   template (select: home, landing, listing, article, form; required),
+   prototypeUrl (url), dataSource (text), analyticsEvents (json).
+   Keep existing definitions and their keys.
+2. For every page, write "body" in Markdown with these headings when they
+   apply: Purpose, Sections, Behaviour, Acceptance criteria (as a "- [ ]"
+   checklist), Open questions.
+3. Fill template on every page. Fill dataSource and analyticsEvents only
+   where the brief in docs/brief.md states them; do not guess.
+4. Keep ids, paths, children order and unrelated fields unchanged.
+
+Run npm run validate and report which pages still have open questions.
+```
+
+Replace `docs/brief.md` with wherever your project brief lives: a file in the project, a pasted text, or a design document the agent can read.
+
+## Input
+
+- The existing sitemap (structure already agreed).
+- A product or project brief with the facts the specs are based on.
+
+## Expected output
+
+A page node reads like a short spec:
+
+```json title="planner/sitemap.json (one page)"
+{
+  "id": "pricing",
+  "title": "Pricing",
+  "path": "/pricing/",
+  "icon": "credit-card",
+  "body": "## Content\n\n| Plan | Monthly | Seats |\n| --- | --- | --- |\n| Starter | from the billing API | 3 |\n| Team | from the billing API | 20 |\n\n## Rules\n\n- Prices are never hard-coded; read them at build time.\n- Monthly/annual toggle defaults to annual.",
+  "props": [
+    { "key": "template", "value": "landing" },
+    { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+    { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] }
+  ]
+}
+```
+
+And the root page carries acceptance criteria as a checklist:
+
+```json title="planner/sitemap.json (root body)"
+"body": "## Purpose\n\nExplain the product in one screen and send visitors to the free trial.\n\n## Sections\n\n1. Hero: headline, sub-copy, \"Start free trial\" button\n2. Logo strip (max 6 logos)\n3. Three feature cards linking to `/features/`\n4. Pricing teaser linking to `/pricing/`\n\n## Acceptance criteria\n\n- [ ] Trial button is visible without scrolling at 375 px width\n- [ ] Page weight under 500 KB on first load"
+```
+
+Template pages (one page that stands for many URLs, such as a blog post) get a representative path and a note, for example `"path": "/blog/post/"` with "Real URLs are `/blog/<slug>/`" in `body`. A path must be unique and start with `/`; it does not have to exist on a live server.
+
+<Details title="Complete example file (6 pages, validated)">
+
+```json title="planner/sitemap.json"
+{
+  "version": 2,
+  "name": "Tallyboard marketing site",
+  "settings": {
+    "allowUnknown": false,
+    "properties": [
+      { "key": "template", "label": "Template", "type": "select", "options": ["home", "landing", "listing", "article", "form"], "required": true },
+      { "key": "prototypeUrl", "label": "Prototype URL", "type": "url" },
+      { "key": "dataSource", "label": "Data source", "type": "text" },
+      { "key": "analyticsEvents", "label": "Analytics events", "type": "json" },
+      { "key": "designStatus", "label": "Design", "type": "select", "options": ["Not started", "In progress", "In review", "Approved"] },
+      { "key": "buildStatus", "label": "Build", "type": "select", "options": ["Not started", "In progress", "Done"] },
+      { "key": "owner", "label": "Owner", "type": "text" }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Tallyboard: shared dashboards for small teams",
+    "label": "Home",
+    "path": "/",
+    "icon": "home",
+    "body": "## Purpose\n\nExplain the product in one screen and send visitors to the free trial.\n\n## Sections\n\n1. Hero: headline, sub-copy, \"Start free trial\" button\n2. Logo strip (max 6 logos)\n3. Three feature cards linking to `/features/`\n4. Pricing teaser linking to `/pricing/`\n\n## Acceptance criteria\n\n- [ ] Trial button is visible without scrolling at 375 px width\n- [ ] Page weight under 500 KB on first load",
+    "props": [
+      { "key": "template", "value": "home" },
+      { "key": "prototypeUrl", "value": "https://prototype.tallyboard.example/" },
+      { "key": "analyticsEvents", "value": ["cta_trial_click", "pricing_teaser_click"] },
+      { "key": "designStatus", "value": "Approved" },
+      { "key": "buildStatus", "value": "In progress" },
+      { "key": "owner", "value": "Web team" }
+    ],
+    "children": [
+      {
+        "id": "features",
+        "title": "Features",
+        "path": "/features/",
+        "icon": "sparkles",
+        "body": "Landing page with one section per feature. Anchor links in a sticky sub-navigation.",
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "designStatus", "value": "In review" },
+          { "key": "buildStatus", "value": "Not started" }
+        ]
+      },
+      {
+        "id": "pricing",
+        "title": "Pricing",
+        "path": "/pricing/",
+        "icon": "credit-card",
+        "body": "## Content\n\n| Plan | Monthly | Seats |\n| --- | --- | --- |\n| Starter | from the billing API | 3 |\n| Team | from the billing API | 20 |\n\n## Rules\n\n- Prices are never hard-coded; read them at build time.\n- Monthly/annual toggle defaults to annual.",
+        "props": [
+          { "key": "template", "value": "landing" },
+          { "key": "dataSource", "value": "Billing API plan list, fetched at build time" },
+          { "key": "analyticsEvents", "value": ["pricing_toggle", "cta_trial_click"] },
+          { "key": "designStatus", "value": "In progress" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Growth team" }
+        ]
+      },
+      {
+        "id": "blog",
+        "title": "Blog",
+        "path": "/blog/",
+        "icon": "newspaper",
+        "props": [
+          { "key": "template", "value": "listing" },
+          { "key": "dataSource", "value": "CMS collection: posts" },
+          { "key": "designStatus", "value": "Approved" },
+          { "key": "buildStatus", "value": "Done" }
+        ],
+        "children": [
+          {
+            "id": "blog-post",
+            "title": "Blog post (template)",
+            "label": "Post",
+            "path": "/blog/post/",
+            "body": "Article template. Real URLs are `/blog/<slug>/`. Shows author, date, reading time and two related posts.",
+            "props": [
+              { "key": "template", "value": "article" },
+              { "key": "dataSource", "value": "CMS collection: posts" },
+              { "key": "designStatus", "value": "Approved" },
+              { "key": "buildStatus", "value": "In progress" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "signup",
+        "title": "Start your free trial",
+        "label": "Sign up",
+        "path": "/signup/",
+        "icon": "user-plus",
+        "body": "## Fields\n\n- Work email (required)\n- Team name (required)\n\n## Behaviour\n\n- On success, redirect to the app onboarding.\n- Errors are shown inline under each field.",
+        "props": [
+          { "key": "template", "value": "form" },
+          { "key": "analyticsEvents", "value": ["signup_submit", "signup_error"] },
+          { "key": "designStatus", "value": "In review" },
+          { "key": "buildStatus", "value": "Not started" },
+          { "key": "owner", "value": "Web team" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+This file also includes the status properties used in [Track design and implementation status](./track-status-with-properties.mdx).
+
+</Details>
+
+## Verify
+
+1. `npm run validate`. Because `template` is required and `allowUnknown` is `false`, a page without a template or with a misspelled key fails:
+
+   ```text
+   ✗ planner/sitemap.json
+     - Features (features) — Template は必須です。（場所: root.children[0]）
+   1件中1件のファイルにエラーがあります。
+   ```
+
+   The message names the page, the property label ("Template is required") and the JSON location of the page. Read [Validation rules](../reference/validation.mdx) for the full list.
+
+2. In the planner, select pages in the tree and read the 「ページ詳細」 (Page details) panel: the rendered Markdown, the property list, and the prototype link. Dock the panel or float it next to the canvas while reading, as described in [Page details, docked and floating layouts](../guides/page-details-layouts.mdx).
+
+3. Share the specs with developers who do not run the project: build the static planner (`npm run build`) and host `dist/`. See [Prepare a static review site](./client-review-site.mdx).
+
+:::warning
+Do not put secrets, credentials or private customer data in `body` or `props`. A static build embeds the full project data in the page.
+:::
+
+## Related
+
+- [Markdown specifications and notes](../guides/markdown-notes.mdx)
+- [Custom properties and property definitions](../guides/custom-properties.mdx)

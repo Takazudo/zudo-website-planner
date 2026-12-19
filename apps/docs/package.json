@@ -1,0 +1,29 @@
+{
+  "name": "zudo-website-planner-docs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "scripts": {
+    "predev": "node scripts/sync-schema.mjs",
+    "dev": "zfb dev --host 127.0.0.1",
+    "prebuild": "node scripts/sync-schema.mjs",
+    "build": "zfb build --strict-broken",
+    "postbuild": "node scripts/finalize-dist.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "preview": "zfb preview",
+    "check": "zfb check"
+  },
+  "dependencies": {
+    "@takazudo/zfb": "9.2.0",
+    "@takazudo/zfb-md-wasm": "9.2.0",
+    "@takazudo/zfb-runtime": "9.2.0",
+    "@takazudo/zudo-doc": "17.1.1",
+    "@takazudo/zudo-doc-history-server": "17.1.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

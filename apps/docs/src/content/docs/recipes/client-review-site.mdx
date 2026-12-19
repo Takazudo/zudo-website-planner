@@ -1,0 +1,114 @@
+---
+title: Prepare a static review site for a client
+description: Build a read-only static copy of the planner, host it anywhere, and let a client review the plan and send back edits as changes JSON.
+sidebar_position: 5
+---
+
+## Goal
+
+Give a client or stakeholder a link where they can browse the sitemap, read every page's notes and properties, and, if you allow it, try edits in their own browser tab and send them back to you. Nothing is installed on their side, and nothing they do can change your files.
+
+## How the published planner behaves
+
+`npm run build` writes a static site to `dist/`. Compared with `npm run dev`:
+
+| | Local (`npm run dev`) | Published (`npm run build` output) |
+| --- | --- | --- |
+| Opens in | `localMode` (default `edit`) | `publishedMode` (default `read`) |
+| Where edits go | The project files | Only the current browser tab; lost on reload |
+| Local editing API | Available on 127.0.0.1 | Not included |
+| `allowEdit: false` | No edit mode, writes refused | No edit mode |
+
+The project data is embedded in the built page. The published planner has no backend: edits are not sent anywhere and nothing is stored on a server. Details in [Local editing versus published review](../guides/local-vs-published.mdx).
+
+## Step 1: decide what the client may do
+
+Set the options in `planner.config.json`:
+
+<Tabs>
+<TabItem label="Read and suggest edits">
+
+```json title="planner.config.json (excerpt)"
+{ "allowEdit": true, "publishedMode": "read" }
+```
+
+The client starts in 「閲覧」 (Read) mode and can switch to 「編集」 (Edit) to try changes to notes, properties, icons and property definitions. They copy those changes for you to apply.
+
+</TabItem>
+<TabItem label="Read only">
+
+```json title="planner.config.json (excerpt)"
+{ "allowEdit": false }
+```
+
+No edit mode at all. Note that `allowEdit: false` also disables editing in your own `npm run dev`, so set it only in the copy you build for the client, or switch it back afterwards.
+
+</TabItem>
+</Tabs>
+
+See [planner.config.json](../reference/planner-config.mdx) for every option.
+
+## Step 2: check what will be published
+
+Every project listed in `projects` is embedded in the build, including all notes and property values. Before you build:
+
+- Read through internal notes and remove anything the client should not see: internal pricing, staff names, credentials, private customer data.
+- If one project is internal only, remove it from `projects` for this build.
+
+An agent can help:
+
+```text title="Prompt"
+Read every project file listed in planner.config.json. List any body text
+or property value that looks internal (prices, people's names, email
+addresses, tokens, comments about the client). Do not edit anything; just
+report page id, field and the text.
+```
+
+## Step 3: build and check locally
+
+```sh
+npm run validate
+npm run build
+npm run preview
+```
+
+`npm run preview` serves the built `dist/` on 127.0.0.1 so you can open it the way the client will: the planner should open in 「閲覧」 (Read) mode, and with `allowEdit: true` the header shows 「このタブのみ」 (This tab only) once you switch to 「編集」 (Edit).
+
+## Step 4: host `dist/`
+
+The output is plain static files, so any static host works: an object storage bucket with website hosting, a static site service, or your own web server. Upload the contents of `dist/`.
+
+:::tip
+The zudo-website-planner repository publishes its own demo by copying only `index.html` and `assets/*.js|css` from the build into a separate folder and adding security headers (see `scripts/prepare-public.mjs` and [Building and deploying](../development/deployment.mdx)). You can apply the same idea to your project if your host serves everything in the folder.
+:::
+
+If the plan must not be public, put the site behind your host's access control. The planner itself has no login.
+
+## Step 5: tell the client how to send feedback
+
+A short message you can adapt:
+
+```text title="Message to the client"
+The sitemap is at https://plans.example/bakery/. Click a page to read its notes.
+To suggest changes: switch to 編集 (Edit) at the top, edit notes or
+properties, and press 完了 (Done) under each note. Then click the
+"変更 N 件" (N changes) button in the header and use
+"AI に渡す変更をコピー" (Copy changes for AI). Paste the copied text into
+an email to us. Your edits disappear when you reload the page, so copy
+them first.
+```
+
+What the client sends back is plain text: short instructions (in Japanese) followed by a `zudo-website-planner/changes-v1` JSON. Notes that were never confirmed with 「完了」 (Done) stay as drafts and are not included.
+
+For structural suggestions (new pages, moves, renamed paths), ask the client to describe them in a note. The changes JSON only carries `props`, `body`, `icon` and project settings.
+
+## Verify
+
+- `npm run validate` passes before the build.
+- In the preview, the tree and canvas show every project from `projects` (switch with 「プロジェクト」 (Project)).
+- Make a test edit in 「編集」 (Edit) mode, copy the changes, and check the pasted JSON starts with `"format": "zudo-website-planner/changes-v1"`.
+
+## Related
+
+- [Sharing a static planner](../guides/share-static-planner.mdx)
+- [Receive a reviewer's changes and apply them safely](./apply-reviewer-changes.mdx)

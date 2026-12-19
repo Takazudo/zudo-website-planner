@@ -1,0 +1,131 @@
+---
+title: Manage related site plans using multiple projects
+description: Keep several independent sitemaps, such as a current site, its redesign and a separate partner portal, in one planner and let an AI agent maintain them consistently.
+sidebar_position: 7
+---
+
+## Goal
+
+Work on several related sitemaps in one planner: switch between them in the header, validate them together, and keep cross-references between them readable without merging them into one tree.
+
+Typical combinations:
+
+- the current site and the proposed redesign ([Plan a site redesign](./plan-redesign.mdx));
+- a public website and a separate help center or documentation site;
+- a public site and a partner or wholesale portal on another domain.
+
+The `zzmod` sample of the initializer works this way too: it ships the Takazudo Modular sitemap and a guide sample as two projects.
+
+## How projects relate
+
+- Each file listed in `projects` in `planner.config.json` is an independent project with its own `version`, `name`, `settings` and `root`.
+- Ids and property definitions are not shared. Two projects may both have a page with id `home`.
+- The planner shows one project at a time; 「プロジェクト」 (Project) in the header switches between them.
+- Copied changes JSON names one project by its `name`, so give every project a distinct `name`. The planner does not enforce this.
+- To point from one project to a page in another, use a property, for example a `text` property naming the other page's id and project. There are no cross-project links in the data model.
+
+## Step 1: list the projects
+
+```json title="planner.config.json (excerpt)"
+{
+  "projects": [
+    { "file": "planner/current-site.json" },
+    { "file": "planner/redesign.json" },
+    { "file": "planner/wholesale.json" }
+  ]
+}
+```
+
+Paths are relative to the project root and must end in `.json`. A path listed twice is a configuration error. The first project is the one the planner opens first.
+
+## Step 2: ask the agent for the new project
+
+```text title="Prompt"
+Read AGENTS.md and .agents/skills/plan-sitemap/SKILL.md.
+
+Create planner/wholesale.json, a new project named
+"Hearth & Crumb wholesale portal", for the partner ordering site described
+in docs/wholesale-brief.md. It is a separate site, so its root path is "/".
+Add it to the projects list in planner.config.json after the existing
+entries; do not change any other setting there.
+
+Define:
+- audience: select (Cafés, Restaurants, All partners)
+- relatedPublicPage: text, "<page id> (<project name>)" of the matching page
+  in the redesign project, only where one exists
+
+Do not edit the other project files. Run npm run validate and report the
+page count of every project.
+```
+
+## Expected output
+
+A small, independent project:
+
+```json title="planner/wholesale.json"
+{
+  "version": 2,
+  "name": "Hearth & Crumb wholesale portal",
+  "settings": {
+    "properties": [
+      { "key": "audience", "label": "Audience", "type": "select", "options": ["Cafés", "Restaurants", "All partners"] },
+      { "key": "relatedPublicPage", "label": "Related page on the public site", "type": "text" }
+    ]
+  },
+  "root": {
+    "id": "wholesale-home",
+    "title": "Wholesale for cafés and restaurants",
+    "label": "Wholesale",
+    "path": "/",
+    "icon": "truck",
+    "body": "Separate site at a partner subdomain. Partners sign in to order for next-day delivery.",
+    "props": [{ "key": "audience", "value": "All partners" }],
+    "children": [
+      {
+        "id": "catalogue",
+        "title": "Wholesale catalogue",
+        "label": "Catalogue",
+        "path": "/catalogue/",
+        "icon": "clipboard-list",
+        "props": [
+          { "key": "audience", "value": "All partners" },
+          { "key": "relatedPublicPage", "value": "menu (Hearth & Crumb Bakery redesign)" }
+        ]
+      },
+      {
+        "id": "standing-orders",
+        "title": "Standing orders",
+        "path": "/standing-orders/",
+        "icon": "calendar",
+        "body": "## Open questions\n\n- [ ] Can a standing order be paused for holidays?",
+        "props": [{ "key": "audience", "value": "Cafés" }]
+      }
+    ]
+  }
+}
+```
+
+## Verify
+
+1. `npm run validate` without arguments checks every listed project and exits with an error if any one fails:
+
+   ```text
+   ✓ planner/current-site.json: 11ページ、最大3階層。検証を通りました。
+   ✓ planner/redesign.json: 8ページ、最大3階層。検証を通りました。
+   ✓ planner/wholesale.json: 3ページ、最大2階層。検証を通りました。
+   ```
+
+   To check one file, pass it: `npm run validate -- planner/wholesale.json`.
+
+2. Open the planner and switch projects with 「プロジェクト」 (Project). If you have unconfirmed note drafts, the planner asks before switching.
+
+3. Cross-references are text, so the validator cannot check them. Ask the agent from time to time: "For every relatedPublicPage value, confirm the id exists in the named project and report any that do not."
+
+:::note
+The page limits (500 pages, 12 levels) apply to each project separately. Splitting a very large site into several projects is one way to stay within them, at the cost of cross-references being text.
+:::
+
+## Related
+
+- [Multiple projects](../guides/multiple-projects.mdx)
+- [planner.config.json](../reference/planner-config.mdx)

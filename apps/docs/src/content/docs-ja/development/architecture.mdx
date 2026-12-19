@@ -1,0 +1,98 @@
+---
+title: アーキテクチャとデータの流れ
+description: プロジェクトファイルが動くプランナーになるまでの流れ、ローカルでの編集の検証と保存、公開ビルドが編集内容を変更 JSON にする仕組みを説明します。
+sidebar_position: 2
+---
+
+zudo-website-planner は、データモデルと、それを表示・編集する ZFB アプリケーションでできています。サーバーサイドのアプリケーションもデータベースもありません。永続的な状態はプロジェクト内の JSON ファイルだけで、公開されたプランナーは 1 つの静的なページです。
+
+## 概要
+
+```text
+planner.config.json ─┐
+planner/*.json ──────┤
+                     ▼
+        ZFB + plannerPreset() ── plugin setup ──► virtual:zudo-website-planner/boot
+                     │                              (config, icon catalog, UI icons,
+                     │                               projects only in a build)
+                     ▼
+        pages/index.tsx renders <script type="application/json" id="zwp-boot">
+        and the PlannerApp island
+                     │
+        ┌────────────┴─────────────┐
+        ▼                          ▼
+  zfb dev (local)             zfb build (published)
+  projects loaded from        projects read from the
+  /__zwp/api, edits saved     boot data, edits kept in
+  back to the files           the tab, exported as
+                              changes-v1 JSON
+```
+
+## ファイルからページへ
+
+1. プロジェクトの `zfb.config.ts` が、`@takazudo/zudo-website-planner/preset` の `plannerPreset()` を適用します。プリセットはプランナーの ZFB プラグインを登録し、ユーティリティクラスに使う zudo-wind のトークンとパッケージのソースルート（`dist/app`）を宣言します。
+2. セットアップ中に、プラグインは `planner.config.json` を読み（`src/config` で正規化）、インストールされている zudo-icons のファミリーからアイコンのカタログを作り、仮想モジュール `virtual:zudo-website-planner/boot` を登録します。ビルド（`zfb build`）では、このモジュールに `projects` に登録されたすべてのプロジェクトも含まれます。`zfb dev` ではプロジェクトのデータは含まれません。
+3. `pages/index.tsx` はブートモジュールを読み込み、`PlannerBoot` で id が `zwp-boot` の JSON の script 要素として出力し、続いて `PlannerApp` を ZFB の `<Island>` で包み、`PlannerLoading` をサーバーレンダリングのフォールバックにします。アプリ全体はクライアントで描画されます。
+4. クライアントでは、`PlannerApp` がブートデータを読みます。公開した出力では埋め込まれたプロジェクトを使い、ローカルモードではローカル API からプロジェクトとそのリビジョンを読み込みます。
+
+## 独立した 2 つの軸
+
+閲覧モードか編集モードかと、ローカル環境か公開環境かは、別々の軸です。
+
+| | ローカル（`zfb dev`） | 公開（静的ビルド） |
+| --- | --- | --- |
+| 初期モード | `localMode`（既定は `edit`） | `publishedMode`（既定は `read`） |
+| 編集内容の行き先 | ローカル API を通じてプロジェクトファイルへ | タブの中だけ。変更 JSON としてエクスポート |
+| `allowEdit: false` | 編集モードなし。書き込みは API が拒否 | 編集モードなし |
+
+## アプリケーションの状態
+
+`src/app/state/store.ts` の `PlannerStore` がアプリケーション全体の状態を保持します。zudo-react にはコンテキスト API がないため、ストアは props として受け渡されます。
+
+- ストアはプロジェクトごとに、変更されない**ベースライン**（読み込んだときのデータ）と**作業コピー**を持ちます。公開モードでは、モデルの `createChangeSet` で両者を比較して変更一覧を計算します。
+- すべての編集は `commitPage`（ページのフィールド `props`、`body`、`icon`）か `commitSettings`（プロパティ定義）を通ります。どちらも新しいプロジェクトを作ってその全体を検証し、失敗した場合は直前のデータに手を付けずにエラーを返します。
+- 保存は `PersistenceAdapter` に任されます。ローカルではローカル API に対する書き込みキューで、公開モードでは何もしません。
+- 確定していない Markdown ノートの下書きは `drafts` に別に保持されるため、確定した変更と混ざることはなく、変更 JSON にも含まれません。
+
+構成の編集（ページの追加、移動、削除、`title` や `path` の変更）は UI の操作ではありません。エージェントが JSON 上で行うか、「データ」ダイアログでプロジェクト全体をインポートして行います。公開モードで構成の異なる JSON をインポートすると、変更一覧はインポートしたデータを基準に作り直されます。
+
+## ローカル編集 API
+
+`zfb dev` のときだけ、プラグインの `devMiddleware` が `/__zwp/api` にローカル API を設けます（`src/zfb/local-api.ts`）。
+
+- `GET /__zwp/api/session` は、設定されたすべてのプロジェクトとそのリビジョンを返し、`allowEdit` が `true` のときはプロセスごとのセッション値も返します。
+- `GET /__zwp/api/project?file=…` は 1 つのプロジェクトと、ETag としてそのリビジョンを返します。
+- `PATCH` はページや設定のパッチを適用し、`PUT` は JSON のインポート後にプロジェクト全体を置き換えます。
+
+すべてのリクエストはループバックの `Host` を使う必要があり、クロスサイトのリクエストは `Origin` と `Sec-Fetch-Site` で拒否されます。書き込みにはさらに、同一オリジンの `Origin`、セッションのヘッダー、JSON の本文、`If-Match` のリビジョン、そして `allowEdit: true` が必要です。`allowEdit` はリクエストのたびに `planner.config.json` から読み直されます。対象にできるのは `projects` に登録されたファイルだけです。
+
+ファイルストア（`src/zfb/local-store.ts`）は、ファイルのテキストの SHA-256 をリビジョンとして使います。ファイルごとの書き込みは 1 件ずつ実行されます。各書き込みはリビジョンを確認し、プロジェクト全体を検証し、一時ファイルに書き込み、その間にほかのプログラムがファイルを変更していないかもう一度確認してから、リネームして置き換えます。ディスク上のファイルが変わっていた場合、書き込みは拒否されます。プランナーはタブの編集内容を保持するので、再読み込みの前に JSON として保存したりコピーしたりできます。
+
+:::warning
+ZFB の開発用ミドルウェアはクライアントのアドレスを公開しないため、API はそれを確認できません。このコンピューターからのアクセスに限定できるのは、開発サーバーをループバックで起動している（`--host 127.0.0.1`）からで、テンプレートとデモのスクリプトはそうしています。開発サーバーを LAN に公開する（`--host 0.0.0.0`）使い方はサポートしていません。
+:::
+
+## 公開した出力
+
+`zfb build` は、ブートデータを埋め込んだ静的なページを作ります。API もセッションもありません。タブで行った編集はメモリ上にだけ存在します。ヘッダーの変更カウンターから変更ダイアログを開くと、短い指示と `zudo-website-planner/changes-v1` の JSON をコピーできます（`src/model/changes.ts` の `changeSetInstructions`）。それを AI エージェントが元のファイルに適用します。[変更 JSON の形式](../reference/changes-json.mdx)を参照してください。
+
+## モデルはすべての利用者で共有
+
+同じ `src/model` のコードが、ブラウザーのアプリ、ローカル API、CLI、イニシャライザーのテストで使われます。そのため、プランナー、`npm run validate`、ローカルのファイルストアはまったく同じルールを適用します。CLI は 2 つの点でより厳格です。1 つの JSON オブジェクト内でのキーの重複を報告すること、そしてアプリならインポート時に変換するバージョン 1 のデータを拒否することです。[検証ルール](../reference/validation.mdx)を参照してください。
+
+## UI の領域と CSS
+
+`src/app` 以下の UI の各領域は、それぞれ独自のディレクトリと、`styles/` 以下のスタイルシートを持っています。
+
+| ディレクトリ | 領域 | スタイルシート |
+| --- | --- | --- |
+| `shell/` | ヘッダー、パネルのレイアウト、テーマ、モードの切り替え | `shell.css` |
+| `tree/` | サイトツリー、検索、件数、フォーカスした枝 | `tree.css` |
+| `map/` | サイトマップキャンバス、レイアウト、ミニマップ、表示設定 | `map.css` |
+| `details/` | ページ詳細、プロパティ、プロパティ定義、アイコンピッカー、ドッキングとフローティングのパネル | `details.css`, `float.css` |
+| `editor/`, `markdown/` | zudo-editor、安全な Markdown の表示、ユーザー設定 | `editor.css` |
+| `data/` | 保存状態、変更一覧、「データ」ダイアログ、永続化 | `dialogs.css` |
+
+`styles/tokens.css` のデザイントークンは 3 層になっています。パレット（`--zwp-palette-*`、生の値で、コンポーネントからは使わない）、セマンティック（`--zwp-color-*` や余白など。ダークテーマは `:root[data-theme="dark"]` でこの層だけを上書きします）、コンポーネントのトークン（`--zwp-header-height`、`--zwp-node-width-default` など）です。カスケードレイヤーは `zwp-tokens`、`zwp-base`、`zwp-components`、`zwp-state` の順です。zudo-wind のユーティリティはこれらのレイヤーの外に出力されるため、ユーティリティクラスは適用した要素で優先されます。
+
+日本語のメンテナー向けノート [docs/architecture.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/architecture.md) も同じ内容を扱っています。
