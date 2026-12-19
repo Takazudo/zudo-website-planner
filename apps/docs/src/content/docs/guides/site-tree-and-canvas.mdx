@@ -6,7 +6,7 @@ sidebar_position: 2
 
 The planner screen has four parts: the header, the site tree on the left, the sitemap canvas in the middle and the page details (see [Page details, docked and floating layouts](./page-details-layouts.mdx)). The tree and the canvas show the same hierarchy; selecting a page in one selects it in the other.
 
-![The planner with the site tree on the left and the fully expanded sitemap canvas, details panel hidden](/img/screenshots/overview.webp)
+![The live demo's Japanese project with the details panel hidden: the site tree and the canvas show the first level of the 426-page site, with the サポート (Support), ガイド (Guides) and リファレンス (Reference) branches unfolded](/img/screenshots/overview.webp)
 
 ## Header
 
@@ -29,7 +29,8 @@ The 「サイトツリー」 (Site tree) panel lists every page as an indented t
 - **Branch rows** end with the number of child pages, a focus button and a box that folds or unfolds the branch.
 - **Fold all.** The button next to the heading switches between 「ツリーを折りたたむ」 (Collapse the tree) and 「ツリーをすべて展開」 (Expand the whole tree).
 - **Show only one branch.** The focus button 「ここだけを表示」 (Show only this) narrows the tree to that branch. A 「ツリーを広げる」 (Broaden the tree) button appears at the top to go back one level. Selecting a page outside the branch, for example on the map, broadens the tree automatically. Search and fold-all then act inside the branch.
-- **Footer.** The total number of pages and levels in the project, for example 「25 ページ · 3 階層」 (25 pages, 3 levels).
+- **Footer.** The total number of pages and levels in the project, for example 「25 ページ · 3 階層」 (25 pages, 3 levels) for the `zzmod` sample.
+- **First view.** A project of up to 100 pages opens with every branch unfolded. A larger project opens at the first level, with the branch that leads to the selected page unfolded, so a site with hundreds of pages starts as a readable outline. The fold state is kept per project while the tab is open.
 
 The search box is described in [Search, navigation and map controls](./search-navigation-map-controls.mdx).
 
@@ -47,6 +48,8 @@ The floating toolbar at the top of the canvas switches between:
 ### Folding branches
 
 A small button on a card's edge folds or unfolds that branch on the map. Folding on the map does not change the tree. The toolbar button 「マップをすべて展開」 (Expand the whole map) / 「マップを折りたたむ」 (Collapse the map) works on all branches; collapsing keeps the root and its direct children visible.
+
+The map opens a project of up to 12 pages completely. A larger project starts at the first level plus the branches that lead to the selected page; unfold the branches you want to look at. On a site with hundreds of pages, 「マップをすべて展開」 produces a map that only fits the screen at a very small zoom, so unfolding one or two branches is usually more useful.
 
 ### Display settings
 
@@ -67,7 +70,7 @@ The minimap at the bottom left shows the whole map and the visible area. Click i
 
 On screens up to 960 px wide, the tree and the page details become drawers. Open them with the panel buttons in the header and close them by tapping the shaded area. Choosing a page in the tree drawer closes the drawer and shows the page.
 
-![The planner on a 390 px wide phone screen with the vertical map layout](/img/screenshots/mobile.webp)
+![The planner on a 390 px wide phone screen with the vertical map layout, showing the top page and the first-level pages of the demo](/img/screenshots/mobile.webp)
 
 ## Related
 

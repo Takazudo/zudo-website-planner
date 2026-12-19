@@ -26,9 +26,9 @@ npm run dev
 
 `npm run dev` はランタイムパッケージ（`packages/zudo-website-planner`）をビルドしてから、`apps/demo` のデモアプリ用に ZFB の開発サーバーを起動します。ブラウザで **http://127.0.0.1:3000/** を開いてください。
 
-Takazudo Modular のサンプルが表示されます。ヘッダーにプロジェクトの切り替えメニュー、左にサイトツリー、中央にサイトマップのキャンバス、右にページ詳細が並びます。
+[ライブデモ](./live-demo.mdx)と同じデータが表示されます。Takazudo Modular の公開ページを、3 つのプロジェクト（日本語サイト、英語サイト、小さなガイドの例）に分けて収めたものです。ヘッダーにプロジェクトの切り替えメニュー、左にサイトツリー、中央にサイトマップのキャンバス、右にページ詳細が並びます。
 
-![npm run dev 実行後のプランナー。「商品一覧」ページを選択し、その詳細が右側に固定表示されている](/img/screenshots/details-docked.webp)
+![「Takazudo Modular / 日本語」プロジェクトを開いたプランナー。ツリーとマップは第 1 階層まで折りたたまれ、「商品一覧」ページを選択して、その詳細が右側に固定表示されている](/img/screenshots/details-docked.webp)
 
 ## ローカル環境とは
 
@@ -39,7 +39,7 @@ Takazudo Modular のサンプルが表示されます。ヘッダーにプロジ
 - サーバーは `127.0.0.1` でのみ待ち受けます。API はファイルを書き換えられるので、`--host 0.0.0.0` でネットワークに公開しないでください。ほかの人にプランナーを見せるときは、代わりに静的ビルドを使います。
 
 :::warning[編集するとチェックアウト内のファイルが変わります]
-リポジトリ内では、ローカルでの編集は Git で管理されている `apps/demo/planner/sitemap.json` と `apps/demo/planner/guides.json` に保存されます。試しに触っただけなら、`git status` で確認し、`git checkout -- apps/demo/planner` で元に戻してください。見て回るだけなら、ヘッダーで「閲覧」モードに切り替えておきましょう。
+リポジトリ内では、ローカルでの編集は Git で管理されているデモのプロジェクトファイル `apps/demo/planner/sitemap.json`、`apps/demo/planner/sitemap-en.json`、`apps/demo/planner/guides.json` に保存されます。試しに触っただけなら、`git status` で確認し、`git checkout -- apps/demo/planner` で元に戻してください。見て回るだけなら、ヘッダーで「閲覧」モードに切り替えておきましょう。
 :::
 
 静的ビルドとの詳しい比較は[ローカル編集と公開版でのレビュー](../guides/local-vs-published.mdx)を参照してください。

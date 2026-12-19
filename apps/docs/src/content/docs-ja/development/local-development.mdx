@@ -19,11 +19,13 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` はランタイムパッケージをビルドし、`zfb dev --host 127.0.0.1` でデモを起動します。表示された URL を開いてください。デモはローカル編集モードで開き、編集内容は `apps/demo/planner/sitemap.json` と `apps/demo/planner/guides.json` に書き込まれます。
+`npm run dev` はランタイムパッケージをビルドし、`zfb dev --host 127.0.0.1` でデモを起動します。表示された URL を開いてください。デモはローカル編集モードで開き、編集内容は表示中のプロジェクトのファイルに書き込まれます。「Takazudo Modular / 日本語」は `apps/demo/planner/sitemap.json`、「Takazudo Modular / English」は `apps/demo/planner/sitemap-en.json`、「Takazudo Modular / ガイド」は `apps/demo/planner/guides.json` です。
 
 :::warning
-この 2 つのファイルは公開サンプルのデータで、イニシャライザーの `zzmod` サンプルと一致していることをテストで求めています。コミットする前にうっかり行った編集を元に戻し（`git checkout -- apps/demo/planner`）、サンプルの変更そのものが目的でない限り、サンプルの変更はコミットしないでください。これらのファイルにコミットしていない変更がある間は、エンドツーエンドのテストスイートも起動を拒否します。
+これらのファイルは公開デモのデータで、テストが読み込みます。`packages/zudo-website-planner/test/public-demo.test.ts` はコミット済みの本番サイトのスナップショットと照らし合わせ、Playwright の `demo` プロジェクトはページ数を確認し、イニシャライザーのテストは `apps/demo/planner/guides.json` が `zzmod` サンプルのガイドのファイルと一致することを求めます。コミットする前にうっかり行った編集を元に戻し（`git checkout -- apps/demo/planner`）、デモのデータの変更そのものが目的でない限り、コミットしないでください。
 :::
+
+デモはもうイニシャライザーの `zzmod` サンプルのコピーではありません。25 ページの軽いサンプルは `packages/create-zudo-website-planner/template/_variants/zzmod/` にあり、エンドツーエンドテストのフィクスチャとして `tests/e2e/fixture-site/` にも置かれています。[テストと検証](./testing.mdx)を参照してください。
 
 ## ルートのスクリプト
 
@@ -38,6 +40,9 @@ npm run dev
 | `npm run test:e2e` | `build:package` の後、Playwright のテストスイート |
 | `npm run test:packed-init` | 両パッケージをパックし、一時的なプロジェクトでイニシャライザーを実行 |
 | `npm run format` / `npm run format:check` | リポジトリ全体に対する Prettier の書き込み / チェック |
+| `npm run demo:snapshot:crawl` | 本番の Takazudo Modular サイトを巡回し、`apps/demo/snapshot/inventory.json` を更新（ネットワークを使用） |
+| `npm run demo:snapshot` | `build:package` の後、inventory からデモのプロジェクトと `apps/demo/snapshot/coverage.md` を生成し直す |
+| `npm run demo:snapshot:check` | `build:package` の後、生成結果がコミット済みのファイルと一致するか確認 |
 
 テストのスクリプトについて詳しくは[テストと検証](./testing.mdx)を参照してください。
 
@@ -58,6 +63,22 @@ node packages/zudo-website-planner/dist/cli/index.js icons --json
 cd apps/demo
 node ../../packages/zudo-website-planner/dist/cli/index.js validate
 ```
+
+## デモのデータを更新する
+
+デモのプロジェクトは、本番サイト https://takazudomodular.com/ のスナップショットから生成しています。通常の開発、CI、本番ビルドはコミット済みの JSON だけを使い、ネットワークにはアクセスしません。本番サイトの変更を取り込みたいときだけ、スナップショットのスクリプトを実行します。
+
+```sh
+npm run demo:snapshot:crawl   # 本番サイトを巡回して apps/demo/snapshot/inventory.json を更新
+npm run demo:snapshot         # 日本語と英語のプロジェクトと coverage.md を生成
+npm run demo:snapshot:check   # 生成結果がコミット済みのファイルと一致するか確認
+```
+
+- 巡回（`scripts/demo-snapshot/crawl.mjs`）が保存するのは、パス、ステータス、タイトル、見出し、meta description、パンくず、canonical と hreflang だけです。本文や画像は保存しません。除外するパスは `scripts/demo-snapshot/policy.mjs` にあり、リクエスト自体を送りません。
+- 生成（`scripts/demo-snapshot/generate.mjs`、階層のルールは `rules.mjs`）は決定的です。パスが変わらないページは `id`、ノート、ステータスや担当者などの編集用プロパティを引き継ぎ、タイトル、ラベル、アイコン、ページ種別、参照元などのプロパティは生成側が決めます。サイトの sitemap.xml にある URL を 1 つでも表せないと、生成は失敗します。
+- `apps/demo/snapshot/coverage.md` には、プロジェクト別・セクション別のページ数、sitemap.xml 外の公開ページ、除外したパスとその理由がまとめられています。
+
+手順と階層の決め方の詳細は [docs/demo-snapshot.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/demo-snapshot.md) にあります。
 
 ## イニシャライザーを試す
 

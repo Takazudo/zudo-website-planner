@@ -12,11 +12,11 @@ sidebar_position: 1
 | --- | --- |
 | `packages/zudo-website-planner` | ランタイムパッケージ `@takazudo/zudo-website-planner`。データモデル、検証、プランナーの UI、ZFB のプリセットとプラグイン、JSON Schema、スタイル、`zudo-website-planner` CLI |
 | `packages/create-zudo-website-planner` | イニシャライザー `@takazudo/create-zudo-website-planner` と、それがコピーするプロジェクトのテンプレート |
-| `apps/demo` | 公開デモ（非公開のワークスペースパッケージ `zudo-website-planner-demo`）。生成したプロジェクトと同じ構成で、Takazudo Modular のサンプルとガイドのサンプルを持ちます |
+| `apps/demo` | 公開デモ（非公開のワークスペースパッケージ `zudo-website-planner-demo`）。生成したプロジェクトと同じ構成で、Takazudo Modular の公開ページすべてを収めた日本語と英語のプロジェクト、小さなガイドのプロジェクト、それらの生成元である本番サイトのスナップショットを持ちます |
 | `apps/docs` | zudo-doc で作ったこのドキュメントサイト。npm ワークスペースには**含まれず**、独自の `package-lock.json` を持ちます |
-| `tests/e2e` | デモに対する Playwright の受け入れテスト |
-| `scripts` | `test-packed-init.mjs`（パックしたパッケージのエンドツーエンドのチェック）と `prepare-public.mjs`（許可リストに基づく公開デモの出力） |
-| `docs` | 日本語のメンテナー向けノート: `architecture.md`、`deployment.md`、`release.md` |
+| `tests/e2e` | Playwright の受け入れテスト。ほとんどは `tests/e2e/fixture-site`（軽いサンプルを入れた小さなプランナーのサイト）に対して実行し、`tests/e2e/demo` が公開デモ全体を確認します |
+| `scripts` | `test-packed-init.mjs`（パックしたパッケージのエンドツーエンドのチェック）、`prepare-public.mjs`（許可リストに基づく公開デモの出力）、`check-docs-examples.mjs`（このドキュメントの JSON の例のチェック）、`demo-snapshot/`（本番サイトの巡回とデモのプロジェクトの生成） |
+| `docs` | 日本語のメンテナー向けノート: `architecture.md`、`deployment.md`、`release.md`、`demo-snapshot.md` |
 | `.github/workflows/ci.yml` | 検証とデプロイ |
 
 ルートの `package.json` はワークスペース `packages/*` と `apps/demo` を宣言し、Node.js 24 以降を必要とします。
@@ -50,7 +50,7 @@ sidebar_position: 1
 
 ## デモアプリ
 
-`apps/demo` は、生成したプロジェクトとまったく同じようにつながっています。`zfb.config.ts` が `plannerPreset()` を適用し、`pages/index.tsx` がプランナーを表示し、`planner.config.json` には `planner/sitemap.json` と `planner/guides.json` が登録されています。また、デモを配信する Cloudflare Workers のための Wrangler の設定を 2 つ持っています。`@takazudo/zudo-website-planner` への依存はワークスペースのパッケージに解決されるので、デモは常に `packages/` のコードで動きます。
+`apps/demo` は、生成したプロジェクトとまったく同じようにつながっています。`zfb.config.ts` が `plannerPreset()` を適用し、`pages/index.tsx` がプランナーを表示し、`planner.config.json` には 3 つのプロジェクト、`planner/sitemap.json`（「Takazudo Modular / 日本語」、既定）、`planner/sitemap-en.json`（「Takazudo Modular / English」）、`planner/guides.json`（「Takazudo Modular / ガイド」）が登録されています。2 つのサイトのプロジェクトは、本番サイトの公開ページのスナップショットとしてコミットされている `snapshot/inventory.json` から、`scripts/demo-snapshot/` が生成します。`snapshot/coverage.md` には、収録した範囲と除外したものがまとめられています。[デモのデータを更新する](./local-development.mdx)を参照してください。`wrangler.jsonc` は、デモを配信する Cloudflare Worker の設定です。`@takazudo/zudo-website-planner` への依存はワークスペースのパッケージに解決されるので、デモは常に `packages/` のコードで動きます。
 
 ## ドキュメントアプリ
 

@@ -6,7 +6,7 @@ sidebar_position: 8
 
 1 つのプランナーで複数のサイトマップを表示できます。それぞれが独立したプロジェクトファイルで、独自の名前、ページ、プロパティ定義を持ちます。ヘッダーのプロジェクトメニューで切り替えます。
 
-![ヘッダーのプロジェクトメニューから「Takazudo Modular / ガイド」プロジェクトを選んで表示しているプランナー](/img/screenshots/projects.webp)
+![ヘッダーのプロジェクトメニューからライブデモの「Takazudo Modular / English」プロジェクトを選んで表示しているプランナー。ツリーとマップはそのプロジェクトのもので、フッターには 375 ページと表示されている](/img/screenshots/projects.webp)
 
 ## プロジェクトを列挙する
 
@@ -18,7 +18,15 @@ sidebar_position: 8
 }
 ```
 
-`zzmod` サンプルとライブデモはこの設定になっていて、「Takazudo Modular」（ショップ兼読みものサイト）と「Takazudo Modular / ガイド」（そのガイド記事）の 2 つがあります。
+`zzmod` サンプルはこの設定になっていて、「Takazudo Modular」（ショップ兼読みものサイト）と「Takazudo Modular / ガイド」（そのガイド記事）の 2 つがあります。ライブデモには 3 つのプロジェクトが登録されているので、メニューには 3 つの項目が並びます。
+
+```json title="apps/demo/planner.config.json (excerpt)"
+{
+  "projects": [{ "file": "planner/sitemap.json" }, { "file": "planner/sitemap-en.json" }, { "file": "planner/guides.json" }]
+}
+```
+
+「Takazudo Modular / 日本語」（日本語サイト）、「Takazudo Modular / English」（英語サイト。日本語版の翻訳ではなく独自の構成）、「Takazudo Modular / ガイド」の 3 つです。2 つの言語を分けることで、それぞれのプロジェクトがプロジェクトごとのページ数の上限に収まります。
 
 `file` のルール:
 

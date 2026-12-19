@@ -26,9 +26,9 @@ npm run dev
 
 `npm run dev` builds the runtime package (`packages/zudo-website-planner`) and then starts the ZFB development server for the demo app in `apps/demo`. Open **http://127.0.0.1:3000/** in your browser.
 
-You will see the Takazudo Modular sample: a project switcher in the header, the site tree on the left, the sitemap canvas in the middle and the page details on the right.
+You will see the same data as the [live demo](./live-demo.mdx): the public pages of Takazudo Modular in three projects (the Japanese site, the English site and a small guide example). The header has a project switcher, the site tree is on the left, the sitemap canvas in the middle and the page details on the right.
 
-![The planner after npm run dev, with the 商品一覧 page selected and its details docked on the right](/img/screenshots/details-docked.webp)
+![The planner with the Takazudo Modular / 日本語 project open, the tree and map folded to the first level, and the 商品一覧 (Product list) page selected with its details docked on the right](/img/screenshots/details-docked.webp)
 
 ## What local mode means
 
@@ -39,7 +39,7 @@ The development server runs the planner in the **local** environment:
 - The server listens on `127.0.0.1` only. Because the API can write files, do not expose it on your network with `--host 0.0.0.0`. To show the planner to others, use a static build instead.
 
 :::warning[Edits change files in your checkout]
-In the repository, local edits are saved to `apps/demo/planner/sitemap.json` and `apps/demo/planner/guides.json`, which are tracked by Git. Review them with `git status` and restore them with `git checkout -- apps/demo/planner` if you were only experimenting. Switch to 「閲覧」 (Read) mode in the header if you only want to look around.
+In the repository, local edits are saved to the demo's project files `apps/demo/planner/sitemap.json`, `apps/demo/planner/sitemap-en.json` and `apps/demo/planner/guides.json`, which are tracked by Git. Review them with `git status` and restore them with `git checkout -- apps/demo/planner` if you were only experimenting. Switch to 「閲覧」 (Read) mode in the header if you only want to look around.
 :::
 
 See [Local editing versus published review](../guides/local-vs-published.mdx) for the full comparison with a static build.

@@ -1,20 +1,20 @@
 ---
 title: Explore the live demo
-description: A guided tour of the public Takazudo Modular demo, a read-only static build where you can try edits in your browser tab.
+description: A guided tour of the public Takazudo Modular demo, a read-only static build of a full production sitemap where you can try edits in your browser tab.
 sidebar_position: 5
 ---
 
-The live demo at **[zudo-website-planner-demo.zudolab.dev](https://zudo-website-planner-demo.zudolab.dev/)** is a static build of the planner with the public Takazudo Modular sample: a modular synthesizer shop and reading site, plus a second project with its guide articles. Nothing needs to be installed.
+The live demo at **[zudo-website-planner-demo.zudolab.dev](https://zudo-website-planner-demo.zudolab.dev/)** is a static build of the planner with the public pages of Takazudo Modular, a modular synthesizer shop and reading site. It holds three projects: 「Takazudo Modular / 日本語」 (the Japanese site, about 430 pages), 「Takazudo Modular / English」 (the English site, about 380 pages) and 「Takazudo Modular / ガイド」 (a small 10-page example built from the guide articles). The two site projects represent every public page of the production site one by one, so the demo shows how the planner handles a site of realistic size. Nothing needs to be installed.
 
 The demo is a published build, so it opens in read mode and never saves anything to a server. You can still switch to edit mode and try every editing feature; the edits live only in your browser tab.
 
 ## A five-minute tour
 
-1. **Look at the structure.** The left panel 「サイトツリー」 (Site tree) lists every page. The canvas in the middle shows the same hierarchy as a map. Click 「マップをすべて展開」 (Expand the whole map) in the map toolbar, then 「全体を表示」 (Fit to screen) in the zoom controls at the bottom right.
+1. **Look at the structure.** The demo opens the Japanese site. Because it is large, the left panel 「サイトツリー」 (Site tree) and the canvas in the middle both start at the first level: the top page and its direct children, with a page count on each folded branch. Click the small + button on the edge of the 「サポート」 (Support) card to unfold that branch on the map, then 「全体を表示」 (Fit to screen) in the zoom controls at the bottom right. In the tree, the box at the end of a row unfolds the branch there.
 2. **Open a page.** Click 「商品一覧」 (Product list) in the tree or on the map. The 「ページ詳細」 (Page details) panel shows its path, parent page, properties and Markdown note.
-3. **Search.** Press <kbd>/</kbd> to jump to the tree search box 「名前・URLで検索」 (Search by name or URL) and type `oxi`. Press <kbd>Enter</kbd> to open the first match.
+3. **Search.** Press <kbd>/</kbd> to jump to the tree search box 「名前・URLで検索」 (Search by name or URL) and type `oxi`. The results cover the whole site, including pages in folded branches: OXI Instruments products, the brand page, articles and guides. Press <kbd>Enter</kbd> to open the first match, 「OXI Instruments: OXI Coral」.
 4. **Change the layout.** Press <kbd>Alt</kbd>+<kbd>1</kbd> to float the details panel over the map and drag it by its header. <kbd>Alt</kbd>+<kbd>2</kbd> docks it on the right again.
-5. **Switch projects.** Use the project menu next to the logo to open 「Takazudo Modular / ガイド」 (the guides project).
+5. **Switch projects.** Use the project menu next to the logo to open 「Takazudo Modular / English」. The English site has its own structure, read from the English pages rather than translated from the Japanese project.
 6. **Try an edit.** Click 「編集」 (Edit) in the header, change a property or a note, and watch the header button change from 「このタブのみ」 (This tab only) to 「変更 1 件」 (1 change).
 7. **Copy the changes.** Click that button to open 「変更内容」 (Changes) and press 「AI に渡す変更をコピー」 (Copy changes for AI). The clipboard now holds instructions and a changes JSON document.
 
@@ -30,5 +30,7 @@ The demo is a published build, so it opens in read mode and never saves anything
 ## Run the same demo locally
 
 The demo is `apps/demo` in the repository. `npm run dev` in a checkout serves it in local edit mode, where edits are saved to the JSON files. See [Installation and prerequisites](./installation.mdx).
+
+The demo data is not the same as the initializer's `zzmod` sample. A new project created with `--sample zzmod` gets a compact 25-page version of the Takazudo Modular site and the same 10-page guide project; see [Your first project](./first-project.mdx).
 
 Next, read [Exploring the site tree and sitemap canvas](../guides/site-tree-and-canvas.mdx) for the details of each panel.

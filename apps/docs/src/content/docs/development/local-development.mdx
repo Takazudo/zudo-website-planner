@@ -19,11 +19,13 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` builds the runtime package and starts the demo with `zfb dev --host 127.0.0.1`. Open the URL it prints. The demo opens in local edit mode, and edits are written to `apps/demo/planner/sitemap.json` and `apps/demo/planner/guides.json`.
+`npm run dev` builds the runtime package and starts the demo with `zfb dev --host 127.0.0.1`. Open the URL it prints. The demo opens in local edit mode, and edits are written to the file of the project you are viewing: `apps/demo/planner/sitemap.json` (「Takazudo Modular / 日本語」), `apps/demo/planner/sitemap-en.json` (「Takazudo Modular / English」) or `apps/demo/planner/guides.json` (「Takazudo Modular / ガイド」).
 
 :::warning
-Those two files are the public sample data, and a test requires them to match the initializer's `zzmod` sample. Revert accidental edits (`git checkout -- apps/demo/planner`) before you commit, and do not commit sample changes unless that is the point of your change. The end-to-end suite also refuses to start while these files have uncommitted changes.
+These files are the public demo data, and tests read them: `packages/zudo-website-planner/test/public-demo.test.ts` checks the projects against the committed production snapshot, the `demo` Playwright project expects their page counts, and the initializer test requires `apps/demo/planner/guides.json` to equal the `zzmod` sample's guide file. Revert accidental edits (`git checkout -- apps/demo/planner`) before you commit, and do not commit demo data changes unless that is the point of your change.
 :::
+
+The demo is no longer a copy of the initializer's `zzmod` sample. The compact 25-page sample lives in `packages/create-zudo-website-planner/template/_variants/zzmod/` and, as the end-to-end fixture, in `tests/e2e/fixture-site/`; see [Testing and verification](./testing.mdx).
 
 ## Root scripts
 
@@ -38,6 +40,9 @@ Those two files are the public sample data, and a test requires them to match th
 | `npm run test:e2e` | `build:package`, then the Playwright suite |
 | `npm run test:packed-init` | Packs both packages and runs the initializer in a temporary project |
 | `npm run format` / `npm run format:check` | Prettier write / check for the whole repository |
+| `npm run demo:snapshot:crawl` | Crawls the production Takazudo Modular site and updates `apps/demo/snapshot/inventory.json` (network access) |
+| `npm run demo:snapshot` | `build:package`, then regenerates the demo projects and `apps/demo/snapshot/coverage.md` from the inventory |
+| `npm run demo:snapshot:check` | `build:package`, then checks that the generated output equals the committed files |
 
 Details on the test scripts are in [Testing and verification](./testing.mdx).
 
@@ -58,6 +63,22 @@ Run from `apps/demo`, `validate` without arguments checks every project in that 
 cd apps/demo
 node ../../packages/zudo-website-planner/dist/cli/index.js validate
 ```
+
+## Refreshing the demo data
+
+The demo projects are generated from a snapshot of the production site at https://takazudomodular.com/. Normal development, CI and production builds only use the committed JSON and never touch the network. Run the snapshot scripts only when you want to pull in changes from the production site:
+
+```sh
+npm run demo:snapshot:crawl   # visit the production site, update apps/demo/snapshot/inventory.json
+npm run demo:snapshot         # generate the Japanese and English projects and coverage.md
+npm run demo:snapshot:check   # confirm the generated files match the committed ones
+```
+
+- The crawler (`scripts/demo-snapshot/crawl.mjs`) stores only paths, status codes, titles, headings, meta descriptions, breadcrumbs, canonical and hreflang links, never page bodies or images. Excluded paths are listed in `scripts/demo-snapshot/policy.mjs` and are not requested at all.
+- The generator (`scripts/demo-snapshot/generate.mjs`, hierarchy rules in `rules.mjs`) is deterministic. Pages that keep their path keep their `id`, their note and editorial properties such as status and owner; titles, labels, icons, page types and source properties come from the generator. It fails if a URL from the site's sitemap.xml cannot be represented.
+- `apps/demo/snapshot/coverage.md` lists page counts per project and section, public pages outside sitemap.xml, and excluded paths with the reason.
+
+The full procedure and the hierarchy rules are in [docs/demo-snapshot.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/demo-snapshot.md) (Japanese).
 
 ## Trying the initializer
 

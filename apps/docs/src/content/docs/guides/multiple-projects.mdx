@@ -6,7 +6,7 @@ sidebar_position: 8
 
 One planner can show several sitemaps. Each one is a separate project file with its own name, pages and property definitions. The header's project menu switches between them.
 
-![The planner showing the Takazudo Modular / ガイド project, selected from the project menu in the header](/img/screenshots/projects.webp)
+![The planner showing the Takazudo Modular / English project of the live demo, selected from the project menu in the header, with its own tree, map and a footer of 375 pages](/img/screenshots/projects.webp)
 
 ## Listing the projects
 
@@ -18,7 +18,15 @@ List the files in `projects` in `planner.config.json`, in the order the menu sho
 }
 ```
 
-This is how the `zzmod` sample and the live demo are set up: 「Takazudo Modular」 (the shop and reading site) and 「Takazudo Modular / ガイド」 (its guide articles).
+This is how the `zzmod` sample is set up: 「Takazudo Modular」 (the shop and reading site) and 「Takazudo Modular / ガイド」 (its guide articles). The live demo lists three projects, so the menu offers three entries:
+
+```json title="apps/demo/planner.config.json (excerpt)"
+{
+  "projects": [{ "file": "planner/sitemap.json" }, { "file": "planner/sitemap-en.json" }, { "file": "planner/guides.json" }]
+}
+```
+
+They are 「Takazudo Modular / 日本語」 (the Japanese site), 「Takazudo Modular / English」 (the English site, with its own structure rather than a translation of the Japanese one) and 「Takazudo Modular / ガイド」. Splitting the two languages also keeps each project under the per-project page limit.
 
 Rules for `file`:
 

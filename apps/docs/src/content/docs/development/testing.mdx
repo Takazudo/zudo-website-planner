@@ -1,6 +1,6 @@
 ---
 title: Testing and verification
-description: The checks CI runs on every change, from formatting and type checking to unit tests, Playwright end-to-end tests in published and local modes, and the packed initializer test.
+description: The checks CI runs on every change, from formatting and type checking to unit tests, Playwright end-to-end tests against a fixture site and the full demo, and the packed initializer test.
 sidebar_position: 4
 ---
 
@@ -12,12 +12,13 @@ npm run format:check
 npm run typecheck
 npm test
 npm run build:public
+npm run check:docs-examples
 npx playwright install --with-deps chromium
 npm run test:e2e
 npm run test:packed-init
 ```
 
-It also dry-runs both Wrangler configurations of the demo without credentials. Run at least `format:check`, `typecheck` and `npm test` before opening a pull request, and the end-to-end tests when you touch the UI, the ZFB integration or the local API.
+It also dry-runs the demo's Wrangler configuration without credentials. A separate job, `verify-docs`, builds this documentation site on Node.js 26 and checks its output. Run at least `format:check`, `typecheck` and `npm test` before opening a pull request, and the end-to-end tests when you touch the UI, the ZFB integration or the local API.
 
 ## Formatting
 
@@ -31,25 +32,27 @@ Prettier 3 with `printWidth: 140` (`.prettierrc.json`). `npm run format` fixes f
 
 `npm test` runs Vitest in both packages.
 
-- `packages/zudo-website-planner/test`: the model (validation, JSON Schema agreement, serialization, change sets, edits, property keys, rebasing), the CLI, the local API and persistence, the published review data, Markdown rendering including XSS cases, map layout and camera, tree search and focused branches, the details panel geometry and editor preferences. Fixtures are in `test/fixtures`.
+- `packages/zudo-website-planner/test`: the model (validation, JSON Schema agreement, serialization, change sets, edits, property keys, rebasing), the CLI, the local API and persistence, the published review data, Markdown rendering including XSS cases, map layout and camera, tree search, focused branches and the initial fold state, the details panel geometry and editor preferences. Fixtures are in `test/fixtures`.
+- `packages/zudo-website-planner/test/public-demo.test.ts`: the full demo data in `apps/demo`. It checks the order and names of the three projects, the validator limits, that every icon is a rounded zudo-icons ID, that every sitemap.xml URL of the snapshot is represented with its `sourceUrl`, the documented nesting, and the ids and notes carried over from the earlier curated demo.
 - `packages/create-zudo-website-planner/test`: the initializer (arguments, samples, conflict handling, generated `package.json`, version agreement with the runtime package) and the template (every sample validates with the model, the config normalizes, the CLI accepts the project).
 
 :::note
-A test requires the `zzmod` sample in `packages/create-zudo-website-planner/template/_variants/zzmod/planner/` to be byte-for-byte identical to `apps/demo/planner/`. If you change the demo sample, change the template copy too.
+The initializer test requires the `zzmod` sample in `packages/create-zudo-website-planner/template/_variants/zzmod/planner/` to match two copies byte for byte: its `sitemap.json` must equal `tests/e2e/fixture-site/planner/sitemap.json`, and its `guides.json` must equal `apps/demo/planner/guides.json`. If you change the compact sample, change those copies too. The demo's Japanese and English projects are not tied to the sample.
 :::
 
 ## End-to-end tests
 
 `npm run test:e2e` builds the runtime package and runs Playwright (`playwright.config.ts`, tests in `tests/e2e`). Install the browser once with `npx playwright install chromium` (CI adds `--with-deps`).
 
-Playwright starts two web servers for the demo:
+Most tests run against `tests/e2e/fixture-site/`, a small planner site wired like a generated project with the compact 25-page Takazudo Modular sample and the 10-page guide sample, so their assertions do not depend on the full demo data. Playwright starts three web servers:
 
 | Project | Tests | Server | Notes |
 | --- | --- | --- | --- |
-| `published` | `tests/e2e/published/*.spec.ts` | Static build of the demo served by `zfb preview` on 127.0.0.1:4311 | Read mode, in-tab edits, map, tree focus, keyboard, docked and floating details, editor settings, mobile layout |
-| `local` | `tests/e2e/local/*.spec.ts` | `zfb dev` on 127.0.0.1:4312 | Edit mode and saving through the real local API; runs with one worker because all tests share one dev server |
+| `published` | `tests/e2e/published/*.spec.ts` | Static build of the fixture site served by `zfb preview` on 127.0.0.1:4311 | Read mode, in-tab edits, map, tree focus, keyboard, docked and floating details, editor settings, mobile layout |
+| `local` | `tests/e2e/local/*.spec.ts` | `zfb dev` for the fixture site on 127.0.0.1:4312 | Edit mode and saving through the real local API; runs with one worker because all tests share one dev server |
+| `demo` | `tests/e2e/demo/*.spec.ts` | Production build of `apps/demo` served by `zfb preview` on 127.0.0.1:4314 | The full public demo: project menu and page counts, the first-level outline of a large project, site-wide and scoped search, unfolding a 140-page branch without overlapping cards, switching to the English project |
 
-The `local` project edits `apps/demo/planner/*.json` for real. Global setup refuses to start if those files have uncommitted changes and backs them up to the OS temp directory; a fixture restores them around every local test, and global teardown restores them and fails if git still sees a change. The `allowEdit: false` test starts its own dev server on a temporary copy of the demo, on port 4313.
+The `local` project edits `tests/e2e/fixture-site/planner.config.json` and `tests/e2e/fixture-site/planner/*.json` for real. Global setup refuses to start if those files have uncommitted changes and backs them up to the OS temp directory; a fixture restores them around every local test, and global teardown restores them and fails if git still sees a change. The `allowEdit: false` test starts its own dev server on a temporary copy of the fixture site, on port 4313. The end-to-end suite never writes to `apps/demo`.
 
 Useful variations:
 
