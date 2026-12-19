@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/img/brand/zwp-lockup-white.svg">
+    <img src="apps/docs/public/img/brand/zwp-lockup.svg" alt="zudo-website-planner" width="451" height="64">
+  </picture>
+</p>
+
 # zudo-website-planner
 
 Plan websites with AI. Review them visually. A website planning tool that turns an AI-prepared sitemap into an interactive site tree and sitemap canvas. English documentation: https://zudo-website-planner.zudolab.dev/

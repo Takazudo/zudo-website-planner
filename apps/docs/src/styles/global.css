@@ -9,6 +9,59 @@
 @import "@takazudo/zudo-doc/page-loading.css";
 @import "@takazudo/zudo-doc/features.css";
 
+/* ── Brand: S18 product name (apps/docs/brand/README.md) ──────────────
+   Self-hosted Jost SemiBold (OFL: public/fonts/OFL.txt). zfb leaves
+   project-authored CSS URLs untouched and emits this file as
+   assets/styles[-<hash>].css, so the URL is relative to that OUTPUT file:
+   it resolves to <base>fonts/jost-600.woff2 at "/" and under a subpath base. */
+@font-face {
+  font-family: "ZWP Brand Jost";
+  src: url("../fonts/jost-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Gated on the headerBrand opt-in so the header name changes only together
+   with the brand mark. */
+:root:has([data-header-logo][data-header-brand]) {
+  --zdc-header-logo-font: "ZWP Brand Jost", var(--font-sans);
+  --zdc-header-logo-weight: 600;
+}
+
+/* (0,3,1) beats a theme pack's tracked/uppercase/italic logo rules (0,2,1). */
+html [data-header-logo][data-header-brand],
+html[data-theme-pack] [data-header-logo][data-header-brand] {
+  letter-spacing: normal;
+  text-transform: none;
+  font-style: normal;
+}
+
+/* The full product name needs about 11em of header room. Below 414px the
+   header title size truncates it, so scale it with the viewport until it fits
+   (down to 17px; only phones narrower than ~355px still truncate). */
+@media (width < 414px) {
+  html [data-header-logo][data-header-brand] {
+    font-size: max(1.0625rem, 9vw - 15px);
+  }
+}
+
+html [data-zd-home-hero] [data-zd-site-name] {
+  font-family: "ZWP Brand Jost", var(--font-sans);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Prose tables scroll inside their overflow-x-auto wrapper on phones instead
+   of squeezing the last (usually descriptive) column into one-word lines. */
+@media (width < 640px) {
+  .zd-content table :is(td, th):last-child {
+    min-width: 14rem;
+  }
+}
+
 /* Override design-token custom properties from the package theme here. */
 :root {
   /* e.g. --color-accent: oklch(0.6 0.2 250); */
