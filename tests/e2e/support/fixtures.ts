@@ -24,7 +24,8 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
   page: async ({ page, initialSelection }, use, testInfo) => {
-    if (testInfo.project.name === "local") restorePlannerFiles();
+    // A restored file can trigger a dev-server reload; let it land before the test opens the page.
+    if (testInfo.project.name === "local" && restorePlannerFiles()) await new Promise((resolve) => setTimeout(resolve, 2000));
     // Seed storage only once per tab so reload-persistence tests see their own writes.
     await page.addInitScript(
       ([key, id]) => {

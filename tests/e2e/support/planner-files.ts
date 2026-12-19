@@ -25,14 +25,20 @@ export function backupPlannerFiles(): void {
 }
 
 /** Restores files only when their content differs, so the dev server sees no needless change events. */
-export function restorePlannerFiles(): void {
+/** Returns true when a file was rewritten, so callers can let the dev server settle. */
+export function restorePlannerFiles(): boolean {
+  let changed = false;
   for (const file of plannerFiles()) {
     const backup = join(BACKUP_DIR, file);
     if (!existsSync(backup)) continue;
     const saved = readFileSync(backup);
     const target = join(REPO_ROOT, file);
-    if (!readFileSync(target).equals(saved)) writeFileSync(target, saved);
+    if (!readFileSync(target).equals(saved)) {
+      writeFileSync(target, saved);
+      changed = true;
+    }
   }
+  return changed;
 }
 
 export function gitDirtyPlannerFiles(): string {

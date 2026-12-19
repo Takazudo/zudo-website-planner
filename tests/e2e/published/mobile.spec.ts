@@ -67,9 +67,6 @@ test("map controls and tree rows have touch-sized hit boxes", async ({ page }) =
 });
 
 test("header buttons have touch-sized hit boxes", async ({ page }) => {
-  // Known gap (same as the R07 reference): at 390px the header icon buttons are 28x32,
-  // the read/edit segments 38x30 and the layout toggles 31x33, below the 32px touch target.
-  test.fail();
   await openPlanner(page);
   expect(await smallControls(page, [".zwp-header button:visible", ".zwp-map__layout"])).toEqual([]);
 });

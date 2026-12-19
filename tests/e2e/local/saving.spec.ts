@@ -42,7 +42,7 @@ test.describe("local saving", () => {
     );
     await editSelectProperty(page, "ページ種別", "ガイド記事");
     const state = saveState(page);
-    await expect(state).toHaveText("保存に失敗しました");
+    await expect(state).toHaveText("保存できません");
     await expect(state).toHaveClass(/zwp-save-state--error/);
     expect(diskPageType()).toBe("一覧ページ");
     await expect(details(page).locator(".zwp-prop").first()).toContainText("ガイド記事");
@@ -76,7 +76,7 @@ test.describe("local saving", () => {
 
     await editSelectProperty(page, "ページ種別", "ガイド記事");
     const state = saveState(page);
-    await expect(state).toHaveText("ファイルが更新されました");
+    await expect(state).toHaveText("保存できません");
     const after = readJson<ProjectJson>(SITEMAP_FILE);
     expect(after.name).toBe("Takazudo Modular (disk edit)");
     expect(findNode(after, "products").props?.find((p) => p.key === "pageType")?.value).toBe("一覧ページ");
@@ -85,7 +85,7 @@ test.describe("local saving", () => {
     await state.click();
     const review = page.locator("dialog.zwp-review");
     await expect(review.locator(".zwp-review__help")).toContainText("ファイルが更新されました");
-    await expect(review.getByRole("button", { name: "更新後のJSONを保存" })).toBeVisible();
+    await expect(review.getByRole("button", { name: "JSON を保存" })).toBeVisible();
     page.once("dialog", (confirm) => void confirm.accept());
     await review.getByRole("button", { name: "ディスクから再読み込み" }).click();
     await expect(state).toHaveText("ローカル保存済み");

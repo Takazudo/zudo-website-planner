@@ -28,6 +28,12 @@ function ProjectSwitcher(props: { store: PlannerStore }) {
       </div>
     );
   }
+  const selectRef: { current: HTMLSelectElement | null } = { current: null };
+  // A select cannot hold reactive regions, so renamed projects update the option text directly.
+  getScope().effect(() => {
+    const names = new Map(store.projects.value.map((record) => [record.file, record.current.name]));
+    for (const option of selectRef.current?.options ?? []) option.textContent = names.get(option.value) ?? option.textContent;
+  });
   const onChange = (event: Event & { currentTarget: HTMLSelectElement }) => {
     const select = event.currentTarget;
     const next = select.value;
@@ -40,7 +46,7 @@ function ProjectSwitcher(props: { store: PlannerStore }) {
   return (
     <label class="zwp-project">
       <span class="zwp-visually-hidden">プロジェクト</span>
-      <select class="zwp-project__select" on:change={onChange}>
+      <select ref={selectRef} class="zwp-project__select" on:change={onChange}>
         {store.projects.value.map((record) => (
           <option value={record.file} selected={record.file === store.activeFile.value}>
             {record.current.name}

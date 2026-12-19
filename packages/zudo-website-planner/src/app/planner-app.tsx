@@ -31,7 +31,15 @@ async function createStore(boot: BootData, abort: AbortSignal): Promise<PlannerS
   const base = { environment: boot.environment, config, icons: boot.icons, uiIcons: boot.uiIcons };
   if (boot.environment === "local") {
     const local = await loadLocal(abort);
-    return createPlannerStore({ ...base, projects: local.projects, revisions: local.revisions, session: local.session });
+    // The server issues no session when editing is disallowed, even if the page's boot config is stale.
+    const localConfig = local.session ? config : { ...config, allowEdit: false };
+    return createPlannerStore({
+      ...base,
+      config: localConfig,
+      projects: local.projects,
+      revisions: local.revisions,
+      session: local.session,
+    });
   }
   return createPlannerStore({
     ...base,

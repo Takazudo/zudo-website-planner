@@ -347,4 +347,21 @@
       gap: 1px;
     }
   }
+
+  /* Touch screens get 32px hit boxes; desktop sizes keep matching R07. */
+  @media (pointer: coarse) {
+    .zwp-header .zwp-icon-button,
+    .zwp-header .zwp-data-button {
+      min-width: 32px;
+      min-height: 32px;
+    }
+    .zwp-mode button,
+    .zwp-mode-locked .zwp-segmented__current {
+      min-height: 32px;
+    }
+    .zwp-map__layout {
+      min-width: 32px;
+      min-height: 32px;
+    }
+  }
 }

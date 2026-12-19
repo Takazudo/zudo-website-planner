@@ -106,7 +106,7 @@ test("published edits are counted, reviewed, reverted, copied for AI and downloa
 
   await state.click();
   await expect(items).toHaveCount(1);
-  await review.getByRole("button", { name: "AI向けの指示をコピー" }).click();
+  await review.getByRole("button", { name: "AI に渡す変更をコピー" }).click();
   await expect(review.locator(".zwp-dialog__feedback")).not.toBeEmpty();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   expect(clip).toContain("zudo-website-planner/changes-v1");
@@ -114,7 +114,7 @@ test("published edits are counted, reviewed, reverted, copied for AI and downloa
   expect(changes.pages.map((p: { id: string }) => p.id)).toEqual(["products"]);
   expect(clip.slice(0, clip.indexOf("{")).trim().length, "instructions precede the JSON").toBeGreaterThan(20);
 
-  const [download] = await Promise.all([page.waitForEvent("download"), review.getByRole("button", { name: "更新後のJSONを保存" }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), review.getByRole("button", { name: "JSON を保存" }).click()]);
   expect(download.suggestedFilename()).toMatch(/\.json$/);
   const saved = JSON.parse(readFileSync((await download.path())!, "utf8")) as ProjectJson;
   const node = findNode(saved, "products");
@@ -175,9 +175,6 @@ test("note editor commits on 完了 and cancels on キャンセル", async ({ pa
 });
 
 test("the project switcher shows a renamed project", async ({ page }) => {
-  // Bug: ProjectSwitcher (src/app/shell/app-shell.tsx) renders its <option> labels once from
-  // store.projects.value, so renaming the project (データ import, local disk reload) leaves the old name.
-  test.fail();
   const project = await readProjectJson(page);
   project.name = "名前を変更したサイト";
   await applyProjectJson(page, project);
