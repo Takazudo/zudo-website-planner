@@ -60,7 +60,9 @@ docs: README, release steps and MIT license
 
 ## ドキュメントの変更
 
-ドキュメントは `apps/docs` にあります。英語と日本語のページは `src/content/docs/` と `src/content/docs-ja/` で同じファイル名を共有しています。事実を変更するときは両方を更新してください。ビルドは Node.js 26 で行い（`cd apps/docs && npm ci && npm run build`）、内部リンクが切れているとビルドが失敗します。
+ドキュメントは `apps/docs` にあります。英語と日本語のページは `src/content/docs/` と `src/content/docs-ja/` で同じファイル名を共有しています。事実を変更するときは両方を更新してください。ビルドは Node.js 26.15.0 で行い（`cd apps/docs && npm ci && npm run build && npm run check:dist`）、内部リンクが切れているとビルドが失敗します。
+
+利用者や開発者に影響する変更は、同じ PR で英語版と日本語版の [Changelog](../changelog/unreleased.mdx) に追記してください。
 
 ## ライセンス
 

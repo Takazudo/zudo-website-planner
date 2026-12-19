@@ -112,6 +112,16 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
 }
 
 const search = JSON.parse(read("search-index.json"));
+for (const prefix of ["", "ja/"]) {
+  for (const slug of ["changelog", "changelog/unreleased", "reference/v1-migration"]) {
+    const path = `/${prefix}docs/${slug}/`;
+    if (!fileSet.has(`${path.slice(1)}index.html`)) fail(`missing page: ${path}`);
+    if (!search.some((entry) => entry.url === path)) fail(`missing search entry: ${path}`);
+    for (const file of ["sitemap.xml", `${prefix}llms.txt`]) {
+      if (!read(file).includes(SITE + path + (file.endsWith(".xml") ? "</loc>" : ")"))) fail(`${file} missing ${path}`);
+    }
+  }
+}
 const entries = Array.isArray(search) ? search.length : Object.keys(search).length;
 if (entries < 40) fail(`search index has only ${entries} entries`);
 

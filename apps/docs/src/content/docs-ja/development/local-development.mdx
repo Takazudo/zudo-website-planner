@@ -68,7 +68,7 @@ node ../../packages/zudo-website-planner/dist/cli/index.js validate
 
 ## デモのデータを更新する
 
-デモのプロジェクトは、本番サイト https://takazudomodular.com/ のスナップショットから生成しています。通常の開発、CI、本番ビルドはコミット済みの JSON だけを使い、ネットワークにはアクセスしません。本番サイトの変更を取り込みたいときだけ、スナップショットのスクリプトを実行します。
+デモのプロジェクトは、本番サイト https://takazudomodular.com/ のスナップショットから生成しています。通常の開発、CI、本番ビルドはコミット済みの JSON だけを使い、本番サイトを巡回しません。本番サイトの変更を取り込みたいときだけ、スナップショットのスクリプトを実行します。
 
 ```sh
 npm run demo:snapshot:crawl   # 本番サイトを巡回して apps/demo/snapshot/inventory.json を更新
@@ -91,7 +91,7 @@ npm run demo:snapshot:check   # 生成結果がコミット済みのファイル
 
 ## ドキュメントで作業する
 
-ドキュメントサイトは、ルートのワークスペースとは別に Node.js 26 でインストールします。
+ドキュメントサイトは、ルートのワークスペースとは別に Node.js 26.15.0 でインストールします。
 
 ```sh
 cd apps/docs

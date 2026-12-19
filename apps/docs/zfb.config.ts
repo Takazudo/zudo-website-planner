@@ -5,11 +5,11 @@ const DEMO_URL = "https://zudo-website-planner-demo.zudolab.dev/";
 
 const introEn = `zudo-website-planner turns a sitemap that you or an AI agent prepared as JSON into an interactive site tree and sitemap canvas. Review the hierarchy, refine each page's specification and notes, then copy your changes back to the agent as structured JSON.
 
-It runs as a local ZFB site while you edit, and builds to a static, read-only review site that you can share. There is no hosted AI service, crawler or cloud storage: your sitemap stays in your repository.`;
+It runs as a local ZFB site while you edit, and builds to a static review site you can share. Reviewers can edit in their tab without changing your files when editing is enabled. There is no hosted AI service, crawler or cloud storage: your sitemap stays in your repository.`;
 
 const introJa = `zudo-website-planner は、あなたや AI エージェントが JSON で用意したサイトマップを、操作できるサイトツリーとサイトマップキャンバスに変えます。階層を確認し、各ページの仕様やメモを詰め、その変更を構造化された JSON としてエージェントに戻せます。
 
-編集中はローカルの ZFB サイトとして動き、共有できる閲覧専用の静的サイトとしてビルドできます。AI サービスのホスティング、クロール、クラウド保存は含みません。サイトマップはリポジトリの中に残ります。`;
+編集中はローカルの ZFB サイトとして動き、編集内容がブラウザのタブ内に留まる共有用の静的サイトとしてビルドできます。AI サービスのホスティング、クロール、クラウド保存は含みません。サイトマップはリポジトリの中に残ります。`;
 
 export default defineConfig(
   zudoDoc({
@@ -74,9 +74,10 @@ export default defineConfig(
         reference: "code",
         recipes: "workflow",
         development: "git-branch",
+        changelog: "history",
       },
     },
-    search: true,
+    siteTreeNavSecondary: ["changelog"],
     sitemap: true,
     llmsTxt: true,
     sidebarResizer: true,
@@ -131,6 +132,7 @@ export default defineConfig(
       { label: "Reference", labelKey: "nav.reference", path: "/docs/reference", categoryMatch: "reference" },
       { label: "Recipes", labelKey: "nav.recipes", path: "/docs/recipes", categoryMatch: "recipes" },
       { label: "Development", labelKey: "nav.development", path: "/docs/development", categoryMatch: "development" },
+      { label: "Changelog", path: "/docs/changelog", categoryMatch: "changelog" },
     ],
     headerRightItems: [
       { type: "component", component: "live-demo" },

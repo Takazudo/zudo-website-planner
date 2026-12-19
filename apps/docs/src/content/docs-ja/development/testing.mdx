@@ -78,4 +78,4 @@ Playwright を直接呼び出すときは、先に `npm run build:package` を�
 
 ## ドキュメントのビルド
 
-ドキュメントサイトは Node.js 26 で別にチェックします: `cd apps/docs && npm ci && npm run build`。ビルドは `--strict-broken` を使うので、内部リンクが切れていると失敗します。
+ドキュメントサイトは Node.js 26.15.0 で別にチェックします: `cd apps/docs && npm ci && npm run build && npm run check:dist`。ビルドは `--strict-broken` を使うので、内部リンクが切れていると失敗します。

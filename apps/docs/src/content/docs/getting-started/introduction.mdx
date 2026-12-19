@@ -12,7 +12,7 @@ zudo-website-planner is a tool for planning the structure of a website. An AI co
 
 - **A site tree and a sitemap canvas.** The same page hierarchy is shown as a searchable tree 「サイトツリー」 (Site tree) and as a zoomable map with horizontal 「横型」 or vertical 「縦型」 layout.
 - **Page details.** Every page has a title, URL path, optional icon, a Markdown note 「ノート」 (Note) for free-form specification, and typed properties 「プロパティ」 (Properties) such as page type, status or a prototype URL.
-- **Two kinds of environment.** On your own machine (`npm run dev`) the planner edits the project files directly. A static build (`npm run build`) is a read-only review site that you can host anywhere.
+- **Two kinds of environment.** On your own machine (`npm run dev`) the planner edits the project files directly. A static build (`npm run build`) is a review site without server-side saves that you can host anywhere.
 - **A hand-off format for AI.** Edits made in a static build stay in the browser tab. The planner can copy them as a changes JSON document with instructions, which you give to an AI agent so it can apply them to the source files.
 - **Files an agent can work with.** A new project contains `AGENTS.md`, a `plan-sitemap` skill, the JSON Schema, the list of valid icon IDs, and a `validate` command.
 

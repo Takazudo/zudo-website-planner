@@ -68,7 +68,7 @@ node ../../packages/zudo-website-planner/dist/cli/index.js validate
 
 ## Refreshing the demo data
 
-The demo projects are generated from a snapshot of the production site at https://takazudomodular.com/. Normal development, CI and production builds only use the committed JSON and never touch the network. Run the snapshot scripts only when you want to pull in changes from the production site:
+The demo projects are generated from a snapshot of the production site at https://takazudomodular.com/. Normal development, CI and production builds only use the committed JSON and do not crawl the production site. Run the snapshot scripts only when you want to pull in changes from the production site:
 
 ```sh
 npm run demo:snapshot:crawl   # visit the production site, update apps/demo/snapshot/inventory.json
@@ -91,7 +91,7 @@ The initializer is not published yet, so `npm create @takazudo/zudo-website-plan
 
 ## Working on the documentation
 
-The documentation site is installed separately from the root workspace, with Node.js 26:
+The documentation site is installed separately from the root workspace, with Node.js 26.15.0:
 
 ```sh
 cd apps/docs

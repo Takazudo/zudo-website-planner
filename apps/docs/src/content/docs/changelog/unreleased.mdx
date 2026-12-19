@@ -1,0 +1,17 @@
+---
+title: Unreleased
+description: Tooling, demo, tree navigation and file format changes before npm publication.
+sidebar_position: 1
+---
+
+Both packages declare `0.1.0` in the repository. Until npm publication, [run from a checkout](../getting-started/installation.mdx).
+
+- [#26](https://github.com/Takazudo/zudo-website-planner/pull/26) Development and CI now share a Node.js version through mise. The workspace moved to ZFB 10 and zudo-icons 0.1.1.
+- [#22](https://github.com/Takazudo/zudo-website-planner/pull/22) The [live demo](../getting-started/live-demo.mdx) now covers the full Japanese and English Takazudo Modular sites.
+- [#13](https://github.com/Takazudo/zudo-website-planner/pull/13) You can expand, collapse and focus branches in the sidebar tree.
+
+## Early data format
+
+Version 1 was the project format of an early prototype. Its pages had fixed `summary`, `sections`, `type` and `status` fields. Version 2 replaced them with the free Markdown `body` and the ordered `props` list, so any project can define its own properties.
+
+[Convert a version 1 file](../reference/v1-migration.mdx)
