@@ -260,6 +260,8 @@
   .zwp-map-settings__check input {
     width: 17px;
     height: 17px;
+    /* R07 keeps the browser's default checkbox margin, which sets the row height. */
+    margin: 3px 3px 3px 4px;
     accent-color: var(--zwp-color-accent);
   }
   .zwp-map-settings__reset {
