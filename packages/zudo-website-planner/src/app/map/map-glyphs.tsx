@@ -1,10 +1,12 @@
 /**
- * Interface glyphs that zudo-icons does not provide (fold-all arrows and the
- * horizontal tree), drawn in the rounded family's stroke style. Decorative.
+ * Interface glyphs that zudo-icons does not provide (fold-all arrows, the
+ * horizontal and vertical trees, the circled chevron of select properties),
+ * drawn in the rounded family's stroke style. Decorative.
  */
-export type ExtraGlyphName = "collapse-all" | "expand-all" | "layout-horizontal" | "layout-vertical";
+export type ExtraGlyphName = "collapse-all" | "expand-all" | "layout-horizontal" | "layout-vertical" | "circle-chevron";
 
 const PATHS: Record<ExtraGlyphName, string> = {
+  "circle-chevron": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM8 11l4 4 4-4",
   "collapse-all": "M7 3l5 5 5-5M7 21l5-5 5 5M4 12h16",
   "expand-all": "M7 8l5-5 5 5M7 16l5 5 5-5M4 12h16",
   "layout-horizontal":

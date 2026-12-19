@@ -91,8 +91,12 @@
     color: var(--zwp-color-muted);
     pointer-events: none;
   }
+  /* zudo-icons chevrons span 16 of 24 units (R07: 12): draw at 3/4 size, keeping the visual stroke. */
   .zwp-project__caret .zwp-glyph-svg {
-    width: var(--zwp-project-caret);
+    --zwp-glyph-stroke: 2.33;
+    width: calc(var(--zwp-project-caret) * 0.75);
+    height: calc(var(--zwp-project-caret) * 0.75);
+    margin: 0 calc(var(--zwp-project-caret) * 0.125);
   }
   .zwp-project--single {
     padding: 0 var(--zwp-project-pad);
@@ -109,6 +113,10 @@
     width: 18px;
     height: 18px;
   }
+  /* R07 draws interface glyphs with a 1.75 stroke; zudo-icons rounded ships 2–2.3. */
+  .zwp-glyph-svg [stroke-width] {
+    stroke-width: var(--zwp-glyph-stroke, 1.75);
+  }
 
   .zwp-icon-button {
     flex-shrink: 0;
@@ -121,6 +129,25 @@
   }
   .zwp-panel-toggle {
     color: var(--zwp-color-fg);
+  }
+  /* Pressed panel toggles fill their panel half (R07); the box matches zudo panel-left/right at 18px. */
+  .zwp-panel-toggle .zwp-glyph {
+    position: relative;
+  }
+  .zwp-panel-toggle[aria-pressed="true"] .zwp-glyph::after {
+    position: absolute;
+    top: 2.6px;
+    left: 1.9px;
+    width: 4.9px;
+    height: 12.8px;
+    border-radius: 2.2px 0 0 2.2px;
+    background: currentColor;
+    content: "";
+  }
+  .zwp-panel-toggle[aria-controls="zwp-details"][aria-pressed="true"] .zwp-glyph::after {
+    left: auto;
+    right: 1.9px;
+    border-radius: 0 2.2px 2.2px 0;
   }
   .zwp-theme-icon:not([hidden]) {
     display: inline-flex;

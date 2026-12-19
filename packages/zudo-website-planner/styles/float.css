@@ -72,7 +72,7 @@
       border-radius: inherit;
     }
     .zwp-details[data-zwp-dock="float"] .zwp-details__handle {
-      display: block;
+      display: flex;
     }
     .zwp-details[data-zwp-dock="float"] .zwp-details__head {
       cursor: grab;

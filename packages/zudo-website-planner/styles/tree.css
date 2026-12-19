@@ -116,6 +116,7 @@
     display: inline-flex;
   }
   .zwp-tree__fold .zwp-glyph-svg {
+    --zwp-glyph-stroke: 2;
     width: 15px;
     height: 15px;
   }

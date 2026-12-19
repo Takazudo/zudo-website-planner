@@ -75,11 +75,22 @@
     display: none;
   }
 
+  /* Secondary actions start, primary actions end; each group wraps as a unit on narrow dialogs. */
   .zwp-tabbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--zwp-hsp-xs);
+  }
+  .zwp-tabbar__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .zwp-tabbar__group--end {
+    justify-content: flex-end;
+    margin-left: auto;
   }
   .zwp-tabbar button {
     font-size: var(--zwp-text-base);

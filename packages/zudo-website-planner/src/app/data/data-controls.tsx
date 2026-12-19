@@ -373,20 +373,23 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
             {reviewFeedback}
           </div>
           <div class="zwp-tabbar">
-            <button type="button" hidden={retryHidden} disabled={working} on:click={retry}>
-              保存を再試行
-            </button>
-            <button type="button" hidden={reloadHidden} disabled={working} on:click={reload}>
-              ディスクから再読み込み
-            </button>
-            <button type="button" class="zwp-outlined" hidden={noChanges} on:click={saveUpdated}>
-              JSON を保存
-            </button>
-            <div class="zwp-spacer" />
-            <button type="button" class="zwp-primary" hidden={noChanges} on:click={copyInstructions}>
-              <Glyph store={store} name="copy" />
-              AI に渡す変更をコピー
-            </button>
+            <div class="zwp-tabbar__group">
+              <button type="button" hidden={retryHidden} disabled={working} on:click={retry}>
+                保存を再試行
+              </button>
+              <button type="button" hidden={reloadHidden} disabled={working} on:click={reload}>
+                ディスクから再読み込み
+              </button>
+              <button type="button" class="zwp-outlined" hidden={noChanges} on:click={saveUpdated}>
+                JSON を保存
+              </button>
+            </div>
+            <div class="zwp-tabbar__group zwp-tabbar__group--end">
+              <button type="button" class="zwp-primary" hidden={noChanges} on:click={copyInstructions}>
+                <Glyph store={store} name="copy" />
+                AI に渡す変更をコピー
+              </button>
+            </div>
           </div>
         </div>
       </dialog>
@@ -401,21 +404,24 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
           </div>
           <p class="zwp-dialog__help">{dataHelp}</p>
           <div class="zwp-tabbar">
-            <button type="button" class="zwp-outlined" hidden={dataChangesHidden} on:click={copyDataChanges}>
-              <Glyph store={store} name="copy" />
-              <span>{dataChangesLabel}</span>
-            </button>
-            <button type="button" class="zwp-outlined" hidden={readOnlyHidden} on:click={copyPrompt}>
-              <Glyph store={store} name="copy" />
-              生成用の指示をコピー
-            </button>
-            <div class="zwp-spacer" />
-            <button type="button" hidden={readOnlyHidden} on:click={() => fileRef.current?.click()}>
-              読み込み
-            </button>
-            <button type="button" on:click={saveJson}>
-              JSONを保存
-            </button>
+            <div class="zwp-tabbar__group">
+              <button type="button" class="zwp-outlined" hidden={dataChangesHidden} on:click={copyDataChanges}>
+                <Glyph store={store} name="copy" />
+                <span>{dataChangesLabel}</span>
+              </button>
+              <button type="button" class="zwp-outlined" hidden={readOnlyHidden} on:click={copyPrompt}>
+                <Glyph store={store} name="copy" />
+                生成用の指示をコピー
+              </button>
+            </div>
+            <div class="zwp-tabbar__group zwp-tabbar__group--end">
+              <button type="button" hidden={readOnlyHidden} on:click={() => fileRef.current?.click()}>
+                読み込み
+              </button>
+              <button type="button" on:click={saveJson}>
+                JSONを保存
+              </button>
+            </div>
           </div>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden on:change={loadFile} />
           <textarea
@@ -431,17 +437,20 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
             {dataFeedback}
           </div>
           <div class="zwp-tabbar">
-            <button type="button" on:click={copyJson}>
-              <Glyph store={store} name="copy" />
-              JSONをコピー
-            </button>
-            <div class="zwp-spacer" />
-            <button type="button" on:click={() => dataRef.current?.close()}>
-              {closeLabel}
-            </button>
-            <button type="button" class="zwp-primary" hidden={readOnlyHidden} on:click={apply}>
-              マップに反映
-            </button>
+            <div class="zwp-tabbar__group">
+              <button type="button" on:click={copyJson}>
+                <Glyph store={store} name="copy" />
+                JSONをコピー
+              </button>
+            </div>
+            <div class="zwp-tabbar__group zwp-tabbar__group--end">
+              <button type="button" on:click={() => dataRef.current?.close()}>
+                {closeLabel}
+              </button>
+              <button type="button" class="zwp-primary" hidden={readOnlyHidden} on:click={apply}>
+                マップに反映
+              </button>
+            </div>
           </div>
         </div>
       </dialog>

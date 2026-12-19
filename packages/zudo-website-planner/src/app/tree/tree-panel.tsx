@@ -273,7 +273,7 @@ export function TreePanel(props: { store: PlannerStore }) {
   return (
     <div class="zwp-tree">
       <div class="zwp-tree__head">
-        <Glyph store={store} name="sitemap" />
+        <ExtraGlyph name="layout-vertical" />
         <strong>サイトツリー</strong>
         <button
           type="button"

@@ -8,6 +8,7 @@ import {
   type PropertyType,
 } from "../../model/index.js";
 import type { PlannerStore } from "../state/store.js";
+import { ExtraGlyph } from "../map/map-glyphs.js";
 import { Glyph } from "../ui/glyph.js";
 import { detailsState, openDialog } from "./details-state.js";
 import {
@@ -25,7 +26,7 @@ import {
 export const TYPE_GLYPHS: Record<PropertyType, string> = {
   text: "type",
   url: "link",
-  select: "list",
+  select: "circle-chevron",
   number: "calculator",
   boolean: "check",
   json: "code",
@@ -333,7 +334,7 @@ export function PropertySection(props: { store: PlannerStore; node: ReadonlySign
             return (
               <div class="zwp-prop">
                 <div class="zwp-prop__key" title={item.key}>
-                  <Glyph store={store} name={TYPE_GLYPHS[item.type]} />
+                  {item.type === "select" ? <ExtraGlyph name="circle-chevron" /> : <Glyph store={store} name={TYPE_GLYPHS[item.type]} />}
                   <span>
                     {item.label}
                     {item.required ? " *" : ""}

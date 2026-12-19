@@ -42,7 +42,12 @@
   }
   .zwp-details__handle {
     display: none;
-    color: var(--zwp-color-muted);
+    color: var(--zwp-color-edge);
+  }
+  .zwp-details__handle .zwp-glyph-svg {
+    width: 14px;
+    height: 18px;
+    margin: 0 2px;
   }
   .zwp-details__docks {
     display: flex;
@@ -63,6 +68,14 @@
   }
   .zwp-details__dock--bottom .zwp-glyph {
     rotate: 90deg;
+  }
+  /* R07 draws the minimize bar 14 units wide, 5 units below centre; zudo minus spans 18 at centre. */
+  .zwp-details__dock--minimized .zwp-glyph-svg {
+    --zwp-glyph-stroke: 2.26;
+    width: 12.4px;
+    height: 12.4px;
+    margin: 0 1.8px;
+    translate: 0 3.3px;
   }
 
   .zwp-details__scroll {
@@ -347,6 +360,13 @@
   .zwp-props__add {
     margin: 4px 0 0 -4px;
     font-size: var(--zwp-text-sm);
+  }
+  /* R07's plus spans 14 of 24 units in a 14x18 box; zudo's spans 18. The 18px box height also sets the button baseline. */
+  .zwp-props__add .zwp-glyph-svg {
+    --zwp-glyph-stroke: 2.25;
+    width: 10.9px;
+    height: 18px;
+    margin: 0 1.55px;
   }
 
   /* Forms shared by the property form and dialogs */
