@@ -4,6 +4,6 @@ description: Changes on main that are not yet in a published npm version.
 sidebar_position: 1
 ---
 
-- The `Release` workflow now publishes tarballs from `./release-pack/…` so npm 11 treats them as local files rather than a GitHub `owner/repo` shorthand.
+- The `Release` workflow now publishes tarballs from `./release-pack/…` so npm 11 treats them as local files rather than a GitHub `owner/repo` shorthand ([#37](https://github.com/Takazudo/zudo-website-planner/pull/37)).
 - The planner, demo and initializer now pin `@takazudo/zfb` and `@takazudo/zfb-runtime` at `10.0.1`. The published runtime package's peer dependency on `@takazudo/zfb` moves to exactly `10.0.1`. Existing projects should install that ZFB version with `@takazudo/zudo-website-planner@0.1.1`.
 - The documentation site in `apps/docs` now uses `@takazudo/zudo-doc@19.1.0` and the ZFB 10.0.1 family ([#27](https://github.com/Takazudo/zudo-website-planner/issues/27)).
