@@ -84,10 +84,10 @@ The full procedure and the hierarchy rules are in [docs/demo-snapshot.md](https:
 
 ## Trying the initializer
 
-The initializer is not published yet, so `npm create @takazudo/zudo-website-planner@latest` does not work. Two ways to try it:
+`npm create @takazudo/zudo-website-planner@latest` runs the published initializer. To try the initializer from your checkout instead:
 
 - Run `npm run test:packed-init -- --keep`. It packs both packages, runs the initializer from its tarball in a temporary directory outside the repository, installs the runtime tarball and checks `validate`, `build` and `dev`. With `--keep` the temporary project is left on disk so you can open it.
-- Call the initializer directly for a quick look at the generated files: `node packages/create-zudo-website-planner/bin/create.js /tmp/my-plan --sample zzmod`. The generated `package.json` depends on `@takazudo/zudo-website-planner@0.1.0`, which `npm install` cannot fetch from the registry until it is published, so install the packed runtime tarball as the packed-init script does.
+- Call the initializer directly for a quick look at the generated files: `node packages/create-zudo-website-planner/bin/create.js /tmp/my-plan --sample zzmod`. The generated `package.json` depends on the version in `RUNTIME_VERSION`. A plain `npm install` fetches that version from npm; to test runtime changes that are not published, install the packed runtime tarball as the packed-init script does.
 
 ## Working on the documentation
 

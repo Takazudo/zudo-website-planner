@@ -1,21 +1,32 @@
 ---
 title: インストールと前提条件
-description: 動作要件と、GitHub リポジトリのチェックアウトから zudo-website-planner を今すぐ動かすいちばん手早い方法を説明します。
+description: 動作要件、npm からのプランナープロジェクトの作成、リポジトリのチェックアウトからの実行を説明します。
 sidebar_position: 3
 ---
-
-:::info[パッケージはまだ npm に公開されていません]
-`@takazudo/zudo-website-planner` と `@takazudo/create-zudo-website-planner` は、まだ npm レジストリから入手できません。公開されるまでは、以下の手順でリポジトリのチェックアウトからプランナーを動かしてください。公開前に独立したプロジェクトを作りたい場合は、ローカルでパックした tarball を使う[最初のプロジェクト](./first-project.mdx)を参照してください。
-:::
 
 ## 前提条件
 
 - **Node.js 24 以降。** リポジトリ、両パッケージ、生成されるプロジェクトのいずれも `"node": ">=24"` を指定しています。
 - **npm。** リポジトリは `package-lock.json` をコミットした npm ワークスペースです。
-- **Git。** リポジトリのクローンに使います。
+- **Git。** リポジトリのチェックアウトを使う場合だけ必要です。
 - モダンなデスクトップブラウザ。スマートフォン向けのレイアウトもありますが、編集は広い画面の方が快適です。
 
-## チェックアウトからのクイックスタート
+## npm からプロジェクトを作る
+
+両パッケージは npm で公開されています。[`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner)（プランナー本体）と [`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner)（初期化ツール）です。独立したプランナープロジェクトは次のコマンドで作れます。
+
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan
+cd my-plan
+npm install
+npm run dev
+```
+
+**http://127.0.0.1:3000/** を開いてください。オプション、サンプル、生成されるファイルは[最初のプロジェクト](./first-project.mdx)で説明しています。
+
+## リポジトリのチェックアウトから動かす
+
+チェックアウトでは、まだ公開されていない変更も含めて、`main` の最新のコードでデモを動かせます。
 
 ```sh
 git clone https://github.com/Takazudo/zudo-website-planner.git
@@ -55,16 +66,3 @@ npm run dev
 | `npm run test:packed-init` | 両パッケージをパックし、その tarball から初期化、validate、build、dev が動くかを確認します。 |
 
 開発環境の詳細は[ローカル開発](../development/local-development.mdx)で説明しています。
-
-## パッケージ公開後の手順
-
-パッケージが npm に公開されたあとは、初期化ツールを使う方法が正式な手順になる予定です。
-
-```sh
-npm create @takazudo/zudo-website-planner@latest my-plan
-cd my-plan
-npm install
-npm run dev
-```
-
-これはまだ動きません。今後の手順の見通しとして載せています。現時点で同じ結果を得る方法は[最初のプロジェクト](./first-project.mdx)で説明しています。

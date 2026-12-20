@@ -1,0 +1,20 @@
+---
+title: v0.1.0
+description: First npm release of both packages, with page collections, the about dialog, tree navigation and the version 2 data format.
+sidebar_position: 2
+---
+
+Published on 2026-12-20: [`@takazudo/zudo-website-planner@0.1.0`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.1.0) and [`@takazudo/create-zudo-website-planner@0.1.0`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.1.0), from commit `5fc81a7` ([GitHub release v0.1.0](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.0)). This first version was published by hand; later versions are published by the `Release` workflow.
+
+- [#33](https://github.com/Takazudo/zudo-website-planner/pull/33) Releases now run from a manually started GitHub Actions workflow that publishes both packages through npm trusted publishing (OIDC), without a stored npm token. The first version is still published once by hand.
+- [#31](https://github.com/Takazudo/zudo-website-planner/issues/31) [Page collections](../reference/page-collections.mdx) group many real pages, such as the articles of a blog category, into one stacked canvas node with a page count. Collection pages stay real pages that you can search, open and edit. Existing projects need no change.
+- [#31](https://github.com/Takazudo/zudo-website-planner/issues/31) The planner header shows the zudo-website-planner symbol used on this site, and its info button opens an about dialog with a link to this site.
+- [#26](https://github.com/Takazudo/zudo-website-planner/pull/26) Development and CI now share a Node.js version through mise. The workspace moved to ZFB 10 and zudo-icons 0.1.1.
+- [#22](https://github.com/Takazudo/zudo-website-planner/pull/22) The [live demo](../getting-started/live-demo.mdx) now covers the full Japanese and English Takazudo Modular sites.
+- [#13](https://github.com/Takazudo/zudo-website-planner/pull/13) You can expand, collapse and focus branches in the sidebar tree.
+
+## Early data format
+
+Version 1 was the project format of an early prototype. Its pages had fixed `summary`, `sections`, `type` and `status` fields. Version 2 replaced them with the free Markdown `body` and the ordered `props` list, so any project can define its own properties.
+
+[Convert a version 1 file](../reference/v1-migration.mdx)

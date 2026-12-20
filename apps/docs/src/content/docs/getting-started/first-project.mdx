@@ -1,6 +1,6 @@
 ---
 title: Your first project
-description: Create a separate planner project with the minimal or the Takazudo Modular sample, using locally packed tarballs until the packages are published.
+description: Create a separate planner project from npm with the minimal or the Takazudo Modular sample, or from packed tarballs of unreleased code.
 sidebar_position: 4
 ---
 
@@ -17,9 +17,21 @@ The initializer takes `--sample minimal` (the default) or `--sample zzmod`.
 
 Both samples are meant to be replaced. When an agent creates a new plan, the bundled skill tells it to replace the template's sample data.
 
-## Create a project today (packed tarballs)
+## Create a project
 
-Because the packages are not published yet, pack them from a checkout and run the initializer from the tarball. This is the same path that `npm run test:packed-init` exercises in the repository.
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan -- --sample zzmod
+cd my-plan
+npm install
+npm run validate
+npm run dev
+```
+
+Omit `-- --sample zzmod` for the minimal sample. `npm run dev` serves the planner at **http://127.0.0.1:3000/** in local edit mode.
+
+## Try unreleased code (packed tarballs)
+
+To try changes on `main` that are not on npm yet, pack both packages from a checkout and run the initializer from the tarball. This is the same path that `npm run test:packed-init` exercises in the repository.
 
 ```sh title="In the repository checkout"
 git clone https://github.com/Takazudo/zudo-website-planner.git
@@ -44,12 +56,6 @@ npm run dev
 ```
 
 Installing the runtime tarball replaces the `0.1.0` dependency that the initializer wrote with a `file:` reference to the tarball; `@takazudo/zfb` and the other dependencies come from npm as usual. Omit `--sample zzmod` for the minimal sample.
-
-`npm run dev` serves the planner at **http://127.0.0.1:3000/** in local edit mode.
-
-:::note[After publication]
-Once the packages are on npm, the equivalent is `npm create @takazudo/zudo-website-planner@latest my-plan -- --sample zzmod`, followed by a plain `npm install`.
-:::
 
 ## What the initializer does
 

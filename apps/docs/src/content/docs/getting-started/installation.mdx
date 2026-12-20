@@ -1,21 +1,32 @@
 ---
 title: Installation and prerequisites
-description: Requirements and the quickest way to run zudo-website-planner today, from a checkout of the GitHub repository.
+description: Requirements, creating a planner project from npm, and running the repository checkout.
 sidebar_position: 3
 ---
-
-:::info[Packages are not published on npm yet]
-`@takazudo/zudo-website-planner` and `@takazudo/create-zudo-website-planner` are not yet available from the npm registry. Until they are, run the planner from a checkout of the repository as described below. To create a separate project before publication, see [Your first project](./first-project.mdx), which uses locally packed tarballs.
-:::
 
 ## Prerequisites
 
 - **Node.js 24 or later.** The repository, both packages and generated projects declare `"node": ">=24"`.
 - **npm.** The repository is an npm workspace with a committed `package-lock.json`.
-- **Git**, to clone the repository.
+- **Git**, only if you run the repository checkout.
 - A modern desktop browser. The planner also has a phone layout, but editing is most comfortable on a wide screen.
 
-## Quickstart from a checkout
+## Create a project from npm
+
+Both packages are on npm: [`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner) (the planner runtime) and [`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner) (the initializer). Create a separate planner project with:
+
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan
+cd my-plan
+npm install
+npm run dev
+```
+
+Open **http://127.0.0.1:3000/**. Options, samples and the generated files are described in [Your first project](./first-project.mdx).
+
+## Run the repository checkout
+
+The checkout runs the demo with the newest code on `main`, including changes that are not published yet.
 
 ```sh
 git clone https://github.com/Takazudo/zudo-website-planner.git
@@ -55,16 +66,3 @@ See [Local editing versus published review](../guides/local-vs-published.mdx) fo
 | `npm run test:packed-init` | Packs both packages and checks the initializer, validate, build and dev from the tarballs. |
 
 The development setup is described in more detail in [Local development](../development/local-development.mdx).
-
-## Once the packages are published
-
-The intended path, once the packages are on npm, is the initializer:
-
-```sh
-npm create @takazudo/zudo-website-planner@latest my-plan
-cd my-plan
-npm install
-npm run dev
-```
-
-This does not work yet. The commands are listed here so you know what to expect; the [first project](./first-project.mdx) page explains how to get the same result today.

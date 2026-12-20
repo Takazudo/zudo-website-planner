@@ -17,7 +17,7 @@ AIエージェントが調査・設計したサイトマップを、人が視覚
 
 ## 新しい企画プロジェクトを作る
 
-npm パッケージ (`@takazudo/zudo-website-planner`、`@takazudo/create-zudo-website-planner`) はまだ公開していません。公開前は、このリポジトリを clone して `npm ci` と `npm run dev` でデモを動かすか、[ドキュメントの手順](https://zudo-website-planner.zudolab.dev/ja/docs/getting-started/first-project/)に沿ってパックしたパッケージからプロジェクトを作れます。公開後は次のコマンドで作成します。
+npm パッケージ ([`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner)、[`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner)) は npm で公開しています。次のコマンドで作成します。
 
 ```sh
 npm create @takazudo/zudo-website-planner@latest my-plan

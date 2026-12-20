@@ -1,6 +1,6 @@
 ---
 title: 最初のプロジェクト
-description: パッケージが公開されるまでの間、ローカルでパックした tarball を使って、minimal サンプルまたは Takazudo Modular サンプルから独立したプランナープロジェクトを作成します。
+description: minimal サンプルまたは Takazudo Modular サンプルで、独立したプランナープロジェクトを npm から作る方法と、未公開のコードをパックした tarball から作る方法を説明します。
 sidebar_position: 4
 ---
 
@@ -17,9 +17,21 @@ sidebar_position: 4
 
 どちらのサンプルも置き換えて使う前提です。エージェントが新しい計画を作るときは、同梱のスキルがテンプレートのサンプルデータを置き換えるよう指示しています。
 
-## 現時点でのプロジェクト作成（パックした tarball）
+## プロジェクトを作る
 
-パッケージはまだ公開されていないので、チェックアウトからパッケージをパックし、その tarball から初期化ツールを実行します。これはリポジトリの `npm run test:packed-init` が検証しているのと同じ手順です。
+```sh
+npm create @takazudo/zudo-website-planner@latest my-plan -- --sample zzmod
+cd my-plan
+npm install
+npm run validate
+npm run dev
+```
+
+minimal サンプルを使う場合は `-- --sample zzmod` を省略してください。`npm run dev` を実行すると、プランナーがローカルの編集モードで **http://127.0.0.1:3000/** に表示されます。
+
+## 未公開のコードを試す（パックした tarball）
+
+`main` にあってまだ npm に公開されていない変更を試すには、チェックアウトから両パッケージをパックし、その tarball から初期化ツールを実行します。これはリポジトリの `npm run test:packed-init` が検証しているのと同じ手順です。
 
 ```sh title="In the repository checkout"
 git clone https://github.com/Takazudo/zudo-website-planner.git
@@ -44,12 +56,6 @@ npm run dev
 ```
 
 ランタイムの tarball をインストールすると、初期化ツールが書き込んだ `0.1.0` の依存関係が、tarball を指す `file:` 参照に置き換わります。`@takazudo/zfb` などそのほかの依存関係は、通常どおり npm から取得されます。minimal サンプルを使う場合は `--sample zzmod` を省略してください。
-
-`npm run dev` を実行すると、プランナーがローカルの編集モードで **http://127.0.0.1:3000/** に表示されます。
-
-:::note[公開後は]
-パッケージが npm に公開されたあとは、`npm create @takazudo/zudo-website-planner@latest my-plan -- --sample zzmod` のあとに通常の `npm install` を実行するだけで同じことができます。
-:::
 
 ## 初期化ツールが行うこと
 
