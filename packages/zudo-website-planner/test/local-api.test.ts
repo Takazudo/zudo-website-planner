@@ -2,7 +2,8 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, symlink, writeFile, chmod 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createLocalApi, LOCAL_API_BASE, type DevRequest } from "../src/zfb/local-api.js";
+import { MAX_COLLECTION_PAGES } from "../src/model/index.js";
+import { createLocalApi, LOCAL_API_BASE, MAX_BODY_BYTES, type DevRequest } from "../src/zfb/local-api.js";
 
 const HOST = "127.0.0.1:3401";
 const SESSION = "test-session";
@@ -265,9 +266,28 @@ describe("local API: PATCH", () => {
     }
   });
 
+  it("accepts a whole project at the collection limit", async () => {
+    const rev = await currentRev();
+    const pages = Array.from({ length: MAX_COLLECTION_PAGES }, (_, i) => ({
+      id: `fn-${i}`,
+      title: `Field Note ${i}`,
+      path: `/field-notes/${i}/`,
+      body: "Note ".repeat(200),
+    }));
+    const project = {
+      version: 2,
+      name: "Field Notes",
+      root: { id: "home", title: "Home", path: "/", collections: [{ id: "articles", title: "Articles", pages }] },
+    };
+    expect(Buffer.byteLength(JSON.stringify(project))).toBeGreaterThan(4 * 1024 * 1024);
+    const res = await api.handle(request("PUT", "/project?file=" + FILE, writeHeaders(rev), project));
+    expect(res?.status).toBe(200);
+    expect((await onDisk()).root.collections[0].pages).toHaveLength(MAX_COLLECTION_PAGES);
+  });
+
   it("refuses oversized bodies with 413", async () => {
     const rev = await currentRev();
-    const res = await patchPage(rev, { body: "x".repeat(4 * 1024 * 1024 + 10) });
+    const res = await patchPage(rev, { body: "x".repeat(MAX_BODY_BYTES + 10) });
     expect(res?.status).toBe(413);
   });
 });
