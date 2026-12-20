@@ -29,8 +29,10 @@
     white-space: nowrap;
   }
   .zwp-brand__mark {
-    width: 30px;
-    height: 30px;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    color: var(--zwp-color-fg);
   }
 
   .zwp-sep {
@@ -329,8 +331,8 @@
       box-shadow: none;
     }
     .zwp-brand__mark {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
     }
     .zwp-project {
       --zwp-project-pad: 6px;

@@ -9,11 +9,11 @@ import { Glyph } from "../ui/glyph.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
 
+/** The zudo-website-planner symbol, shared with the documentation site (apps/docs/public/img/logo.svg). */
 function BrandMark() {
   return (
-    <svg class="zwp-brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--zwp-color-accent)" />
-      <path fill="var(--zwp-color-accent-fg)" d="M7 8h18v3.8L13.7 20H25v4H7v-3.8L18.3 12H7z" />
+    <svg class="zwp-brand__mark" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+      <path d="M30 4H70V34H55V44H84V62H98V96H87V73H71V96H60V62H74V54H26V62H40V96H29V73H13V96H2V62H16V44H45V34H30Z" />
     </svg>
   );
 }
