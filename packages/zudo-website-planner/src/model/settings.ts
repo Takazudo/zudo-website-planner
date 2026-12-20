@@ -11,6 +11,7 @@ export interface SettingsChangeOptions {
 const visit = (node: PlannerNode, fn: (node: PlannerNode) => void) => {
   fn(node);
   node.children?.forEach((child) => visit(child, fn));
+  node.collections?.forEach((collection) => collection.pages.forEach(fn));
 };
 
 /**

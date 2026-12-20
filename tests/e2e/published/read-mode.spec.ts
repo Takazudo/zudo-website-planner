@@ -53,7 +53,11 @@ test.describe("published read mode", () => {
     // Boot data is static: published environment, both projects baked in, no session token.
     const boot = JSON.parse((await page.locator("#zwp-boot").textContent()) ?? "{}");
     expect(boot.environment).toBe("published");
-    expect(boot.projects.map((p: { file: string }) => p.file)).toEqual(["planner/sitemap.json", "planner/guides.json"]);
+    expect(boot.projects.map((p: { file: string }) => p.file)).toEqual([
+      "planner/sitemap.json",
+      "planner/guides.json",
+      "planner/field-notes.json",
+    ]);
     expect(Object.keys(boot).sort()).toEqual(["config", "environment", "icons", "projects", "uiIcons"]);
     expect(boot).not.toHaveProperty("session");
     expect(boot.config).not.toHaveProperty("session");

@@ -1,5 +1,5 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@takazudo/zfb/zudo-react";
-import { displayLabel, type PlannerNode } from "../../model/index.js";
+import { displayLabel, type PlannerCollection, type PlannerNode } from "../../model/index.js";
 import { readStored, writeStored } from "../state/storage.js";
 import type { PlannerStore } from "../state/store.js";
 import type { Camera, LayoutTree, Orientation } from "./layout.js";
@@ -42,7 +42,7 @@ export function normalizeMapView(raw: unknown): MapView {
 }
 
 /** Text shown on a node and in the tree for the current name setting. */
-export function nodeName(node: PlannerNode, full: boolean): string {
+export function nodeName(node: Pick<PlannerNode, "title" | "label">, full: boolean): string {
   return full ? node.title : displayLabel(node);
 }
 
@@ -67,8 +67,10 @@ export function initialClosed(root: PlannerNode, selectedId: string): Set<string
   const visit = (node: PlannerNode, depth: number, ancestry: string[]) => {
     count++;
     const path = [...ancestry, node.id];
-    if (node.id === selectedId) keep = path;
-    if (depth > 0 && node.children?.length) closed.add(node.id);
+    if (node.id === selectedId || node.collections?.some((c) => c.id === selectedId || c.pages.some((p) => p.id === selectedId)))
+      keep = path;
+    count += node.collections?.length ?? 0;
+    if (depth > 0 && hasKids(node)) closed.add(node.id);
     node.children?.forEach((child) => visit(child, depth + 1, path));
   };
   visit(root, 0, []);
@@ -77,18 +79,24 @@ export function initialClosed(root: PlannerNode, selectedId: string): Set<string
   return closed;
 }
 
+/** True when a page has rows below it on the map or in the tree: child pages or collections. */
+export function hasKids(node: PlannerNode): boolean {
+  return Boolean(node.children?.length || node.collections?.length);
+}
+
 /** Branch ids below the root; folding them all leaves the first level. */
 export function branchIds(root: PlannerNode): string[] {
   const out: string[] = [];
   const visit = (node: PlannerNode, depth: number) => {
-    if (depth > 0 && node.children?.length) out.push(node.id);
+    if (depth > 0 && hasKids(node)) out.push(node.id);
     node.children?.forEach((child) => visit(child, depth + 1));
   };
   visit(root, 0);
   return out;
 }
 
-export interface VisibleEntry {
+export interface VisiblePage {
+  kind: "page";
   id: string;
   node: PlannerNode;
   parentId: string | null;
@@ -97,14 +105,33 @@ export interface VisibleEntry {
   open: boolean;
 }
 
-/** Nodes shown on the map for a fold state, in pre-order, and the matching layout tree. */
+/** A collection drawn as one stacked node; its member pages are never laid out on the map. */
+export interface VisibleCollection {
+  kind: "collection";
+  id: string;
+  collection: PlannerCollection;
+  parentId: string;
+  depth: number;
+  branch: false;
+  open: false;
+}
+
+export type VisibleEntry = VisiblePage | VisibleCollection;
+
+/** Nodes shown on the map for a fold state, in pre-order, and the matching layout tree. Collections follow a page's child pages. */
 export function visibleMap(root: PlannerNode, closed: ReadonlySet<string>): { entries: VisibleEntry[]; tree: LayoutTree } {
   const entries: VisibleEntry[] = [];
   const visit = (node: PlannerNode, parentId: string | null, depth: number): LayoutTree => {
-    const branch = Boolean(node.children?.length);
+    const branch = hasKids(node);
     const open = branch && !closed.has(node.id);
-    entries.push({ id: node.id, node, parentId, depth, branch, open });
-    return { id: node.id, children: open ? node.children!.map((child) => visit(child, node.id, depth + 1)) : [] };
+    entries.push({ kind: "page", id: node.id, node, parentId, depth, branch, open });
+    if (!open) return { id: node.id, children: [] };
+    const children = (node.children ?? []).map((child) => visit(child, node.id, depth + 1));
+    for (const collection of node.collections ?? []) {
+      entries.push({ kind: "collection", id: collection.id, collection, parentId: node.id, depth: depth + 1, branch: false, open: false });
+      children.push({ id: collection.id, children: [] });
+    }
+    return { id: node.id, children };
   };
   const tree = visit(root, null, 0);
   return { entries, tree };

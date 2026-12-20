@@ -8,6 +8,8 @@ export interface FileReport {
   /** Present when ok. */
   pageCount?: number;
   depth?: number;
+  collectionCount?: number;
+  collectionPageCount?: number;
   errors: string[];
 }
 
@@ -26,6 +28,9 @@ function nodeLocations(project: unknown): Located[] {
     if (!isRecord(node) || depth > 64) return;
     if (typeof node.id === "string") out.push({ where, id: node.id, path: node.path });
     if (Array.isArray(node.children)) node.children.forEach((child, index) => visit(child, `${where}.children[${index}]`, depth + 1));
+    if (Array.isArray(node.collections))
+      node.collections.forEach((collection, index) => visit(collection, `${where}.collections[${index}]`, depth + 1));
+    if (Array.isArray(node.pages)) node.pages.forEach((page, index) => visit(page, `${where}.pages[${index}]`, depth + 1));
   };
   if (isRecord(project)) visit(project.root, "root", 0);
   return out;
@@ -34,12 +39,12 @@ function nodeLocations(project: unknown): Located[] {
 /** Points a validator message at the JSON path of the node it names. */
 export function locateValidationError(project: unknown, message: string): string[] {
   const nodes = nodeLocations(project);
-  if (/(^|\s)root(\.children\[\d+\])*\s/.test(message)) return [];
+  if (/(^|\s)root(\.(children|collections|pages)\[\d+\])*\s/.test(message)) return [];
   const duplicateId = /^id が重複しています → (.+)$/.exec(message);
   if (duplicateId) return nodes.filter((n) => n.id === duplicateId[1]).map((n) => n.where);
   const duplicatePath = /^path が重複しています → (.+)$/.exec(message);
   if (duplicatePath) return nodes.filter((n) => n.path === duplicatePath[1]).map((n) => n.where);
-  const named = /^.* \(([A-Za-z0-9_-]+)\) — /.exec(message) ?? /^([A-Za-z0-9_-]+) (?:に|の) /.exec(message);
+  const named = /^.* \(([A-Za-z0-9_-]+)\) — /.exec(message) ?? /^([A-Za-z0-9_-]+) (?:(?:に|の) |はコレクション)/.exec(message);
   if (named) {
     const hit = nodes.filter((n) => n.id === named[1]);
     // Duplicate ids are reported separately; a validator message names the node visited last.
@@ -98,6 +103,8 @@ export async function validateProjectFile(file: string, absolutePath: string): P
     report.ok = true;
     report.pageCount = result.pageCount;
     report.depth = result.depth;
+    report.collectionCount = result.collectionCount;
+    report.collectionPageCount = result.collectionPageCount;
   } catch (error) {
     if (!(error instanceof ProjectValidationError)) throw error;
     const where = locateValidationError(value, error.message);

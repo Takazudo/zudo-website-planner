@@ -53,7 +53,11 @@ async function runValidate(files: string[], io: CliIo): Promise<number> {
     const report = await validateProjectFile(target.file, target.path);
     const name = display(io.cwd, target.path);
     if (report.ok) {
-      io.out(`✓ ${name}: ${report.pageCount}ページ、最大${report.depth}階層。検証を通りました。`);
+      io.out(
+        `✓ ${name}: ${report.pageCount}ページ、最大${report.depth}階層` +
+          (report.collectionCount ? `（コレクション${report.collectionCount}件、うち${report.collectionPageCount}ページ）` : "") +
+          "。検証を通りました。",
+      );
       continue;
     }
     failed++;

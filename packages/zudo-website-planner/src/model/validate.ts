@@ -1,4 +1,4 @@
-import { MAX_DEPTH, MAX_PAGES } from "./limits.js";
+import { MAX_COLLECTION_PAGES, MAX_DEPTH, MAX_PAGES } from "./limits.js";
 import type { NodeProp, PlannerProject, ProjectSettings, PropertyDefinition, PropertyType } from "./types.js";
 import { PROPERTY_TYPES } from "./types.js";
 import { isSafeHttpUrl } from "./url.js";
@@ -12,7 +12,8 @@ export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   json: "JSON",
 };
 
-export const NODE_FIELDS = ["id", "title", "label", "icon", "path", "body", "props", "children"] as const;
+export const NODE_FIELDS = ["id", "title", "label", "icon", "path", "body", "props", "children", "collections"] as const;
+export const COLLECTION_FIELDS = ["id", "title", "label", "icon", "body", "pages"] as const;
 export const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 export const PATH_PATTERN = /^\/(?!\/)[^\s\\]*$/;
 export const ICON_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -114,39 +115,54 @@ export function isJsonValue(value: unknown, depth = 0): boolean {
 }
 
 export interface ValidationResult {
+  /** Real pages: pages in the tree plus pages inside collections. Collection nodes are not pages. */
   pageCount: number;
   depth: number;
+  /** Collection nodes. */
+  collectionCount: number;
+  /** Pages inside collections (included in pageCount). */
+  collectionPageCount: number;
 }
 
 /**
- * Validates a version 2 project: structure, unique ids and paths, project
- * property rules and the page and depth limits. Throws ProjectValidationError.
+ * Validates a version 2 project: structure, unique ids and paths, collections,
+ * project property rules and the page and depth limits. Throws ProjectValidationError.
  */
 export function validateProject(value: unknown): ValidationResult {
   if (!isRecord(value) || value.version !== 2 || !isText(value.name) || !value.root) fail("version: 2、name、root が必要です。");
   const project = value as unknown as PlannerProject;
   const settings = (project.settings ?? {}) as ProjectSettings;
   const defs = propertyDefinitions(settings);
+  // Pages, collection members and collections share one id namespace; pages and members share paths.
   const ids = new Set<string>();
   const paths = new Set<string>();
+  let drawn = 0;
+  let members = 0;
+  let collections = 0;
   let maxDepth = 0;
-  const visit = (node: unknown, depth: number, where: string) => {
-    if (depth > MAX_DEPTH || ids.size >= MAX_PAGES) fail(`${MAX_PAGES}ページ、${MAX_DEPTH}階層までです。`);
-    maxDepth = Math.max(maxDepth, depth);
+  const limit = () => fail(`${MAX_PAGES}ページ、${MAX_DEPTH}階層までです。`);
+  const checkId = (node: unknown, where: string): Record<string, unknown> & { id: string } => {
     if (!isRecord(node) || !isText(node.id) || !ID_PATTERN.test(node.id))
       fail(where + " の id は半角英数字・ハイフン・_ で指定してください。");
     const n = node as Record<string, unknown> & { id: string };
     if (ids.has(n.id)) fail("id が重複しています → " + n.id);
     if (!isText(n.title)) fail(n.id + " に title が必要です。");
-    if (!isText(n.path) || !PATH_PATTERN.test(n.path)) fail(n.id + " の path は / で始まるサイト内パスにしてください。");
-    if (paths.has(n.path as string)) fail("path が重複しています → " + n.path);
     for (const key of ["label", "icon", "body"] as const)
       if (key in n && typeof n[key] !== "string") fail(n.id + " の " + key + " は文字列で指定してください。");
     if ("icon" in n && !ICON_ID_PATTERN.test(n.icon as string))
       fail(n.id + " の icon には zudo-icons の ID を指定するか、項目を省略してください。");
-    for (const key of Object.keys(n))
+    return n;
+  };
+  const checkPage = (n: Record<string, unknown> & { id: string }, member: boolean) => {
+    if (!isText(n.path) || !PATH_PATTERN.test(n.path)) fail(n.id + " の path は / で始まるサイト内パスにしてください。");
+    if (paths.has(n.path as string)) fail("path が重複しています → " + n.path);
+    for (const key of Object.keys(n)) {
+      if (member && (key === "children" || key === "collections"))
+        fail(n.id + " はコレクションのページです。" + key + " は持てません。下層が必要なページはコレクションの外に置いてください。");
       if (!(NODE_FIELDS as readonly string[]).includes(key)) fail(n.id + " の " + key + " は props に入れてください。");
+    }
     if ("children" in n && !Array.isArray(n.children)) fail(n.id + " の children は配列にしてください。");
+    if ("collections" in n && !Array.isArray(n.collections)) fail(n.id + " の collections は配列にしてください。");
     try {
       validateProps(n.props, settings, defs);
     } catch (error) {
@@ -154,10 +170,39 @@ export function validateProject(value: unknown): ValidationResult {
     }
     ids.add(n.id);
     paths.add(n.path as string);
+  };
+  const visitCollection = (node: unknown, depth: number, where: string) => {
+    if (depth > MAX_DEPTH || drawn >= MAX_PAGES) limit();
+    const c = checkId(node, where);
+    for (const key of Object.keys(c))
+      if (!(COLLECTION_FIELDS as readonly string[]).includes(key))
+        fail(c.id + " はコレクションです。" + key + " は持てません（使える項目: " + COLLECTION_FIELDS.join("、") + "）。");
+    if (!Array.isArray(c.pages)) fail(c.id + " はコレクションです。pages にページの配列を指定してください（空でも可）。");
+    ids.add(c.id);
+    drawn++;
+    collections++;
+    maxDepth = Math.max(maxDepth, depth);
+    (c.pages as unknown[]).forEach((member, index) => {
+      if (members >= MAX_COLLECTION_PAGES) fail(`コレクションのページは合計${MAX_COLLECTION_PAGES}件までです。`);
+      if (depth + 1 > MAX_DEPTH) limit();
+      checkPage(checkId(member, where + ".pages[" + index + "]"), true);
+      members++;
+      maxDepth = Math.max(maxDepth, depth + 1);
+    });
+  };
+  const visit = (node: unknown, depth: number, where: string) => {
+    if (depth > MAX_DEPTH || drawn >= MAX_PAGES) limit();
+    maxDepth = Math.max(maxDepth, depth);
+    const n = checkId(node, where);
+    checkPage(n, false);
+    drawn++;
     ((n.children as unknown[] | undefined) ?? []).forEach((child, index) => visit(child, depth + 1, where + ".children[" + index + "]"));
+    ((n.collections as unknown[] | undefined) ?? []).forEach((collection, index) =>
+      visitCollection(collection, depth + 1, where + ".collections[" + index + "]"),
+    );
   };
   visit(project.root, 1, "root");
-  return { pageCount: ids.size, depth: maxDepth };
+  return { pageCount: drawn - collections + members, depth: maxDepth, collectionCount: collections, collectionPageCount: members };
 }
 
 /** Narrowing helper: validates and returns the same value typed as a project. */

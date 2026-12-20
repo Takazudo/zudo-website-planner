@@ -31,6 +31,14 @@ export function createChangeSet(base: PlannerProject, project: PlannerProject): 
     const change = compare<PageFieldValues>(old, node, EDITABLE_PAGE_FIELDS);
     if (change) pages.push({ id: node.id, path: node.path, before: change.before, after: change.after });
     node.children?.forEach((child, index) => visit(old.children?.[index], child));
+    // Members are matched by position, so a collection whose membership changed is a different structure.
+    if ((old.collections?.length ?? 0) !== (node.collections?.length ?? 0)) throw new Error("読み込み時のコレクションと一致しません。");
+    node.collections?.forEach((collection, c) => {
+      const before = old.collections![c];
+      if (before.id !== collection.id || before.pages.length !== collection.pages.length)
+        throw new Error("読み込み時のコレクションと一致しません。");
+      collection.pages.forEach((page, index) => visit(before.pages[index], page));
+    });
   };
   visit(base.root, project.root);
   return changes;
@@ -66,8 +74,9 @@ export function projectInstructions(project: Pick<PlannerProject, "settings">): 
     JSON.stringify(project.settings ?? {}),
     "ルートは1つ。各ページには一意で安定した英数字・ハイフン・_ の id、正式な title、/ で始まる一意の path が必要です。長いタイトルには短い label を別に付け、シリーズの番号は残します。",
     "children に主ナビやパンくずから判断した子ページを順に配置します。同じページは一度だけ配置し、URLの階層だけでは判断しないでください。",
+    'ブログ記事のように同じ種類のページが多数並ぶ場合は、親ページの collections に {"id":"…","title":"記事","pages":[…]} としてまとめます。pages の各要素は通常のページと同じ形ですが children と collections は持てません。コレクションは path を持たず、ページ数に数えません。',
     "アイコンは任意の専用フィールド icon で指定します。@takazudo/zudo-icons の ID（例 home、book-open）だけを使い、不明なら省略してください。",
     'body は自由なMarkdownの文字列。ページ固有の構造化情報は props に {"key":"キー","value":"値"} の配列で持たせ、同じキーは1ページにつき1回にします。型は settings.properties を参照。未定義のキーは allowUnknown が false の場合禁止。URLには http または https の絶対URLを使います。',
-    "実在しないリンクや不明な値は作らず、任意項目は省略可。確認が必要な必須値は出力前に質問してください。上限は500ページ、12階層です。",
+    "実在しないリンクや不明な値は作らず、任意項目は省略可。確認が必要な必須値は出力前に質問してください。上限はツリー上のページとコレクションの合計500件、コレクション内のページ合計5000件、12階層です。",
   ].join("\n");
 }

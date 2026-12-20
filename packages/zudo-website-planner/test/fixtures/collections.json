@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "name": "Field Notes sample",
+  "settings": {
+    "properties": [{ "key": "published", "type": "text", "label": "Published" }]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "children": [
+      {
+        "id": "field-notes",
+        "title": "Field Notes",
+        "path": "/field-notes/",
+        "body": "Category landing page.",
+        "children": [{ "id": "field-notes-about", "title": "About Field Notes", "path": "/field-notes/about/" }],
+        "collections": [
+          {
+            "id": "field-notes-articles",
+            "title": "Articles",
+            "label": "Articles",
+            "body": "Every article published under Field Notes.",
+            "pages": [
+              {
+                "id": "fn-first-light",
+                "title": "First Light on the Ridge",
+                "path": "/field-notes/first-light/",
+                "body": "## Summary\nA morning walk.",
+                "props": [{ "key": "published", "value": "2026-01-04" }]
+              },
+              { "id": "fn-tide-tables", "title": "Reading Tide Tables", "label": "Tide tables", "path": "/field-notes/tide-tables/" },
+              { "id": "fn-moss", "title": "A Short Guide to Moss", "path": "/field-notes/moss/", "icon": "book-open" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "travel-notes",
+        "title": "Travel Notes",
+        "path": "/travel-notes/",
+        "collections": [{ "id": "travel-notes-drafts", "title": "Drafts", "pages": [] }]
+      }
+    ]
+  }
+}

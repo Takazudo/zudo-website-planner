@@ -1,5 +1,8 @@
-import { computed, For, getScope, Show, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
+import { computed, flush, For, getScope, Show, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
 import { displayLabel, type PlannerNode } from "../../model/index.js";
+import { CollectionBody } from "../collections/collection-details.js";
+import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
+import { collectionsState } from "../collections/collection-state.js";
 import { NoteSection } from "../editor/note-section.js";
 import { hasNodeIcon, NodeIcon } from "../icons/node-icon.js";
 import type { PlannerStore } from "../state/store.js";
@@ -141,6 +144,91 @@ function Children(props: { store: PlannerStore; node: ReadonlySignal<PlannerNode
   );
 }
 
+/** Collections below a page, kept apart from its child pages: they group pages, they are not pages. */
+function Collections(props: { store: PlannerStore; node: ReadonlySignal<PlannerNode> }) {
+  const { store, node } = props;
+  const groups = computed(() =>
+    (node.value.collections ?? []).map((c) => ({ id: c.id, label: displayLabel(c), count: formatCount(c.pages.length) })),
+  );
+  const has = computed(() => groups.value.length > 0);
+  const count = computed(() => groups.value.length);
+  return (
+    <Show when={has}>
+      {() => (
+        <section class="zwp-details__block" aria-labelledby="zwp-details-collections">
+          <h3 id="zwp-details-collections" class="zwp-details__heading">
+            コレクション <span class="zwp-details__count">{count}</span>
+          </h3>
+          <For each={groups} by={(group) => group.id + "\u0000" + group.label + "\u0000" + group.count}>
+            {(group) => (
+              <button
+                type="button"
+                class="zwp-details__child zwp-details__child--collection"
+                aria-label={group.value.label + "、コレクション、" + group.value.count + " ページ"}
+                on:click={() => store.select(group.value.id)}
+              >
+                <CollectionStackGlyph />
+                <span class="zwp-details__child-label">{group.value.label}</span>
+                <span class="zwp-details__child-count">{group.value.count}</span>
+                <Glyph store={store} name="chevron-right" class="zwp-details__chevron" />
+              </button>
+            )}
+          </For>
+        </section>
+      )}
+    </Show>
+  );
+}
+
+/** For a page inside a collection: which collection holds it, its position, and the way back to the list. */
+function CollectionContext(props: { store: PlannerStore; pageId: string }) {
+  const { store, pageId } = props;
+  const scope = getScope();
+  const state = collectionsState(store);
+  const backRef: { current: HTMLButtonElement | null } = { current: null };
+  const entry = computed(() => store.index.value.get(pageId));
+  const collection = computed(() => {
+    const id = entry.value?.collectionId;
+    return id ? store.collections.value.get(id)?.collection : undefined;
+  });
+  const missing = computed(() => !collection.value);
+  const name = computed(() => (collection.value ? displayLabel(collection.value) : ""));
+  const position = computed(() =>
+    collection.value ? formatCount((entry.value?.index ?? 0) + 1) + " / " + formatCount(collection.value.pages.length) : "",
+  );
+  const backLabel = computed(() => "コレクション「" + name.value + "」の一覧に戻る");
+  // Opened from the collection list: the way back takes focus, so keyboard users keep their place.
+  scope.onActivate(() => {
+    if (state.openedFrom.value !== pageId) return;
+    state.openedFrom.value = null;
+    void flush().then(() => {
+      if (!scope.abortSignal.aborted) backRef.current?.focus();
+    });
+  });
+  return (
+    <div class="zwp-details__meta zwp-details__collection" hidden={missing}>
+      <span>コレクション</span>
+      <button
+        ref={backRef}
+        type="button"
+        class="zwp-details__parent zwp-details__collection-back"
+        aria-label={backLabel}
+        title={backLabel}
+        on:click={() => {
+          const c = collection.value;
+          if (!c) return;
+          state.returnTo.value = pageId;
+          store.select(c.id);
+        }}
+      >
+        <CollectionStackGlyph class="zwp-details__collection-icon" />
+        <span class="zwp-ellipsis">{name}</span>
+        <span class="zwp-details__collection-position">{position}</span>
+      </button>
+    </div>
+  );
+}
+
 /** Details of one page. Rebuilt per selected page, so note editing state never crosses pages. */
 function PageBody(props: { store: PlannerStore; pageId: string }) {
   const { store, pageId } = props;
@@ -181,6 +269,7 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
             <Glyph store={store} name="chevron-right" />
           </button>
         </div>
+        <CollectionContext store={store} pageId={pageId} />
         <UnknownIconNote store={store} node={node} />
         <PropertySection store={store} node={node} />
       </div>
@@ -189,6 +278,7 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
           <NoteSection store={store} pageId={id} />
         </div>
         <Children store={store} node={node} />
+        <Collections store={store} node={node} />
       </div>
     </div>
   );
@@ -196,10 +286,20 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
 
 export function PageDetails(props: { store: PlannerStore }) {
   const { store } = props;
-  const pages = computed(() => [{ key: store.activeFile.value + "\u0000" + store.selectedId.value, id: store.selectedId.value }]);
+  const pages = computed(() => {
+    const id = store.selectedId.value;
+    const collection = store.collections.value.has(id);
+    return [{ key: store.activeFile.value + "\u0000" + id + (collection ? "\u0000c" : ""), id, collection }];
+  });
   return (
     <For each={pages} by={(page) => page.key}>
-      {(page) => <PageBody store={store} pageId={page.value.id} />}
+      {(page) =>
+        page.value.collection ? (
+          <CollectionBody store={store} collectionId={page.value.id} />
+        ) : (
+          <PageBody store={store} pageId={page.value.id} />
+        )
+      }
     </For>
   );
 }

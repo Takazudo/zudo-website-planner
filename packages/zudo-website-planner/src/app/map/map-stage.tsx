@@ -19,7 +19,17 @@ import {
   type Size,
 } from "./layout.js";
 import { MapToolbar } from "./map-toolbar.js";
-import { branchIds, mapState, nodeName, relativePath, visibleMap, type MapState, type VisibleEntry } from "./map-state.js";
+import {
+  branchIds,
+  mapState,
+  nodeName,
+  relativePath,
+  visibleMap,
+  type MapState,
+  type VisibleCollection,
+  type VisiblePage,
+} from "./map-state.js";
+import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
 
 const NARROW_SCREEN = 650;
 const COMPACT_SCREEN = "(max-width: 960px)";
@@ -34,10 +44,65 @@ interface MapContext {
   map: MapState;
   geometry: ReadonlySignal<MapGeometry | null>;
   hot: ReadonlySignal<ReadonlySet<string>>;
+  /** The selection as drawn on the map: a page inside a collection is shown by its collection node. */
+  focus: ReadonlySignal<string>;
   fold(id: string): void;
 }
 
-function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisibleEntry> }) {
+/** One stacked card for a collection: a label and member count, never its member pages. */
+function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<VisibleCollection> }) {
+  const { ctx, item } = props;
+  const { store, map } = ctx;
+  const id = item.value.id;
+  const name = computed(() => nodeName(item.value.collection, map.view.value.full));
+  const count = computed(() => item.value.collection.pages.length);
+  const countText = computed(() => formatCount(count.value) + " ページ");
+  const accessibleName = computed(() => {
+    const c = item.value.collection;
+    const title = name.value === c.title ? c.title : name.value + "（" + c.title + "）";
+    return title + "、コレクション、" + countText.value;
+  });
+  const holds = computed(() => ctx.focus.value === id && store.selectedId.value !== id);
+  const chosen = computed(() => store.selectedId.value === id);
+  const pressed = computed(() => (chosen.value ? "true" : "false"));
+  const placed = computed(() => ctx.geometry.value?.nodes.get(id));
+  const className = computed(
+    () =>
+      "zwp-node zwp-node--collection" +
+      (chosen.value ? " zwp-node--chosen" : "") +
+      (holds.value ? " zwp-node--holds" : "") +
+      (placed.value?.stack ? " zwp-node--stack" : "") +
+      (count.value === 0 ? " zwp-node--empty" : "") +
+      (ctx.hot.value.has(id) ? " zwp-node--path" : ""),
+  );
+  const style = computed(() => {
+    const p = placed.value;
+    return p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" };
+  });
+  const title = computed(() => item.value.collection.title + "  " + countText.value);
+  return (
+    <div class={className} data-node-id={id} data-node-kind="collection" style={style}>
+      <span class="zwp-node__layer zwp-node__layer--back" aria-hidden="true" />
+      <span class="zwp-node__layer zwp-node__layer--mid" aria-hidden="true" />
+      <button
+        type="button"
+        class="zwp-node__card"
+        title={title}
+        aria-label={accessibleName}
+        aria-pressed={pressed}
+        on:click={() => store.select(id)}
+      >
+        <CollectionStackGlyph class="zwp-node__icon zwp-node__stack-icon" />
+        <span class="zwp-node__copy">
+          <span class="zwp-node__label">{name}</span>
+          <span class="zwp-node__count">{countText}</span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage> }) {
   const { ctx, item } = props;
   const { store, map } = ctx;
   const id = item.value.id;
@@ -172,7 +237,8 @@ function Minimap(props: {
               () =>
                 "zwp-minimap__node" +
                 (node.value.parentId === null ? " zwp-minimap__node--root" : "") +
-                (ctx.store.selectedId.value === node.value.id ? " zwp-minimap__node--chosen" : ""),
+                (ctx.focus.value === node.value.id ? " zwp-minimap__node--chosen" : "") +
+                (ctx.store.collections.value.has(node.value.id) ? " zwp-minimap__node--collection" : ""),
             );
             return (
               <rect
@@ -218,7 +284,7 @@ export function MapStage(props: { store: PlannerStore }) {
 
   // Plain mirrors: read inside effects without subscribing to them.
   let current: MapGeometry | null = null;
-  let selectedNow = store.selectedId.value;
+  let selectedNow = store.index.value.get(store.selectedId.value)?.collectionId ?? store.selectedId.value;
   let lastFile = "";
   let lastOrientation = "";
   let pendingReveal: string | null = null;
@@ -252,18 +318,24 @@ export function MapStage(props: { store: PlannerStore }) {
     setCamera(zoomCamera(cam, cam.scale * factor, px ?? v.cx, py ?? v.cy));
   };
 
+  const focus = computed(() => {
+    const id = store.selectedId.value;
+    return store.index.value.get(id)?.collectionId ?? id;
+  });
   const hot = computed(() => {
     const g = geometry.value;
-    return g ? activePath(g, store.selectedId.value) : new Set<string>();
+    return g ? activePath(g, focus.value) : new Set<string>();
   });
   const links = computed(() => {
     const g = geometry.value;
     if (!g) return [];
     const path = hot.value;
-    const selected = store.selectedId.value;
+    const selected = focus.value;
+    const groups = store.collections.value;
     // The root-to-selection path and the selection's own children; active links draw last, on top.
+    // Links to collections are dashed: they group pages, they are not a page-to-page hierarchy.
     return g.connectors
-      .map((c) => ({ ...c, hot: path.has(c.id) || c.parentId === selected }))
+      .map((c) => ({ ...c, hot: path.has(c.id) || c.parentId === selected, group: groups.has(c.id) }))
       .sort((a, b) => Number(a.hot) - Number(b.hot));
   });
 
@@ -273,19 +345,19 @@ export function MapStage(props: { store: PlannerStore }) {
     else closed.add(id);
     anchorId = id;
     map.setClosed(closed);
-    const ancestry = store.index.value.get(store.selectedId.value)?.ancestry ?? [];
+    const ancestry = (store.index.value.get(store.selectedId.value) ?? store.collections.value.get(store.selectedId.value))?.ancestry ?? [];
     if (ancestry.slice(0, -1).some((a) => closed.has(a))) store.select(id);
   };
   const foldAll = (open: boolean) => {
     const root = store.project.value.root;
     let closed = new Set(open ? [] : branchIds(root));
-    if (!open && closed.size === 0 && root.children?.length) closed = new Set([root.id]);
+    if (!open && closed.size === 0 && (root.children?.length || root.collections?.length)) closed = new Set([root.id]);
     map.setClosed(closed);
-    const ancestry = store.index.value.get(store.selectedId.value)?.ancestry ?? [];
+    const ancestry = (store.index.value.get(store.selectedId.value) ?? store.collections.value.get(store.selectedId.value))?.ancestry ?? [];
     const firstClosed = ancestry.slice(0, -1).find((a) => closed.has(a));
     if (firstClosed) store.select(firstClosed);
   };
-  const ctx: MapContext = { store, map, geometry, hot, fold };
+  const ctx: MapContext = { store, map, geometry, hot, focus, fold };
 
   scope.effect(() => {
     map.ensure(store.activeFile.value);
@@ -306,14 +378,14 @@ export function MapStage(props: { store: PlannerStore }) {
   // Selection from anywhere: open the map path to it, then reveal it if it is off screen.
   let firstSelection = true;
   scope.effect(() => {
-    const id = store.selectedId.value;
+    const id = focus.value;
     if (id === selectedNow && !firstSelection) return;
     selectedNow = id;
     if (firstSelection) {
       firstSelection = false;
       return;
     }
-    const entry = store.index.value.get(id);
+    const entry = store.index.value.get(id) ?? store.collections.value.get(id);
     if (!entry) return;
     const closed = map.closed.value;
     const blocked = entry.ancestry.slice(0, -1).filter((a) => closed.has(a));
@@ -507,7 +579,7 @@ export function MapStage(props: { store: PlannerStore }) {
   });
   const scaleText = computed(() => (camera.value.scale < 0.01 ? "<1" : Math.round(camera.value.scale * 100)) + "%");
   const anyClosed = computed(() => map.closed.value.size > 0);
-  const noBranches = computed(() => !store.project.value.root.children?.length);
+  const noBranches = computed(() => !store.project.value.root.children?.length && !store.project.value.root.collections?.length);
 
   return (
     <div class="zwp-map" ref={rootRef}>
@@ -523,15 +595,26 @@ export function MapStage(props: { store: PlannerStore }) {
             <For each={links} by={(link) => link.id}>
               {(link) => (
                 <path
-                  class={computed(() => "zwp-map__link" + (link.value.hot ? " zwp-map__link--active" : ""))}
+                  class={computed(
+                    () =>
+                      "zwp-map__link" +
+                      (link.value.hot ? " zwp-map__link--active" : "") +
+                      (link.value.group ? " zwp-map__link--group" : ""),
+                  )}
                   d={computed(() => link.value.d)}
                   data-link-id={link.value.id}
                 />
               )}
             </For>
           </svg>
-          <For each={entries} by={(entry) => entry.id}>
-            {(item) => <MapNodeView ctx={ctx} item={item} />}
+          <For each={entries} by={(entry) => entry.kind + ":" + entry.id}>
+            {(item) =>
+              item.value.kind === "collection" ? (
+                <MapCollectionView ctx={ctx} item={item as ReadonlySignal<VisibleCollection>} />
+              ) : (
+                <MapNodeView ctx={ctx} item={item as ReadonlySignal<VisiblePage>} />
+              )
+            }
           </For>
         </div>
       </div>
