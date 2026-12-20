@@ -2,7 +2,7 @@ import { batch, computed, signal, type ReadonlySignal, type Signal } from "@taka
 import { normalizeEditorPreferences } from "../../config/index.js";
 import {
   createChangeSet,
-  findNode,
+  hasSelectable,
   parseProject,
   type ChangeSet,
   type PagePatchInput,
@@ -81,7 +81,7 @@ export function rebaseProject(store: PlannerStore, file: string, project: Planne
         ? { ...r, baseline: Object.freeze(structuredClone(project)) as PlannerProject, current: project, rev: rev ?? r.rev }
         : r,
     );
-    if (file === store.activeFile.value && !findNode(project.root, store.selectedId.value)) store.selectedId.value = project.root.id;
+    if (file === store.activeFile.value && !hasSelectable(project.root, store.selectedId.value)) store.selectedId.value = project.root.id;
     // Drafts were written against the replaced content, so they are discarded with it.
     const prefix = draftKey(file, "");
     store.drafts.value = new Map([...store.drafts.value].filter(([key]) => !key.startsWith(prefix)));

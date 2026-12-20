@@ -19,8 +19,12 @@ export interface DevResponse {
 
 export const LOCAL_API_BASE = "/__zwp/api";
 export const SESSION_HEADER = "x-zwp-session";
-/** Upper bound for a patch or whole-project body (bytes). */
-export const MAX_BODY_BYTES = 4 * 1024 * 1024;
+/**
+ * Upper bound for a patch or whole-project body (bytes). Sized for a project at the page and
+ * collection limits (500 drawn nodes plus 5,000 collection pages), which an import or a property
+ * rename sends in one request.
+ */
+export const MAX_BODY_BYTES = 32 * 1024 * 1024;
 
 const LOOPBACK_HOST = /^(?:127\.0\.0\.1|localhost|\[::1\]):\d{1,5}$/;
 

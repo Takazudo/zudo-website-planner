@@ -134,7 +134,11 @@ export function DetailsHost(props: { store: PlannerStore }) {
   });
 
   const title = computed(() =>
-    mode.value === "minimized" ? (store.index.value.get(store.selectedId.value)?.node.title ?? "ページ詳細") : "ページ詳細",
+    mode.value === "minimized"
+      ? (store.index.value.get(store.selectedId.value)?.node.title ??
+        store.collections.value.get(store.selectedId.value)?.collection.title ??
+        "ページ詳細")
+      : "ページ詳細",
   );
   const hidden = computed(() => !store.rightOpen.value);
   const role = computed(() => (mode.value === "float" ? "dialog" : null));

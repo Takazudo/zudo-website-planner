@@ -1,5 +1,6 @@
 import { computed, flush, For, getScope, Show, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
-import { projectStats, type PlannerNode } from "../../model/index.js";
+import { projectStats, type CollectionPage, type PlannerCollection, type PlannerNode } from "../../model/index.js";
+import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
 import { NodeIcon } from "../icons/node-icon.js";
 import { mapState, nodeName, type MapState } from "../map/map-state.js";
 import { ExtraGlyph } from "../map/map-glyphs.js";
@@ -10,10 +11,12 @@ import {
   highlight,
   scopeForSelection,
   scopeRoot,
+  SEARCH_RENDER_LIMIT,
   searchTree,
   treeBranchIds,
   treeState,
-  type SearchMatch,
+  type CollectionMatch,
+  type PageMatch,
   type TreeState,
 } from "./tree-state.js";
 
@@ -55,7 +58,8 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
   const { store, map, tree } = ctx;
   const id = item.value.id;
   const kids = computed(() => item.value.children ?? []);
-  const branch = computed(() => kids.value.length > 0);
+  const groups = computed(() => item.value.collections ?? []);
+  const branch = computed(() => kids.value.length + groups.value.length > 0);
   const expanded = computed(() => !tree.closed.value.has(id));
   const showKids = computed(() => branch.value && expanded.value);
   const active = computed(() => store.selectedId.value === id);
@@ -65,7 +69,7 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
   const current = computed(() => (active.value ? "page" : null));
   const name = computed(() => nodeName(item.value, map.view.value.full));
   const title = computed(() => item.value.title + "  " + item.value.path);
-  const count = computed(() => String(kids.value.length));
+  const count = computed(() => String(kids.value.length + groups.value.length));
   const showCount = computed(() => branch.value && depth > 0);
   const expandedAttr = computed(() => (expanded.value ? "true" : "false"));
   const foldLabel = computed(() => item.value.title + "の下層");
@@ -123,6 +127,9 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
         {() => (
           <div class="zwp-tree__branch" role="group">
             <TreeRows ctx={ctx} nodes={kids} depth={depth + 1} />
+            <For each={groups} by={(collection) => collection.id}>
+              {(collection) => <TreeCollectionItem ctx={ctx} item={collection} depth={depth + 1} />}
+            </For>
           </div>
         )}
       </Show>
@@ -130,7 +137,126 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
   );
 }
 
-function SearchRow(props: { ctx: TreeContext; match: SearchMatch; query: string }) {
+/**
+ * A collection row: the stack mark, its name and member count. Members are browsed in the
+ * details panel, so the tree lists none of them except the selected one, for context.
+ */
+function TreeCollectionItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerCollection>; depth: number }) {
+  const { ctx, item, depth } = props;
+  const { store, map } = ctx;
+  const id = item.value.id;
+  const active = computed(() => store.selectedId.value === id);
+  const selectedMember = computed<CollectionPage[]>(() => {
+    const entry = store.index.value.get(store.selectedId.value);
+    return entry?.collectionId === id ? [entry.node] : [];
+  });
+  const holds = computed(() => selectedMember.value.length > 0);
+  const rowClass = computed(
+    () =>
+      "zwp-tree__row zwp-tree__row--collection" +
+      (active.value ? " zwp-tree__row--active" : "") +
+      (holds.value ? " zwp-tree__row--holds" : ""),
+  );
+  const current = computed(() => (active.value ? "page" : null));
+  const name = computed(() => nodeName(item.value, map.view.value.full));
+  const countText = computed(() => formatCount(item.value.pages.length));
+  const label = computed(() => name.value + "、コレクション、" + countText.value + " ページ");
+  const title = computed(() => item.value.title + "  コレクション · " + countText.value + " ページ");
+  return (
+    <div class="zwp-tree__item zwp-tree__item--collection" style={{ "--zwp-tree-depth": depth }}>
+      <div class={rowClass} data-tree-id={id} data-tree-kind="collection">
+        <button
+          type="button"
+          class="zwp-tree__entry"
+          data-tree-entry={id}
+          title={title}
+          aria-label={label}
+          aria-current={current}
+          on:click={() => store.select(id)}
+        >
+          <CollectionStackGlyph class="zwp-tree__icon zwp-tree__stack-icon" />
+          <span class="zwp-ellipsis">{name}</span>
+        </button>
+        <span class="zwp-tree__count zwp-tree__count--collection" aria-hidden="true">
+          {countText}
+        </span>
+      </div>
+      <Show when={holds}>
+        {() => (
+          <div class="zwp-tree__branch" role="group">
+            <For each={selectedMember} by={(member) => member.id}>
+              {(member) => <TreeMemberRow ctx={ctx} member={member} depth={depth + 1} />}
+            </For>
+          </div>
+        )}
+      </Show>
+    </div>
+  );
+}
+
+/** The selected page of a collection, shown under its collection row. */
+function TreeMemberRow(props: { ctx: TreeContext; member: ReadonlySignal<CollectionPage>; depth: number }) {
+  const { ctx, member, depth } = props;
+  const { store, map } = ctx;
+  const id = member.value.id;
+  const name = computed(() => nodeName(member.value, map.view.value.full));
+  const title = computed(() => member.value.title + "  " + member.value.path);
+  const icon = computed(() => member.value.icon);
+  return (
+    <div class="zwp-tree__item zwp-tree__item--member" style={{ "--zwp-tree-depth": depth }}>
+      <div class="zwp-tree__row zwp-tree__row--active zwp-tree__row--member" data-tree-id={id}>
+        <button
+          type="button"
+          class="zwp-tree__entry"
+          data-tree-entry={id}
+          title={title}
+          aria-current="page"
+          on:click={() => store.select(id)}
+        >
+          <ItemIcon store={store} icon={icon} />
+          <span class="zwp-ellipsis">{name}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CollectionSearchRow(props: { ctx: TreeContext; match: CollectionMatch; query: string }) {
+  const { ctx, match, query } = props;
+  const { store, map } = ctx;
+  const collection = match.collection;
+  const active = computed(() => store.selectedId.value === collection.id);
+  const rowClass = computed(
+    () => "zwp-tree__row zwp-tree__row--result zwp-tree__row--collection" + (active.value ? " zwp-tree__row--active" : ""),
+  );
+  const current = computed(() => (active.value ? "page" : null));
+  const name = nodeName(collection, map.view.value.full);
+  const count = formatCount(collection.pages.length);
+  return (
+    <div class={rowClass} data-tree-id={collection.id} data-tree-kind="collection">
+      <button
+        type="button"
+        class="zwp-tree__entry"
+        data-tree-entry={collection.id}
+        title={collection.title + "  コレクション · " + count + " ページ"}
+        aria-current={current}
+        on:click={() => store.select(collection.id)}
+      >
+        <CollectionStackGlyph class="zwp-tree__icon zwp-tree__stack-icon" />
+        <span class="zwp-tree__result">
+          <span class="zwp-ellipsis">
+            <Highlighted text={name} query={query} />
+          </span>
+          <span class="zwp-tree__sub zwp-ellipsis">
+            コレクション · {count} ページ · {nodeName(match.holder, map.view.value.full)}
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function SearchRow(props: { ctx: TreeContext; match: PageMatch; query: string }) {
   const { ctx, match, query } = props;
   const { store, map } = ctx;
   const node = match.node;
@@ -162,6 +288,12 @@ function SearchRow(props: { ctx: TreeContext; match: SearchMatch; query: string 
           <span class="zwp-tree__sub zwp-tree__sub--path zwp-ellipsis">
             <Highlighted text={node.path} query={query} />
           </span>
+          {match.collection ? (
+            <span class="zwp-tree__sub zwp-tree__sub--context zwp-ellipsis">
+              <CollectionStackGlyph class="zwp-tree__context-icon" />
+              {nodeName(match.holder!, map.view.value.full) + " › " + nodeName(match.collection, map.view.value.full)}
+            </span>
+          ) : null}
         </span>
       </button>
     </div>
@@ -203,7 +335,24 @@ function SearchResults(props: { ctx: TreeContext; root: ReadonlySignal<PlannerNo
         const hint = outside(root, query, matches.length);
         // The hint leads the list so it stays visible above a long run of in-branch matches.
         if (!matches.length) return [hint, <p class="zwp-tree__empty">一致するページがありません</p>];
-        return [hint, ...matches.map((match) => <SearchRow ctx={ctx} match={match} query={query} />)];
+        // Only the first rows mount, so a short query over thousands of collection pages stays light.
+        const shown = matches.slice(0, SEARCH_RENDER_LIMIT);
+        const rest = matches.length - shown.length;
+        return [
+          hint,
+          ...shown.map((match) =>
+            match.kind === "collection" ? (
+              <CollectionSearchRow ctx={ctx} match={match} query={query} />
+            ) : (
+              <SearchRow ctx={ctx} match={match} query={query} />
+            ),
+          ),
+          rest > 0 ? (
+            <p class="zwp-tree__more" role="status">
+              ほかに {formatCount(rest)} 件。検索語を足して絞り込んでください。
+            </p>
+          ) : null,
+        ];
       }}
     </For>
   );
@@ -242,8 +391,11 @@ export function TreePanel(props: { store: PlannerStore }) {
   const anyClosed = computed(() => foldable.value.some((id) => tree.closed.value.has(id)));
   const foldDisabled = computed(() => searching.value || branches.value.length === 0);
   const foldTitle = computed(() => (anyClosed.value ? "ツリーをすべて展開" : "ツリーを折りたたむ"));
-  const pageCount = computed(() => projectStats(store.project.value).pages + " ページ");
-  const depthCount = computed(() => projectStats(store.project.value).depth + " 階層");
+  const stats = computed(() => projectStats(store.project.value));
+  const pageCount = computed(() => formatCount(stats.value.pages) + " ページ");
+  const depthCount = computed(() => stats.value.depth + " 階層");
+  const hasCollections = computed(() => stats.value.collections > 0);
+  const collectionCount = computed(() => String(stats.value.collections));
 
   const focusEntryOf = (id: string) =>
     void flush().then(() => {
@@ -278,7 +430,7 @@ export function TreePanel(props: { store: PlannerStore }) {
   let lastRevealed = "";
   scope.effect(() => {
     const id = store.selectedId.value;
-    const entry = store.index.value.get(id);
+    const entry = store.index.value.get(id) ?? store.collections.value.get(id);
     if (!entry || id === lastRevealed) return;
     lastRevealed = id;
     const project = store.project.value.root;
@@ -425,6 +577,18 @@ export function TreePanel(props: { store: PlannerStore }) {
         <span>{pageCount}</span>
         <span aria-hidden="true">·</span>
         <span>{depthCount}</span>
+        <Show when={hasCollections}>
+          {() => (
+            <>
+              <span aria-hidden="true">·</span>
+              <span class="zwp-tree__foot-collections" title="コレクション">
+                <CollectionStackGlyph />
+                <span class="zwp-visually-hidden">コレクション </span>
+                {collectionCount}
+              </span>
+            </>
+          )}
+        </Show>
       </div>
     </div>
   );

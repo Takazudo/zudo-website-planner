@@ -108,7 +108,7 @@ The plugin reads `planner.config.json`, then reads, converts (version 1) and val
 The boot module carries no project data. Instead, the plugin mounts a local editing API at `/__zwp/api` on the dev server, and the planner loads and saves projects through it. The API is an internal contract between the planner and its own dev server, not a public interface, and it is guarded:
 
 - It answers only requests whose `Host` is `localhost`, `127.0.0.1` or `[::1]`, and refuses cross-site requests.
-- Writes also need the same-origin `Origin`, a per-process session token, a JSON body of at most 4 MiB, the current file revision in `If-Match`, and `allowEdit: true`, which is re-read from `planner.config.json` on every request.
+- Writes also need the same-origin `Origin`, a per-process session token, a JSON body of at most 32 MiB, the current file revision in `If-Match`, and `allowEdit: true`, which is re-read from `planner.config.json` on every request.
 - Only files listed in `projects` can be read or written. Symbolic links, paths outside the project and non-regular files are refused.
 - Every write validates the whole project, writes to a temporary file, flushes it and renames it over the original. If the file changed on disk in the meantime, the write is refused with a conflict.
 

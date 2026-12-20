@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://zudo-website-planner.zudolab.dev/schema/sitemap-v2.schema.json",
   "title": "zudo-website-planner project (version 2)",
-  "description": "Structural shape of planner/sitemap.json. Cross-page rules (unique ids and paths, property types and required values, strict keys, 500 pages and 12 levels) are enforced by the runtime validator: npx zudo-website-planner validate.",
+  "description": "Structural shape of planner/sitemap.json. Cross-page rules (unique ids and paths across pages, collection members and collections, property types and required values, strict keys, 500 drawn nodes, 5,000 collection pages and 12 levels) are enforced by the runtime validator: npx zudo-website-planner validate.",
   "type": "object",
   "required": ["version", "name", "root"],
   "properties": {
@@ -122,6 +122,72 @@
           "items": {
             "$ref": "#/$defs/page"
           }
+        },
+        "collections": {
+          "type": "array",
+          "description": "Groups of real pages drawn as one stacked node below this page, after its child pages.",
+          "items": {
+            "$ref": "#/$defs/collection"
+          }
+        }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "required": ["id", "title", "pages"],
+      "additionalProperties": false,
+      "description": "A first-class group of real pages, such as the articles of a blog category. It is not a page: it has no path and adds no page to the count. Ids are shared with pages.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/page/properties/id"
+        },
+        "title": {
+          "$ref": "#/$defs/page/properties/title"
+        },
+        "label": {
+          "$ref": "#/$defs/page/properties/label"
+        },
+        "icon": {
+          "$ref": "#/$defs/page/properties/icon"
+        },
+        "body": {
+          "$ref": "#/$defs/page/properties/body"
+        },
+        "pages": {
+          "type": "array",
+          "description": "Members in display order. May be empty.",
+          "items": {
+            "$ref": "#/$defs/collectionPage"
+          }
+        }
+      }
+    },
+    "collectionPage": {
+      "type": "object",
+      "required": ["id", "title", "path"],
+      "additionalProperties": false,
+      "description": "A page inside a collection: the same fields as a page, without children or collections.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/page/properties/id"
+        },
+        "title": {
+          "$ref": "#/$defs/page/properties/title"
+        },
+        "path": {
+          "$ref": "#/$defs/page/properties/path"
+        },
+        "label": {
+          "$ref": "#/$defs/page/properties/label"
+        },
+        "icon": {
+          "$ref": "#/$defs/page/properties/icon"
+        },
+        "body": {
+          "$ref": "#/$defs/page/properties/body"
+        },
+        "props": {
+          "$ref": "#/$defs/page/properties/props"
         }
       }
     }

@@ -30,6 +30,26 @@ export interface PlannerNode {
   body?: string;
   props?: NodeProp[];
   children?: PlannerNode[];
+  /** Groups of real pages drawn as one stacked node below this page, after its child pages. */
+  collections?: PlannerCollection[];
+}
+
+/** A page that belongs to a collection: a canonical page record without its own children or collections. */
+export type CollectionPage = Omit<PlannerNode, "children" | "collections">;
+
+/**
+ * A first-class group of real pages (for example the articles of a blog category). It is
+ * drawn as one stacked map node; it is not a page itself, so it has no path and adds no page
+ * to the count. Its members keep their own ids, paths, bodies and props.
+ */
+export interface PlannerCollection {
+  id: string;
+  title: string;
+  label?: string;
+  icon?: string;
+  body?: string;
+  /** Members in display order. May be empty. */
+  pages: CollectionPage[];
 }
 
 export interface PlannerProject {

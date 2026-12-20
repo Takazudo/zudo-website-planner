@@ -1,5 +1,5 @@
 import { computed, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
-import type { PlannerNode } from "../../model/index.js";
+import type { PlannerCollection, PlannerNode } from "../../model/index.js";
 import type { PlannerStore } from "../state/store.js";
 
 export interface TextSegment {
@@ -25,25 +25,58 @@ export function highlight(text: string, query: string): TextSegment[] {
   return out.length ? out : [{ text, match: false }];
 }
 
-export interface SearchMatch {
+export interface PageMatch {
+  kind: "page";
   node: PlannerNode;
   depth: number;
   titleMatch: boolean;
   labelMatch: boolean;
   pathMatch: boolean;
+  /** The collection that holds the page, and the page the collection sits under. */
+  collection?: PlannerCollection;
+  holder?: PlannerNode;
 }
 
-/** Pages whose title, label or path contains the query, in tree order. */
+export interface CollectionMatch {
+  kind: "collection";
+  collection: PlannerCollection;
+  holder: PlannerNode;
+  depth: number;
+  titleMatch: boolean;
+  labelMatch: boolean;
+}
+
+export type SearchMatch = PageMatch | CollectionMatch;
+
+/** Rows the search list mounts at once; the rest are counted and reached by a narrower query. */
+export const SEARCH_RENDER_LIMIT = 200;
+
+const contains = (text: string | undefined, q: string) => Boolean(text?.toLowerCase().includes(q));
+
+/**
+ * Pages and collections whose title, label or path contains the query, in tree order. A page's
+ * collections follow its child pages; a collection's matching members follow the collection.
+ */
 export function searchTree(root: PlannerNode, query: string): SearchMatch[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const out: SearchMatch[] = [];
+  const page = (node: PlannerNode, depth: number, collection?: PlannerCollection, holder?: PlannerNode) => {
+    const titleMatch = contains(node.title, q);
+    const labelMatch = contains(node.label, q);
+    const pathMatch = contains(node.path, q);
+    if (titleMatch || labelMatch || pathMatch)
+      out.push({ kind: "page", node, depth, titleMatch, labelMatch, pathMatch, collection, holder });
+  };
   const visit = (node: PlannerNode, depth: number) => {
-    const titleMatch = node.title.toLowerCase().includes(q);
-    const labelMatch = Boolean(node.label?.toLowerCase().includes(q));
-    const pathMatch = node.path.toLowerCase().includes(q);
-    if (titleMatch || labelMatch || pathMatch) out.push({ node, depth, titleMatch, labelMatch, pathMatch });
+    page(node, depth);
     node.children?.forEach((child) => visit(child, depth + 1));
+    for (const collection of node.collections ?? []) {
+      const titleMatch = contains(collection.title, q);
+      const labelMatch = contains(collection.label, q);
+      if (titleMatch || labelMatch) out.push({ kind: "collection", collection, holder: node, depth: depth + 1, titleMatch, labelMatch });
+      for (const member of collection.pages) page(member, depth + 2, collection, node);
+    }
   };
   visit(root, 0);
   return out;
@@ -53,16 +86,25 @@ export function searchTree(root: PlannerNode, query: string): SearchMatch[] {
 export function treeBranchIds(root: PlannerNode): string[] {
   const out: string[] = [];
   const visit = (node: PlannerNode, depth: number) => {
-    if (depth > 0 && node.children?.length) out.push(node.id);
+    if (depth > 0 && (node.children?.length || node.collections?.length)) out.push(node.id);
     node.children?.forEach((child) => visit(child, depth + 1));
   };
   visit(root, 0);
   return out;
 }
 
-/** Root-to-node chain of the page with this id, or null when the tree has no such page. */
+/**
+ * Root-to-node chain of the page with this id, or null when the tree has no such page. A page
+ * inside a collection ends the chain after the page that holds the collection; a collection id
+ * resolves to the chain of that page.
+ */
 export function nodeTrail(root: PlannerNode, id: string): PlannerNode[] | null {
   if (root.id === id) return [root];
+  for (const collection of root.collections ?? []) {
+    if (collection.id === id) return [root];
+    const member = collection.pages.find((page) => page.id === id);
+    if (member) return [root, member];
+  }
   for (const child of root.children ?? []) {
     const trail = nodeTrail(child, id);
     if (trail) return [root, ...trail];
@@ -84,7 +126,7 @@ export function broaderScope(root: PlannerNode, scope: string | null): string | 
   return trail[trail.length - 2]!.id;
 }
 
-/** The narrowest scope at or above the current one whose subtree contains the selected page. */
+/** The narrowest scope at or above the current one whose subtree contains the selected page or collection. */
 export function scopeForSelection(root: PlannerNode, scope: string | null, selected: string): string | null {
   const scopeTrail = scope === null ? null : nodeTrail(root, scope);
   if (!scopeTrail) return null;
@@ -105,8 +147,9 @@ export const TREE_OPEN_ALL_LIMIT = 100;
  */
 export function initialTreeClosed(root: PlannerNode): Set<string> {
   let count = 0;
+  // Collection rows count; their member pages are not rows in the tree.
   const visit = (node: PlannerNode) => {
-    count++;
+    count += 1 + (node.collections?.length ?? 0);
     node.children?.forEach(visit);
   };
   visit(root);

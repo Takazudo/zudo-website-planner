@@ -6,17 +6,10 @@ import { MapStage } from "../map/map-stage.js";
 import { persistTheme, type PlannerStore } from "../state/store.js";
 import { TreePanel } from "../tree/tree-panel.js";
 import { Glyph } from "../ui/glyph.js";
+import { AboutButton } from "./about-dialog.js";
+import { BrandMark } from "./brand-mark.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
-
-function BrandMark() {
-  return (
-    <svg class="zwp-brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--zwp-color-accent)" />
-      <path fill="var(--zwp-color-accent-fg)" d="M7 8h18v3.8L13.7 20H25v4H7v-3.8L18.3 12H7z" />
-    </svg>
-  );
-}
 
 function ProjectSwitcher(props: { store: PlannerStore }) {
   const { store } = props;
@@ -198,6 +191,7 @@ export function AppShell(props: { store: PlannerStore }) {
           }
         />
         <ThemeToggle store={store} />
+        <AboutButton store={store} />
         <i class="zwp-sep" />
         <button
           type="button"

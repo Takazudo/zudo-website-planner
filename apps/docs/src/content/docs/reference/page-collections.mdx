@@ -1,0 +1,148 @@
+---
+title: Page collections
+description: Group many real pages, such as the articles of a blog category, into one stacked map node, with the format, rules, limits and planner behavior.
+sidebar_position: 13
+---
+
+A collection groups real pages that share one place in the site, for example every article under a blog category. The canvas draws the collection as one stacked node with a label and a page count instead of one box per article. Every page in the collection is still a normal page with its own `id`, `path`, notes and properties.
+
+## Example
+
+The category landing page stays a normal page. Its collection sits beneath it in `collections`, after its child pages:
+
+```json title="planner/sitemap.json" name="field-notes" check="valid-sitemap"
+{
+  "version": 2,
+  "name": "Example Journal",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "children": [
+      {
+        "id": "field-notes",
+        "title": "Field Notes",
+        "path": "/field-notes/",
+        "body": "Category landing page.",
+        "children": [{ "id": "field-notes-about", "title": "About Field Notes", "path": "/field-notes/about/" }],
+        "collections": [
+          {
+            "id": "field-notes-articles",
+            "title": "Articles",
+            "body": "Every article published under Field Notes.",
+            "pages": [
+              {
+                "id": "fn-first-light",
+                "title": "First Light on the Ridge",
+                "path": "/field-notes/first-light/",
+                "body": "## Summary\n\nA morning walk.",
+                "props": [{ "key": "canonical", "value": "https://example.test/field-notes/first-light/" }]
+              },
+              { "id": "fn-tide-tables", "title": "Reading Tide Tables", "label": "Tide tables", "path": "/field-notes/tide-tables/" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "travel-notes",
+        "title": "Travel Notes",
+        "path": "/travel-notes/",
+        "collections": [{ "id": "travel-notes-drafts", "title": "Drafts", "pages": [] }]
+      }
+    ]
+  }
+}
+```
+
+`npm run validate` reports this file as 6 pages in 4 levels, with 2 collections holding 2 of those pages.
+
+## Collection fields
+
+| Field   | Required | Type   | Rule                                                                                                            |
+| ------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------- |
+| `id`    | Yes      | string | Same pattern as a page ID. Pages, collection pages and collections share one ID namespace.                       |
+| `title` | Yes      | string | The collection name, for example `Articles`.                                                                    |
+| `label` | No       | string | A shorter name for the canvas and tree, like a page `label`.                                                    |
+| `icon`  | No       | string | Accepted and kept, like a page `icon`. The planner draws collections with its own stack mark.                   |
+| `body`  | No       | string | Markdown notes about the collection, shown read-only in its details.                                             |
+| `pages` | Yes      | array  | The collection's pages in display order. May be empty.                                                          |
+
+A collection has no `path` and is not a page: it never adds to the page count. Other fields are errors.
+
+Each entry in `pages` is a normal page record with the [page node fields](./page-node-fields.mdx) `id`, `title`, `path`, `label`, `icon`, `body` and `props`. A collection page cannot have `children` or `collections`; a page that needs its own subpages belongs in the tree instead.
+
+## Rules
+
+- **One record per page.** Collection pages are stored once, inside their collection. IDs are unique across pages, collection pages and collections, and paths are unique across pages and collection pages, so the same page cannot be in two collections or in a collection and the tree.
+- **No references.** Membership is the nesting itself, so a collection cannot point at a missing page, contain itself or form a cycle.
+- **Order.** Under a page, child pages come first, then collections in array order. Inside a collection, pages keep the order of `pages`.
+- **Counts.** The page count includes collection pages. Collections are counted separately.
+- **Levels.** A collection is one level below its page, and its pages one level below the collection. Both count toward the 12-level limit.
+- **Limits.** At most 500 drawn nodes (pages outside collections plus collection nodes) and at most 5,000 collection pages per project. See [Validation rules, errors and limits](./validation.mdx).
+
+A collection page with `children` is rejected:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="fn-moss はコレクションのページです。children は持てません。"
+{
+  "version": 2,
+  "name": "Example Journal",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "collections": [
+      {
+        "id": "articles",
+        "title": "Articles",
+        "pages": [{ "id": "fn-moss", "title": "A Short Guide to Moss", "path": "/moss/", "children": [] }]
+      }
+    ]
+  }
+}
+```
+
+So is a collection with a page field such as `path`:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="articles はコレクションです。path は持てません"
+{
+  "version": 2,
+  "name": "Example Journal",
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "collections": [{ "id": "articles", "title": "Articles", "path": "/articles/", "pages": [] }]
+  }
+}
+```
+
+The CLI adds the JSON location of the failing entry, for example `root.collections[0].pages[0]`.
+
+## In the planner
+
+- **Canvas.** One stacked card per collection with its name and page count. The link to a collection is dashed because it groups pages rather than linking one page to another. Collection pages are never drawn on the canvas.
+- **Site tree.** A collection row with the stack mark and a count badge. When a collection page is selected, it appears under its collection row.
+- **Details.** Selecting a collection shows its notes, parent page and a searchable list of its pages. The list mounts 50 rows at a time, with buttons for the next and previous 50.
+- **Collection pages.** Opening a page shows its full title, path, notes and properties, plus a 「コレクション」 (Collection) row with its position, for example `3 / 1,500`. That button returns to the list with the page's row focused.
+- **Search.** The tree search finds collection pages and collections. Results name the collection, for example `Field Notes › Articles`, and show the first 200 matches with a count of the rest.
+- **Keyboard.** Every step works without a pointer: Enter on a tree row opens the collection, ArrowDown moves from the list search into the rows, Enter opens a page, and the focused return button brings you back.
+
+## What you can edit where
+
+| Change                                              | Where                                                                                         |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Notes, properties and icon of a collection page     | In the planner, like any page. Local editing saves the file; published edits appear in the [changes JSON](./changes-json.mdx). |
+| Collection name, label, notes                       | In the JSON file.                                                                             |
+| Adding, removing, reordering or moving pages        | In the JSON file. Keep each page's `id` when you move it so copied changes still match.        |
+
+After a hand edit, run `npm run validate`. A changes JSON copied before membership changed no longer matches the project's structure, so the planner treats an imported file with different membership as a new baseline instead of mixing the two.
+
+## Compatibility
+
+The format stays version 2. Projects without `collections` are unchanged and need no migration. A file that uses `collections` needs a planner release that includes this feature; older releases reject the field with `<id> の collections は props に入れてください。`.
+
+## Related pages
+
+- [Sitemap JSON version 2](./sitemap-json.mdx)
+- [Page node fields](./page-node-fields.mdx)
+- [Validation rules, errors and limits](./validation.mdx)

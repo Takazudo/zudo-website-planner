@@ -6,8 +6,11 @@ import {
   countChanges,
   createChangeSet,
   findNode,
+  hasSelectable,
+  indexCollections,
   indexTree,
   type ChangeSet,
+  type FlatCollection,
   type FlatNode,
   type PagePatchInput,
   type PlannerProject,
@@ -71,8 +74,12 @@ export interface PlannerStore {
   activeFile: Signal<string>;
   record: ReadonlySignal<ProjectRecord>;
   project: ReadonlySignal<PlannerProject>;
+  /** Every page, including pages inside collections. */
   index: ReadonlySignal<Map<string, FlatNode>>;
+  /** Collection nodes by id. */
+  collections: ReadonlySignal<Map<string, FlatCollection>>;
 
+  /** A page id or a collection id. */
   selectedId: Signal<string>;
   viewMode: Signal<ViewMode>;
   /** True when content editing controls may be shown and used. */
@@ -146,9 +153,10 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   const record = computed(() => projects.value.find((p) => p.file === activeFile.value) ?? projects.value[0]);
   const project = computed(() => record.value.current);
   const index = computed(() => indexTree(project.value.root));
+  const collections = computed(() => indexCollections(project.value.root));
   const initialProject = projects.value.find((p) => p.file === firstFile)!.current;
   const selectedId = signal(
-    storedSelection?.file === firstFile && storedSelection.id && findNode(initialProject.root, storedSelection.id)
+    storedSelection?.file === firstFile && storedSelection.id && hasSelectable(initialProject.root, storedSelection.id)
       ? storedSelection.id
       : initialProject.root.id,
   );
@@ -176,6 +184,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
     record,
     project,
     index,
+    collections,
     selectedId,
     viewMode,
     canEdit,
@@ -196,7 +205,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       persistence = adapter;
     },
     select(id) {
-      if (!index.value.has(id)) return;
+      if (!index.value.has(id) && !collections.value.has(id)) return;
       selectedId.value = id;
       writeStored(SELECTION_KEY, { file: activeFile.value, id });
     },
@@ -244,7 +253,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
     },
     replaceProject(file, next, rev) {
       updateRecord(file, (r) => ({ ...r, current: next, rev: rev ?? r.rev }));
-      if (file === activeFile.value && !findNode(next.root, selectedId.value)) selectedId.value = next.root.id;
+      if (file === activeFile.value && !hasSelectable(next.root, selectedId.value)) selectedId.value = next.root.id;
     },
     setDraft(pageId, text) {
       const key = draftKey(activeFile.value, pageId);
