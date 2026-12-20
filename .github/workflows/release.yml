@@ -65,11 +65,18 @@ jobs:
       - name: Packed initializer consumer test
         run: npm run test:packed-init
       - name: Pack both packages
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           mkdir -p release-pack
           npm pack -w @takazudo/zudo-website-planner --pack-destination release-pack
           npm pack -w @takazudo/create-zudo-website-planner --pack-destination release-pack
           ls -l release-pack
+          for file in \
+            "takazudo-zudo-website-planner-$VERSION.tgz" \
+            "takazudo-create-zudo-website-planner-$VERSION.tgz"; do
+            [ -f "release-pack/$file" ] || { echo "missing release-pack/$file"; exit 1; }
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: release-pack-${{ inputs.version }}-${{ github.run_id }}
@@ -103,11 +110,14 @@ jobs:
           npm --version
           publish() {
             name="$1"; file="$2"
+            # npm 11 treats a bare "dir/file.tgz" as the GitHub shorthand owner/repo.
+            tarball="./release-pack/$file"
+            [ -f "$tarball" ] || { echo "missing $tarball"; ls -l release-pack; exit 1; }
             if npm view "$name@$VERSION" version >/dev/null 2>&1; then
               echo "$name@$VERSION is already on npm, skipping"
               return 0
             fi
-            npm publish "release-pack/$file" --access public
+            npm publish "$tarball" --access public
           }
           publish @takazudo/zudo-website-planner "takazudo-zudo-website-planner-$VERSION.tgz"
           publish @takazudo/create-zudo-website-planner "takazudo-create-zudo-website-planner-$VERSION.tgz"
