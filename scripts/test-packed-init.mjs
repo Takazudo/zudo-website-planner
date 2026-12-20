@@ -240,6 +240,41 @@ try {
     return ok.stdout.trim() + " / broken file: exit 1";
   });
 
+  await step("packed consumer validates and imports a page collection", () => {
+    // A fictional collection, added to the generated project so the build and browser steps below carry it too.
+    const file = join(project, "planner/sitemap.json");
+    const sitemap = JSON.parse(readFileSync(file, "utf8"));
+    const pages = Array.from({ length: 1500 }, (_, i) => ({
+      id: `fn-${i + 1}`,
+      title: `Field Note ${i + 1}`,
+      path: `/field-notes/${i + 1}/`,
+    }));
+    sitemap.root.collections = [{ id: "field-notes-articles", title: "Field Notes articles", pages }];
+    writeFileSync(file, JSON.stringify(sitemap, null, 2) + "\n");
+    const ok = expectOk(sh("npm", ["run", "--silent", "validate"], { cwd: project }), "validate collections");
+    assert(/コレクション1件、うち1500ページ/.test(ok.stdout), "collection summary missing: " + ok.stdout);
+    const probe = [
+      'import { parseProject, projectStats, serializeProject } from "@takazudo/zudo-website-planner/model";',
+      'import { readFileSync } from "node:fs";',
+      'const text = readFileSync("planner/sitemap.json", "utf8");',
+      "const project = parseProject(text);",
+      'if (serializeProject(project) !== text) throw new Error("round trip changed the file");',
+      "console.log(JSON.stringify(projectStats(project)));",
+    ].join("\n");
+    const stats = JSON.parse(expectOk(sh("node", ["--input-type=module", "-e", probe], { cwd: project }), "model import").stdout);
+    assert(stats.collections === 1 && stats.collectionPages === 1500, "unexpected stats " + JSON.stringify(stats));
+    const bad = structuredClone(sitemap);
+    bad.root.collections[0].pages[0].children = [];
+    writeFileSync(join(project, "broken.json"), JSON.stringify(bad));
+    const rejected = sh("npm", ["run", "--silent", "validate", "--", "broken.json"], { cwd: project });
+    rmSync(join(project, "broken.json"));
+    assert(
+      rejected.status === 1 && rejected.stderr.includes("root.collections[0].pages[0]"),
+      "broken collection was not located: " + rejected.stderr,
+    );
+    return ok.stdout.trim() + " / round trip ok / broken collection: exit 1";
+  });
+
   await step("npm run build produces static read-only output", () => {
     expectOk(sh("npm", ["run", "build"], { cwd: project }), "build");
     const html = readFileSync(join(project, "dist/index.html"), "utf8");

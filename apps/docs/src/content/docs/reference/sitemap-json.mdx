@@ -81,7 +81,8 @@ Neither the validator nor the JSON Schema rejects other top-level keys, and the 
 - The order of `children` is the display order in the tree and on the canvas.
 - Each page appears once. A page that several menus link to still has one record, one `id`, one `path` and one place in the tree. To record other relationships, use a property whose value is an array of page IDs.
 - `id` and `path` are unique across the whole project, not only among siblings.
-- A project holds at most 500 pages and 12 levels, the root counting as level 1. See [Validation rules, errors and limits](./validation.mdx).
+- A page can also hold `collections`: groups of real pages, such as the articles of a blog category, drawn as one stacked node. See [Page collections](./page-collections.mdx).
+- A project holds at most 500 pages and 12 levels, the root counting as level 1. Pages inside collections have their own limit of 5,000. See [Validation rules, errors and limits](./validation.mdx).
 
 ## File handling
 
@@ -104,6 +105,7 @@ The schema's `$id` (`https://zudo-website-planner.zudolab.dev/schema/sitemap-v2.
 ## Related pages
 
 - [Page node fields](./page-node-fields.mdx)
+- [Page collections](./page-collections.mdx)
 - [Property definitions and value types](./property-definitions.mdx)
 - [Validation rules, errors and limits](./validation.mdx)
 - [CLI commands and options](./cli.mdx)

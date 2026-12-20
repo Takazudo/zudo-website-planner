@@ -1,10 +1,10 @@
 ---
 title: Page node fields
-description: The eight fields a page can have, what each one means, and which ones the planner lets you edit.
+description: The fields a page can have, what each one means, and which ones the planner lets you edit.
 sidebar_position: 3
 ---
 
-Every page in a project, including the root, is an object with the fields below. A page may contain only these eight fields. Anything else belongs in `props`.
+Every page in a project, including the root, is an object with the fields below. A page may contain only these fields. Anything else belongs in `props`.
 
 | Field      | Required | Type   | Rule                                                                                                                                                                       |
 | ---------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,6 +16,7 @@ Every page in a project, including the root, is an object with the fields below.
 | `body`     | No       | string | Free Markdown notes. See [Markdown support](./markdown-support.mdx).                                                                                                       |
 | `props`    | No       | array  | Ordered `{ "key": ..., "value": ... }` entries. See [Property definitions and value types](./property-definitions.mdx).                                                    |
 | `children` | No       | array  | Ordered child pages. Omit it when the page has no children.                                                                                                                |
+| `collections` | No    | array  | Groups of real pages drawn as one stacked node below this page, after its child pages. See [Page collections](./page-collections.mdx).                                       |
 
 ## `id`: stable identity
 

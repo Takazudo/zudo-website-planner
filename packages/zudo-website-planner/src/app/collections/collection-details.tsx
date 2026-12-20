@@ -175,6 +175,21 @@ export function CollectionBody(props: { store: PlannerStore; collectionId: strin
           <p class="zwp-collection__status" role="status">
             {status}
           </p>
+          <button
+            type="button"
+            class="zwp-collection__more zwp-collection__more--before"
+            hidden={computed(() => !hasBefore.value)}
+            on:click={() => {
+              const from = start.value;
+              const to = Math.max(0, from - MEMBER_PAGE_SIZE);
+              view.start.value = to;
+              view.limit.value += from - to;
+              const first = matches.value[from - 1];
+              if (first) focusMember(first.id);
+            }}
+          >
+            {beforeText}
+          </button>
           <ol
             class="zwp-collection__list"
             id={listId}

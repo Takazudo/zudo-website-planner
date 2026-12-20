@@ -18,7 +18,8 @@ The schema cannot express uniqueness across pages, property types and required v
 
 | Limit                | Value | Counting                                                                 |
 | -------------------- | ----- | ------------------------------------------------------------------------ |
-| Pages per project    | 500   | Every page, including the root.                                          |
+| Pages per project    | 500   | Every page outside collections, including the root, plus each collection node. |
+| Collection pages     | 5,000 | Pages inside collections, across the whole project.                      |
 | Levels per project   | 12    | The root is level 1, so a page can be at most 11 levels below the root.  |
 
 Exceeding either limit gives `500ページ、12階層までです。` ("up to 500 pages and 12 levels"). The limits apply per project file; a planner can load several projects.
@@ -46,8 +47,11 @@ The validator stops at the first problem it finds and reports that one message. 
 | `path` is unique                                           | `path が重複しています → <path>`                                                   |
 | `label`, `icon`, `body` are strings                        | `<id> の label は文字列で指定してください。` (or `icon`, `body`)                     |
 | `icon` is a valid ID form                                  | `<id> の icon には zudo-icons の ID を指定するか、項目を省略してください。`             |
-| No fields other than the eight page fields                 | `<id> の <field> は props に入れてください。`                                       |
+| No fields other than the page fields                       | `<id> の <field> は props に入れてください。`                                       |
 | `children` is an array                                     | `<id> の children は配列にしてください。`                                           |
+| `collections` is an array                                  | `<id> の collections は配列にしてください。`                                        |
+| Collection rules                                           | See [Page collections](./page-collections.mdx#rules).                              |
+| Collection pages within the limit                          | `コレクションのページは合計5000件までです。`                                         |
 | Depth and page count within the limits                     | `500ページ、12階層までです。`                                                       |
 
 ### Page properties

@@ -68,7 +68,10 @@ test.describe("page collections", () => {
     await expect(details(page).locator(".zwp-details__path")).toHaveText("/field-notes/1497-coastline/");
     await expect(details(page).locator(".zwp-note__view h2")).toHaveText("Summary");
     await expect(details(page).locator(".zwp-prop")).toHaveCount(2);
-    await expect(details(page).locator(".zwp-prop").nth(1)).toContainText("https://example.test/field-notes/1497-coastline/");
+    await expect(details(page).locator(".zwp-prop").nth(1).locator("a")).toHaveAttribute(
+      "href",
+      "https://example.test/field-notes/1497-coastline/",
+    );
     const back = details(page).locator(".zwp-details__collection-back");
     await expect(back).toBeFocused();
     await expect(back).toContainText("Articles");
@@ -87,7 +90,7 @@ test.describe("page collections", () => {
     await openFieldNotes(page);
     await page.locator(".zwp-tree__query").fill("Field Note 1490");
     await page.locator(".zwp-tree__query").press("Enter");
-    await expect(detailsTitle(page)).toHaveText("Field Note 1490: Notes from the Orchard");
+    await expect(detailsTitle(page)).toHaveText("Field Note 1490: Notes from the Canyon");
     await details(page).locator(".zwp-details__collection-back").click();
     await expect(page.locator('[data-member-id="fn-1490"]')).toBeFocused();
     await expect(memberRows(page)).toHaveCount(50);
@@ -106,7 +109,7 @@ test.describe("page collections", () => {
     // A short query over every member mounts a bounded number of rows.
     await query.fill("field note");
     await expect(page.locator(".zwp-tree__row--result")).toHaveCount(200);
-    await expect(page.locator(".zwp-tree__more")).toContainText("ほかに 1,300 件");
+    await expect(page.locator(".zwp-tree__more")).toContainText("ほかに 1,302 件");
     await query.fill("articles");
     await page.locator(`.zwp-tree__row--result[data-tree-id="${ARTICLES}"] .zwp-tree__entry`).click();
     await expect(detailsTitle(page)).toHaveText("Articles");
