@@ -1,14 +1,10 @@
 ---
 title: Initializer behavior
-description: What create-zudo-website-planner writes, its options and samples, how it treats existing files, and how to run it before the packages are published.
+description: What create-zudo-website-planner writes, its options and samples, how it treats existing files, and how to run unreleased code from packed tarballs.
 sidebar_position: 11
 ---
 
 `@takazudo/create-zudo-website-planner` creates a new planner project: a small ZFB site with a sitemap file, the planner configuration and instructions for AI agents. It asks no questions; everything is set by arguments.
-
-:::warning[Not on npm yet]
-Neither `@takazudo/create-zudo-website-planner` nor `@takazudo/zudo-website-planner` is published on npm yet. The `npm create` command below is the intended path once they are. Until then, use the repository checkout, or run the initializer from packed tarballs as described in [Running it before publication](#running-it-before-publication).
-:::
 
 ## Usage
 
@@ -108,9 +104,9 @@ npm run build      # static site without server-side saves in dist/
 
 Point your AI agent at `AGENTS.md`.
 
-## Running it before publication
+## Running unreleased code from tarballs
 
-The repository's end-to-end check, `npm run test:packed-init` (`scripts/test-packed-init.mjs`), shows the working path while the packages are not on npm. Run from a checkout with Node.js 24 or later:
+To try changes on `main` that are not on npm yet, follow the repository's end-to-end check, `npm run test:packed-init` (`scripts/test-packed-init.mjs`). Run from a checkout with Node.js 24 or later:
 
 1. `npm ci`, then build the runtime package: `npm run build:package`.
 2. Pack both packages: `npm pack -w @takazudo/zudo-website-planner -w @takazudo/create-zudo-website-planner --pack-destination <dir>`.
@@ -121,7 +117,7 @@ The repository's end-to-end check, `npm run test:packed-init` (`scripts/test-pac
    This rewrites the runtime dependency in `package.json` to the tarball path.
 5. `npm run validate`, `npm run dev` and `npm run build` then work as usual.
 
-The simpler path for trying the planner is the checkout itself; see [Installation and prerequisites](../getting-started/installation.mdx).
+The simpler path for trying unreleased code is the checkout itself; see [Installation and prerequisites](../getting-started/installation.mdx).
 
 ## Related pages
 

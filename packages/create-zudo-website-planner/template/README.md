@@ -4,7 +4,7 @@ AIエージェントが作成したサイトマップを、ブラウザで視覚
 
 ## セットアップ
 
-Node.js 24 以上が必要です。ランタイムの npm 公開前は、下の `npm install` の代わりに[ローカルの tarball を指定してインストール](https://zudo-website-planner.zudolab.dev/ja/docs/getting-started/first-project/)してください。
+Node.js 24 以上が必要です。
 
 ```sh
 npm install

@@ -1,14 +1,10 @@
 ---
 title: イニシャライザーの動作
-description: create-zudo-website-planner が書き出すファイル、オプションとサンプル、既存ファイルの扱い、パッケージ公開前に実行する方法を説明します。
+description: create-zudo-website-planner が書き出すファイル、オプションとサンプル、既存ファイルの扱い、未公開のコードをパックした tarball から実行する方法を説明します。
 sidebar_position: 11
 ---
 
 `@takazudo/create-zudo-website-planner` は新しいプランナープロジェクトを作成します。作られるのは、サイトマップファイル、プランナーの設定、AI エージェント向けの指示を持つ小さな ZFB サイトです。対話的な質問はなく、すべて引数で指定します。
-
-:::warning[まだ npm にはありません]
-`@takazudo/create-zudo-website-planner` も `@takazudo/zudo-website-planner` も、まだ npm で公開されていません。下記の `npm create` コマンドは公開後に使う予定の方法です。それまでは、リポジトリのチェックアウトを使うか、[公開前に実行する](#公開前に実行する)で説明するように、パックした tarball からイニシャライザーを実行してください。
-:::
 
 ## 使い方
 
@@ -108,9 +104,9 @@ npm run build      # static site without server-side saves in dist/
 
 AI エージェントには `AGENTS.md` を読ませてください。
 
-## 公開前に実行する
+## 未公開のコードを tarball から実行する
 
-リポジトリのエンドツーエンドのチェック `npm run test:packed-init`（`scripts/test-packed-init.mjs`）が、パッケージが npm にない間に使える手順を示しています。Node.js 24 以降で、チェックアウトから実行します。
+`main` にあってまだ npm に公開されていない変更を試すには、リポジトリのエンドツーエンドのチェック `npm run test:packed-init`（`scripts/test-packed-init.mjs`）と同じ手順を使います。Node.js 24 以降で、チェックアウトから実行します。
 
 1. `npm ci` を実行し、ランタイムパッケージをビルドします: `npm run build:package`
 2. 両方のパッケージをパックします: `npm pack -w @takazudo/zudo-website-planner -w @takazudo/create-zudo-website-planner --pack-destination <dir>`
@@ -121,7 +117,7 @@ AI エージェントには `AGENTS.md` を読ませてください。
    これにより、`package.json` のランタイムの依存関係が tarball のパスに書き換わります。
 5. あとは `npm run validate`、`npm run dev`、`npm run build` が通常どおり使えます。
 
-プランナーを試すだけなら、チェックアウトをそのまま使うほうが簡単です。[インストールと前提条件](../getting-started/installation.mdx)を参照してください。
+未公開のコードを試すだけなら、チェックアウトをそのまま使うほうが簡単です。[インストールと前提条件](../getting-started/installation.mdx)を参照してください。
 
 ## 関連ページ
 

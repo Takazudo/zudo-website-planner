@@ -84,10 +84,10 @@ npm run demo:snapshot:check   # 生成結果がコミット済みのファイル
 
 ## イニシャライザーを試す
 
-イニシャライザーはまだ公開されていないため、`npm create @takazudo/zudo-website-planner@latest` は使えません。試す方法は 2 つあります。
+`npm create @takazudo/zudo-website-planner@latest` は公開済みのイニシャライザーを実行します。チェックアウトのイニシャライザーを試す方法は 2 つあります。
 
 - `npm run test:packed-init -- --keep` を実行します。両パッケージをパックし、リポジトリの外の一時ディレクトリで tarball からイニシャライザーを実行し、ランタイムの tarball をインストールして、`validate`、`build`、`dev` を確認します。`--keep` を付けると一時的なプロジェクトがディスクに残るので、開いて確認できます。
-- 生成されるファイルを手早く見るには、イニシャライザーを直接呼び出します: `node packages/create-zudo-website-planner/bin/create.js /tmp/my-plan --sample zzmod`。生成された `package.json` は `@takazudo/zudo-website-planner@0.1.0` に依存していますが、公開されるまでは `npm install` でレジストリから取得できません。packed-init スクリプトと同じように、パックしたランタイムの tarball をインストールしてください。
+- 生成されるファイルを手早く見るには、イニシャライザーを直接呼び出します: `node packages/create-zudo-website-planner/bin/create.js /tmp/my-plan --sample zzmod`。生成された `package.json` は `RUNTIME_VERSION` のバージョンに依存します。通常の `npm install` はそのバージョンを npm から取得します。未公開のランタイムの変更を試すときは、packed-init スクリプトと同じように、パックしたランタイムの tarball をインストールしてください。
 
 ## ドキュメントで作業する
 
