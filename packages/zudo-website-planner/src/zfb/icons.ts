@@ -80,6 +80,10 @@ export const UI_ICON_IDS = [
 ] as const;
 
 export async function buildUiIcons(): Promise<Record<string, string>> {
+  const glyph = (svg: string) => svg.replace('class="zwp-icon-svg"', 'class="zwp-glyph-svg"');
   const catalog = await buildIconCatalog("rounded");
-  return Object.fromEntries(UI_ICON_IDS.map((id) => [id, catalog.icons[id].svg.replace('class="zwp-icon-svg"', 'class="zwp-glyph-svg"')]));
+  const icons: Record<string, string> = Object.fromEntries(UI_ICON_IDS.map((id) => [id, glyph(catalog.icons[id].svg)]));
+  // The header's about button uses the fine-line info icon, chosen to match the documentation site.
+  icons.about = glyph((await buildIconCatalog("fine-line")).icons.info.svg);
+  return icons;
 }

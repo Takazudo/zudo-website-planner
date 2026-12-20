@@ -6,17 +6,10 @@ import { MapStage } from "../map/map-stage.js";
 import { persistTheme, type PlannerStore } from "../state/store.js";
 import { TreePanel } from "../tree/tree-panel.js";
 import { Glyph } from "../ui/glyph.js";
+import { AboutButton } from "./about-dialog.js";
+import { BrandMark } from "./brand-mark.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
-
-/** The zudo-website-planner symbol, shared with the documentation site (apps/docs/public/img/logo.svg). */
-function BrandMark() {
-  return (
-    <svg class="zwp-brand__mark" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-      <path d="M30 4H70V34H55V44H84V62H98V96H87V73H71V96H60V62H74V54H26V62H40V96H29V73H13V96H2V62H16V44H45V34H30Z" />
-    </svg>
-  );
-}
 
 function ProjectSwitcher(props: { store: PlannerStore }) {
   const { store } = props;
@@ -198,6 +191,7 @@ export function AppShell(props: { store: PlannerStore }) {
           }
         />
         <ThemeToggle store={store} />
+        <AboutButton store={store} />
         <i class="zwp-sep" />
         <button
           type="button"
