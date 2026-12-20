@@ -25,7 +25,7 @@
 
 ## ドキュメントの出力
 
-`apps/docs` は zudo-doc 17 (Node >=26.15) のサイトで、ルートの npm ワークスペースには含めず、独自の `package-lock.json` でインストールします。ルートの `node_modules` に巻き上げると、zfb 9.2.0 のビルドが分離した `node_modules` から `@takazudo/zudo-doc` を解決できないためです。`@takazudo/zudo-doc` 17.1.1 と 18.0.0 は `@takazudo/zfb` の peer を `^9.2.0` に固定しているため、ドキュメントサイトは zudo-doc が zfb 10 を受け入れるまで 9.2.0 のままです。Node.js のバージョンはリポジトリ直下の `mise.toml` が正本です。プランナーのパッケージは引き続き Node >=24 です。
+`apps/docs` は zudo-doc 19 (Node >=26.15) のサイトで、ルートの npm ワークスペースには含めず、独自の `package-lock.json` でインストールします。ルートの `node_modules` に巻き上げると、分離した `node_modules` から `@takazudo/zudo-doc` を解決できないためです。`@takazudo/zudo-doc` 19.1.0 は `@takazudo/zfb` の peer を `^10.0.1` に固定しているため、ドキュメントサイトも ZFB 10.0.1 系を使います。Node.js のバージョンはリポジトリ直下の `mise.toml` が正本です。プランナーのパッケージは引き続き Node >=24 です。
 
 `npm run build` は次を行います。
 

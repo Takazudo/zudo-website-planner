@@ -39,10 +39,10 @@
     "schema"
   ],
   "peerDependencies": {
-    "@takazudo/zfb": "10.0.0"
+    "@takazudo/zfb": "10.0.1"
   },
   "devDependencies": {
-    "@takazudo/zfb": "10.0.0",
+    "@takazudo/zfb": "10.0.1",
     "@types/node": "24.19.5",
     "ajv": "8.20.0",
     "typescript": "5.9.3",
