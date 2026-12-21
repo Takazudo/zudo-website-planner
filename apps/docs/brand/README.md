@@ -47,20 +47,32 @@ All paths are under `apps/docs/public/`.
 | `img/brand/zwp-symbol-white.svg`         | Fixed `#ffffff`                                                                         |
 | `img/brand/zwp-lockup.svg`               | Black mark + outlined `zudo-website-planner`, transparent; README light mode (451 × 64) |
 | `img/brand/zwp-lockup-white.svg`         | White version; README dark mode                                                         |
-| `img/social-card.png`                    | 1200 × 630, opaque black, white mark and wordmark (`og:image`, `twitter:image`)         |
+| `img/social-card.png`                    | 1200 × 630 opaque 04-09 “Ivory & champagne” artwork (`og:image`, `twitter:image`)       |
 | `favicon.svg`                            | `#111111`, or `#ffffff` under `prefers-color-scheme: dark`                              |
 | `favicon.ico`                            | Black mark on white backing, frames 16/32/48                                            |
 | `favicon-16x16.png`, `favicon-32x32.png` | Black mark on white backing, exact sizes                                                |
 | `apple-touch-icon.png`                   | 180 × 180, black mark on white with 16 px padding                                       |
 | `fonts/jost-600.woff2`, `fonts/OFL.txt`  | Brand font and its license                                                              |
 
-Colors are monochrome `#000000` / `#ffffff`; the SVG favicon uses `#111111` on
+The core mark and lockups are monochrome `#000000` / `#ffffff`; the SVG favicon uses `#111111` on
 light backgrounds. The white backing belongs to the raster favicons only; never
 add a background to a mask SVG.
 
-Lettering is outlined (kerned with HarfBuzz) only in the lockups and the social
-card. Live site text (header product name, home hero title) stays text, styled
-in `apps/docs/src/styles/global.css`.
+The lockups use HarfBuzz-shaped outlines. Live site text (header product name,
+home hero title) stays text, styled in `apps/docs/src/styles/global.css`.
+
+## Social card
+
+[`source/social-card.svg`](source/social-card.svg) owns the approved 04-09
+“Ivory & champagne” composition. It contains editable vector paths, including
+the centered, lowercase Jost SemiBold wordmark and the original white S18
+symbol. It is self-contained and renders without fonts or external assets.
+
+The background is charcoal `#191b1d`. The decorative branches use pale ivory
+`#d4d2c9`, champagne `#e6ca9c` and muted gray `#66696a` connectors. The mix
+of outlined and solid square nodes and the clipping at the outer edges are
+intentional. This palette is specific to the social card. Both site locales
+share the same PNG.
 
 ## Regenerating
 
@@ -73,11 +85,9 @@ and `favicon.svg` from `zwp-geometry.json`:
 python3 apps/docs/brand/source/build-zwp-svg.py
 ```
 
-`source/build-zwp-brand-assets.py` writes the lockups, the editable social-card
-composition (`source/social-card.svg`), `img/social-card.png`, the raster
-favicons, `favicon.ico` and `apple-touch-icon.png`. Text and spacing come from
-`source/brand-layout.json`. Use a throwaway virtualenv so nothing touches the
-workspace lockfile:
+`source/build-zwp-brand-assets.py` writes the lockups, the raster favicons,
+`favicon.ico` and `apple-touch-icon.png`. It reads spacing from
+`source/brand-layout.json`. Use a throwaway virtualenv outside the repo:
 
 ```sh
 python3 -m venv /tmp/zwp-brand
@@ -90,6 +100,25 @@ Run `build-zwp-svg.py` first; the second script refuses to run if the master
 SVG and `zwp-geometry.json` disagree. Both are deterministic for a given set of
 tool versions (tested with Python 3.13, fontTools 4.69.1, brotli 1.2.1,
 uharfbuzz 0.57.0, Pillow 13.0.0, resvg-py 0.5.0).
+
+### Social-card PNG
+
+Use the repository’s Node version from `mise.toml`. From the repository root,
+install the optional rendering tools into a temporary directory:
+
+```sh
+zwp_social_tools="$(mktemp -d)"
+npm install --prefix "$zwp_social_tools" --no-save --package-lock=false \
+  @resvg/resvg-js@2.6.2 sharp@0.35.6
+NODE_PATH="$zwp_social_tools/node_modules" node apps/docs/brand/source/render-social-card.cjs
+git diff --exit-code -- apps/docs/public/img/social-card.png
+```
+
+The renderer reads the SVG, rasterizes it at 3600 px wide with resvg, then
+uses sharp to remove the alpha channel, resize to 1200 px wide and encode
+the opaque PNG at compression level 9. Rendering writes only
+`apps/docs/public/img/social-card.png`. Regenerating the approved SVG should
+match the committed PNG byte for byte.
 
 ## Font provenance and license
 

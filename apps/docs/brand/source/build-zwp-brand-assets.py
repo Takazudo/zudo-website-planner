@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the S18 lockups, social card and raster favicons.
+"""Rebuild the S18 lockups and raster favicons.
 
 Optional design tooling, not a docs-build dependency. Use a throwaway venv:
 
@@ -10,13 +10,11 @@ Optional design tooling, not a docs-build dependency. Use a throwaway venv:
 Inputs:  public/img/brand/zwp-symbol.svg (written by build-zwp-svg.py),
          public/fonts/jost-600.woff2, brand-layout.json
 Outputs: public/img/brand/zwp-lockup.svg, zwp-lockup-white.svg,
-         source/social-card.svg, public/img/social-card.png,
          public/favicon.ico, favicon-16x16.png, favicon-32x32.png,
          public/apple-touch-icon.png
 
 The master path is read verbatim and only placed with transforms. Lettering is
-outlined (kerned with HarfBuzz) only in the lockups and the social card; live
-site text stays text.
+outlined and kerned with HarfBuzz in the lockups; live site text stays text.
 """
 
 from __future__ import annotations
@@ -166,22 +164,6 @@ def main() -> None:
     render(padded, apple["size"], apple["size"], fav["backing"]).save(
         PUBLIC / "apple-touch-icon.png", optimize=True)
     outputs.append(PUBLIC / "apple-touch-icon.png")
-
-    social = LAYOUT["social"]
-    body, w, h = lockup_body(font, social["ink"])
-    card_w, card_h = social["width"], social["height"]
-    scale = min((card_w - 2 * social["marginX"]) / w, social["maxLockupHeight"] / h)
-    ox, oy = (card_w - w * scale) / 2, (card_h - h * scale) / 2
-    card = svg(
-        f"0 0 {card_w} {card_h}",
-        f'<rect width="{card_w}" height="{card_h}" fill="{social["background"]}"/>'
-        f'<g transform="translate({num(ox)} {num(oy)}) scale({num(scale)})">{body}</g>',
-        card_w, card_h, name,
-    )
-    (SOURCE / "social-card.svg").write_text(card)
-    render(card, card_w, card_h, social["background"]).save(
-        PUBLIC / "img/social-card.png", optimize=True)
-    outputs += [SOURCE / "social-card.svg", PUBLIC / "img/social-card.png"]
 
     for path in outputs:
         print(path.relative_to(SOURCE.parent.parent.parent.parent))

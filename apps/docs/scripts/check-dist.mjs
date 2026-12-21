@@ -8,6 +8,10 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
 const SITE = "https://zudo-website-planner.zudolab.dev";
 const DEMO = "https://zudo-website-planner-demo.zudolab.dev/";
+const SOCIAL_CARD = "img/social-card.png";
+const SOCIAL_IMAGE = `${SITE}/${SOCIAL_CARD}`;
+const SOCIAL_WIDTH = 1200;
+const SOCIAL_HEIGHT = 630;
 const ICONS = { "getting-started": "rocket", guides: "book-open", reference: "code", recipes: "workflow", development: "git-branch" };
 
 const errors = [];
@@ -43,12 +47,29 @@ for (const f of [
   "favicon.svg",
   "favicon.ico",
   "img/logo.svg",
-  "img/social-card.png",
+  SOCIAL_CARD,
   "schema/sitemap-v2.schema.json",
   "_headers",
   ".assetsignore",
 ]) {
   if (!fileSet.has(f)) fail(`missing required file: ${f}`);
+}
+
+if (fileSet.has(SOCIAL_CARD)) {
+  const png = readFileSync(join(dist, SOCIAL_CARD));
+  if (
+    png.length < 33 ||
+    !png.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) ||
+    png.readUInt32BE(8) !== 13 ||
+    png.toString("ascii", 12, 16) !== "IHDR"
+  ) {
+    fail(`${SOCIAL_CARD}: invalid PNG header`);
+  } else if (png.readUInt32BE(16) !== SOCIAL_WIDTH || png.readUInt32BE(20) !== SOCIAL_HEIGHT) {
+    fail(`${SOCIAL_CARD}: expected ${SOCIAL_WIDTH} × ${SOCIAL_HEIGHT} PNG`);
+  }
+  if (!png.equals(readFileSync(join(root, "public", SOCIAL_CARD)))) {
+    fail(`${SOCIAL_CARD}: built image differs from the public source`);
+  }
 }
 
 // Source and output locale parity.
@@ -84,6 +105,14 @@ for (const home of ["index.html", "ja/index.html"]) {
 
 // Internal links, assets and metadata in every HTML page.
 const attr = /\s(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+const metaAttribute = /\s([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+const socialMetadata = [
+  ["property", "og:image", SOCIAL_IMAGE],
+  ["property", "og:image:width", String(SOCIAL_WIDTH)],
+  ["property", "og:image:height", String(SOCIAL_HEIGHT)],
+  ["name", "twitter:image", SOCIAL_IMAGE],
+  ["name", "twitter:card", "summary_large_image"],
+];
 const resolves = (path) => {
   const clean = decodeURI(path.split(/[?#]/)[0]).replace(/^\//, "");
   if (clean === "") return fileSet.has("index.html");
@@ -108,7 +137,18 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   if (!href) fail(`${f}: no canonical link`);
   else if ((href[1] ?? href[2]) !== expected) fail(`${f}: canonical ${href[1] ?? href[2]} != ${expected}`);
   if (!/<meta[^>]*name=(?:"?description"?)[^>]*>/.test(html)) fail(`${f}: no meta description`);
-  if (!/property=(?:"?og:image"?)/.test(html)) fail(`${f}: no og:image`);
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+  const meta = [...head.matchAll(/<meta\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi)].map(([tag]) =>
+    Object.fromEntries(
+      [...tag.matchAll(metaAttribute)].map(([, key, double, single, bare]) => [key.toLowerCase(), double ?? single ?? bare]),
+    ),
+  );
+  for (const [key, field, expectedValue] of socialMetadata) {
+    const matches = meta.filter((tag) => tag[key] === field);
+    if (matches.length !== 1 || matches[0].content !== expectedValue) {
+      fail(`${f}: expected one ${field} with content "${expectedValue}"`);
+    }
+  }
 }
 
 const search = JSON.parse(read("search-index.json"));
