@@ -139,3 +139,20 @@ test.describe("map controls", () => {
     await expect(page.locator(".zwp-tree__entry").first()).toBeVisible();
   });
 });
+
+test("a Safari trackpad pinch (GestureEvent) zooms around the pointer", async ({ page }) => {
+  await openPlanner(page);
+  const before = await scaleOf(page);
+  // Chromium has no GestureEvent; replay the events Safari sends with their scale and position.
+  await page.evaluate(() => {
+    const surface = document.querySelector(".zwp-map__surface")!;
+    const fire = (type: string, scale: number) => {
+      const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale, clientX: 700, clientY: 450 });
+      surface.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    if (!fire("gesturestart", 1) || !fire("gesturechange", 1.25) || !fire("gesturechange", 1.5)) throw new Error("not prevented");
+    fire("gestureend", 1.5);
+  });
+  expect(await scaleOf(page)).toBeCloseTo(Math.min(2.5, before * 1.5), 3);
+});

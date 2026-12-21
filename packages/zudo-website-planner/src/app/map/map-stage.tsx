@@ -590,10 +590,14 @@ export function MapStage(props: { store: PlannerStore }) {
     });
     observer.observe(root);
 
+    // Set while a Safari gesture (trackpad or touch pinch) is in progress.
+    let gestureScale: number | null = null;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 20 : event.deltaMode === 2 ? 400 : 1;
       if (event.ctrlKey || event.metaKey) {
+        // The same trackpad pinch may also arrive as Safari gesture events, which zoom on their own.
+        if (gestureScale !== null) return;
         const rect = surface.getBoundingClientRect();
         const delta = Math.max(-200, Math.min(200, event.deltaY * unit));
         // Trackpad pinches arrive as small ctrl+wheel deltas; mouse wheels as large steps.
@@ -630,8 +634,8 @@ export function MapStage(props: { store: PlannerStore }) {
       drag = { id, x: p.x, y: p.y, cx: cam.x, cy: cam.y, moved };
     };
     const onPointerDown = (event: PointerEvent) => {
-      if (pointers.has(event.pointerId)) {
-        // Its pointerup never reached the surface (a mouse released outside the window): start over.
+      if (event.isPrimary || pointers.has(event.pointerId)) {
+        // A primary pointer means no other is down: drop entries whose pointerup never reached the surface.
         pointers.clear();
         drag = null;
         pinch = null;
@@ -699,8 +703,21 @@ export function MapStage(props: { store: PlannerStore }) {
       event.stopPropagation();
       event.preventDefault();
     };
-    // iOS Safari zooms the whole page on its own gesture events; the map handles pinches itself.
-    const onGesture = (event: Event) => event.preventDefault();
+    // Safari's non-standard GestureEvent: on iOS it would zoom the whole page, and on a Mac or iPad trackpad it
+    // is the only pinch signal. Touch pinches on the surface are handled above; any other pinch zooms here.
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      const { scale, clientX, clientY } = event as Event & { scale: number; clientX: number; clientY: number };
+      if (event.type === "gestureend") gestureScale = null;
+      else if (event.type === "gesturestart") gestureScale = scale;
+      else if (gestureScale !== null && scale > 0 && gestureScale > 0) {
+        if (pointers.size === 0) {
+          const rect = surface.getBoundingClientRect();
+          zoomBy(scale / gestureScale, clientX - rect.x, clientY - rect.y);
+        }
+        gestureScale = scale;
+      }
+    };
     surface.addEventListener("pointerdown", onPointerDown);
     surface.addEventListener("pointermove", onPointerMove);
     surface.addEventListener("pointerup", onPointerEnd);
@@ -709,6 +726,7 @@ export function MapStage(props: { store: PlannerStore }) {
     surface.addEventListener("click", onClickCapture, true);
     root.addEventListener("gesturestart", onGesture);
     root.addEventListener("gesturechange", onGesture);
+    root.addEventListener("gestureend", onGesture);
 
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -738,6 +756,7 @@ export function MapStage(props: { store: PlannerStore }) {
       surface.removeEventListener("click", onClickCapture, true);
       root.removeEventListener("gesturestart", onGesture);
       root.removeEventListener("gesturechange", onGesture);
+      root.removeEventListener("gestureend", onGesture);
       document.removeEventListener("keydown", onKey);
     };
   });
