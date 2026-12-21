@@ -18,12 +18,16 @@ import {
   type MapGeometry,
   type Size,
 } from "./layout.js";
+import { ExtraGlyph } from "./map-glyphs.js";
 import { MapToolbar } from "./map-toolbar.js";
 import {
   branchIds,
+  collectionIds,
   mapState,
   nodeName,
   relativePath,
+  spreadColumns,
+  SPREAD_MEMBER_LIMIT,
   visibleMap,
   type MapState,
   type VisibleCollection,
@@ -47,9 +51,15 @@ interface MapContext {
   /** The selection as drawn on the map: a page inside a collection is shown by its collection node. */
   focus: ReadonlySignal<string>;
   fold(id: string): void;
+  /** Spreads a collection into its member pages, or gathers it back into one stack. */
+  spread(id: string): void;
+  narrow: ReadonlySignal<boolean>;
 }
 
-/** One stacked card for a collection: a label and member count, never its member pages. */
+/**
+ * One map node for a collection. Gathered, it is a stacked card with a label and member count.
+ * Spread, it is a frame that holds one tile per member page, so the tree layout still places a single node.
+ */
 function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<VisibleCollection> }) {
   const { ctx, item } = props;
   const { store, map } = ctx;
@@ -62,6 +72,8 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
     const title = name.value === c.title ? c.title : name.value + "（" + c.title + "）";
     return title + "、コレクション、" + countText.value;
   });
+  const open = computed(() => item.value.open && count.value > 0);
+  const gathered = computed(() => !open.value);
   const holds = computed(() => ctx.focus.value === id && store.selectedId.value !== id);
   const chosen = computed(() => store.selectedId.value === id);
   const pressed = computed(() => (chosen.value ? "true" : "false"));
@@ -69,6 +81,7 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
   const className = computed(
     () =>
       "zwp-node zwp-node--collection" +
+      (open.value ? " zwp-node--spread" : "") +
       (chosen.value ? " zwp-node--chosen" : "") +
       (holds.value ? " zwp-node--holds" : "") +
       (placed.value?.stack ? " zwp-node--stack" : "") +
@@ -80,6 +93,17 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
     return p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" };
   });
   const title = computed(() => item.value.collection.title + "  " + countText.value);
+  const members = computed(() => (open.value ? item.value.collection.pages.slice(0, SPREAD_MEMBER_LIMIT) : []));
+  const rest = computed(() => (open.value ? Math.max(0, count.value - SPREAD_MEMBER_LIMIT) : 0));
+  const restText = computed(() => "ほか " + formatCount(rest.value) + " ページ");
+  const hasRest = computed(() => rest.value > 0);
+  const gridStyle = computed(() => ({
+    "--zwp-spread-columns": String(spreadColumns(count.value, map.orientation.value, ctx.narrow.value)),
+  }));
+  const hidePath = computed(() => !map.view.value.paths);
+  const hasMembers = computed(() => count.value > 0);
+  const expanded = computed(() => (open.value ? "true" : "false"));
+  const toggleLabel = computed(() => name.value + (open.value ? "のページをまとめる" : "の " + countText.value + "を展開"));
   return (
     <div class={className} data-node-id={id} data-node-kind="collection" style={style}>
       <span class="zwp-node__layer zwp-node__layer--back" aria-hidden="true" />
@@ -98,6 +122,60 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
           <span class="zwp-node__count">{countText}</span>
         </span>
       </button>
+      <Show when={open}>
+        {() => (
+          <div class="zwp-spread" style={gridStyle} role="group" aria-label={countText}>
+            <For each={members} by={(page) => page.id}>
+              {(page) => {
+                const memberId = page.value.id;
+                const active = computed(() => store.selectedId.value === memberId);
+                return (
+                  <button
+                    type="button"
+                    class={computed(() => "zwp-spread__page" + (active.value ? " zwp-spread__page--chosen" : ""))}
+                    data-member-id={memberId}
+                    title={computed(() => page.value.title + "  " + page.value.path)}
+                    aria-pressed={computed(() => (active.value ? "true" : "false"))}
+                    on:click={() => store.select(memberId)}
+                  >
+                    <span class="zwp-spread__label">{computed(() => nodeName(page.value, map.view.value.full))}</span>
+                    <span class="zwp-spread__path" hidden={hidePath}>
+                      {computed(() => relativePath(page.value.path, false))}
+                    </span>
+                  </button>
+                );
+              }}
+            </For>
+            <Show when={hasRest}>
+              {() => (
+                <button type="button" class="zwp-spread__page zwp-spread__rest" on:click={() => store.select(id)}>
+                  <span class="zwp-spread__label">{restText}</span>
+                  <span class="zwp-spread__path">一覧で見る</span>
+                </button>
+              )}
+            </Show>
+          </div>
+        )}
+      </Show>
+      <Show when={hasMembers}>
+        {() => (
+          <button
+            type="button"
+            class="zwp-node__toggle zwp-node__toggle--spread"
+            aria-expanded={expanded}
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            on:click={() => ctx.spread(id)}
+          >
+            <span class="zwp-node__toggle-icon" hidden={open}>
+              <ExtraGlyph name="spread" />
+            </span>
+            <span class="zwp-node__toggle-icon" hidden={gathered}>
+              <CollectionStackGlyph />
+            </span>
+          </button>
+        )}
+      </Show>
     </div>
   );
 }
@@ -237,7 +315,10 @@ function Minimap(props: {
               () =>
                 "zwp-minimap__node" +
                 (node.value.parentId === null ? " zwp-minimap__node--root" : "") +
-                (ctx.focus.value === node.value.id ? " zwp-minimap__node--chosen" : "") +
+                (ctx.focus.value === node.value.id &&
+                (ctx.store.selectedId.value === node.value.id || !ctx.map.spread.value.has(node.value.id))
+                  ? " zwp-minimap__node--chosen"
+                  : "") +
                 (ctx.store.collections.value.has(node.value.id) ? " zwp-minimap__node--collection" : ""),
             );
             return (
@@ -267,12 +348,13 @@ export function MapStage(props: { store: PlannerStore }) {
   const surfaceRef: { current: HTMLDivElement | null } = { current: null };
   const worldRef: { current: HTMLDivElement | null } = { current: null };
 
-  const visible = computed(() => visibleMap(store.project.value.root, map.closed.value));
+  const visible = computed(() => visibleMap(store.project.value.root, map.closed.value, map.spread.value));
   const entries = computed(() => visible.value.entries);
   const geometry = signal<MapGeometry | null>(null);
   const stage = signal<Size>({ w: 1, h: 1 });
   const narrow = signal(typeof window !== "undefined" && window.innerWidth <= NARROW_SCREEN);
   const fontEpoch = signal(0);
+  const spreadEpoch = signal(0);
   const camera = map.camera;
   // Effects read the camera and stage through these mirrors so writing them never re-triggers the effect.
   let cam = camera.value;
@@ -291,6 +373,7 @@ export function MapStage(props: { store: PlannerStore }) {
   let anchorId: string | null = null;
   // Set when the details panel leaves a docked mode: the canvas it uncovers keeps the current camera (R07).
   let undocking = false;
+  let spreadAnchor: string | null = null;
 
   const viewport = () => {
     const el = rootRef.current;
@@ -310,7 +393,13 @@ export function MapStage(props: { store: PlannerStore }) {
   const reveal = (id: string) => {
     const node = current?.nodes.get(id);
     if (!node) return;
-    const next = revealCamera(cam, node, viewport());
+    // A selected page inside a spread collection: reveal its tile, not the whole (often huge) frame.
+    const tile =
+      store.selectedId.value === id
+        ? null
+        : worldRef.current?.querySelector<HTMLElement>(`[data-member-id="${CSS.escape(store.selectedId.value)}"]`);
+    const target = tile ? { x: node.x + tile.offsetLeft, y: node.y + tile.offsetTop, w: tile.offsetWidth, h: tile.offsetHeight } : node;
+    const next = revealCamera(cam, target, viewport());
     if (next) setCamera(next);
   };
   const zoomBy = (factor: number, px?: number, py?: number) => {
@@ -357,7 +446,19 @@ export function MapStage(props: { store: PlannerStore }) {
     const firstClosed = ancestry.slice(0, -1).find((a) => closed.has(a));
     if (firstClosed) store.select(firstClosed);
   };
-  const ctx: MapContext = { store, map, geometry, hot, focus, fold };
+  const spread = (id: string) => {
+    const next = new Set(map.spread.value);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    anchorId = id;
+    spreadAnchor = id;
+    map.setSpread(next);
+  };
+  const allCollections = computed(() => collectionIds(store.project.value.root));
+  const anyGathered = computed(() => allCollections.value.some((id) => !map.spread.value.has(id)));
+  const noCollections = computed(() => allCollections.value.length === 0);
+  const spreadAll = (open: boolean) => map.setSpread(new Set(open ? allCollections.value : []));
+  const ctx: MapContext = { store, map, geometry, hot, focus, fold, spread, narrow };
 
   scope.effect(() => {
     map.ensure(store.activeFile.value);
@@ -406,6 +507,7 @@ export function MapStage(props: { store: PlannerStore }) {
     const isNarrow = narrow.value;
     const file = store.activeFile.value;
     void fontEpoch.value;
+    void spreadEpoch.value;
     void view;
     const world = worldRef.current;
     if (!world) return;
@@ -438,6 +540,20 @@ export function MapStage(props: { store: PlannerStore }) {
       pendingReveal = null;
       reveal(id);
     }
+  });
+
+  // Member tiles mount after the layout effect has measured, so a spread change is measured once more
+  // when the tiles are in the DOM; the toggled collection stays the camera anchor for that pass too.
+  scope.effect(() => {
+    void map.spread.value;
+    void map.orientation.value;
+    void narrow.value;
+    queueMicrotask(() => {
+      if (scope.abortSignal.aborted) return;
+      anchorId = spreadAnchor;
+      spreadAnchor = null;
+      spreadEpoch.value = spreadEpoch.value + 1;
+    });
   });
 
   scope.onActivate(() => {
@@ -618,7 +734,16 @@ export function MapStage(props: { store: PlannerStore }) {
           </For>
         </div>
       </div>
-      <MapToolbar store={store} map={map} anyClosed={anyClosed} noBranches={noBranches} onFoldAll={foldAll} />
+      <MapToolbar
+        store={store}
+        map={map}
+        anyClosed={anyClosed}
+        noBranches={noBranches}
+        onFoldAll={foldAll}
+        anyGathered={anyGathered}
+        noCollections={noCollections}
+        onSpreadAll={spreadAll}
+      />
       <Minimap ctx={ctx} camera={camera} stage={stage} onJump={(point) => setCamera(centerOn(cam, point, viewport()))} />
       <div class="zwp-map__float zwp-zoom" role="group" aria-label="拡大縮小">
         <button type="button" class="zwp-icon-button" title="縮小" aria-label="縮小" on:click={() => zoomBy(1 / 1.2)}>

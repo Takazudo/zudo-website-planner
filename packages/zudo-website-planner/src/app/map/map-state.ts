@@ -105,7 +105,10 @@ export interface VisiblePage {
   open: boolean;
 }
 
-/** A collection drawn as one stacked node; its member pages are never laid out on the map. */
+/**
+ * A collection drawn as one map node: a stacked card, or, when spread, one frame that holds a
+ * tile per member page. Either way the layout sees a single node.
+ */
 export interface VisibleCollection {
   kind: "collection";
   id: string;
@@ -113,13 +116,41 @@ export interface VisibleCollection {
   parentId: string;
   depth: number;
   branch: false;
-  open: false;
+  /** Spread: the member pages are shown as tiles inside the node. */
+  open: boolean;
+}
+
+/** Member tiles one spread collection mounts; the rest are reached through the collection's list. */
+export const SPREAD_MEMBER_LIMIT = 200;
+
+/** Tile columns of a spread collection: wide in the horizontal tree, narrow in the indented columns. */
+export function spreadColumns(count: number, orientation: Orientation, narrow: boolean): number {
+  const shown = Math.min(count, SPREAD_MEMBER_LIMIT + 1);
+  if (orientation === "vertical") return Math.max(1, Math.min(narrow ? 2 : 3, shown));
+  return Math.max(1, Math.min(8, Math.ceil(Math.sqrt(shown / 2))));
+}
+
+/** Ids of every collection in the project, folded branches included. */
+export function collectionIds(root: PlannerNode): string[] {
+  const out: string[] = [];
+  const visit = (node: PlannerNode) => {
+    node.children?.forEach(visit);
+    node.collections?.forEach((collection) => out.push(collection.id));
+  };
+  visit(root);
+  return out;
 }
 
 export type VisibleEntry = VisiblePage | VisibleCollection;
 
+const NONE: ReadonlySet<string> = new Set();
+
 /** Nodes shown on the map for a fold state, in pre-order, and the matching layout tree. Collections follow a page's child pages. */
-export function visibleMap(root: PlannerNode, closed: ReadonlySet<string>): { entries: VisibleEntry[]; tree: LayoutTree } {
+export function visibleMap(
+  root: PlannerNode,
+  closed: ReadonlySet<string>,
+  spread: ReadonlySet<string> = NONE,
+): { entries: VisibleEntry[]; tree: LayoutTree } {
   const entries: VisibleEntry[] = [];
   const visit = (node: PlannerNode, parentId: string | null, depth: number): LayoutTree => {
     const branch = hasKids(node);
@@ -128,7 +159,15 @@ export function visibleMap(root: PlannerNode, closed: ReadonlySet<string>): { en
     if (!open) return { id: node.id, children: [] };
     const children = (node.children ?? []).map((child) => visit(child, node.id, depth + 1));
     for (const collection of node.collections ?? []) {
-      entries.push({ kind: "collection", id: collection.id, collection, parentId: node.id, depth: depth + 1, branch: false, open: false });
+      entries.push({
+        kind: "collection",
+        id: collection.id,
+        collection,
+        parentId: node.id,
+        depth: depth + 1,
+        branch: false,
+        open: spread.has(collection.id),
+      });
       children.push({ id: collection.id, children: [] });
     }
     return { id: node.id, children };
@@ -142,6 +181,9 @@ export interface MapState {
   orientation: Signal<Orientation>;
   /** Map folds for the active project; independent of the tree. */
   closed: ReadonlySignal<ReadonlySet<string>>;
+  /** Collections whose member pages are spread on the map; separate from the folds, so fold-all never touches it. */
+  spread: ReadonlySignal<ReadonlySet<string>>;
+  setSpread(spread: ReadonlySet<string>): void;
   /** Pan and zoom. Changes only through map interaction, explicit fit and stage resizes while auto-fitting. */
   camera: Signal<Camera>;
   /** True until the user pans or zooms; the view then refits after layout and window size changes. */
@@ -166,6 +208,8 @@ export function mapState(store: PlannerStore): MapState {
     const file = store.activeFile.value;
     return closedByFile.value.get(file) ?? initialFor(file);
   });
+  const spreadByFile = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
+  const spread = computed(() => spreadByFile.value.get(store.activeFile.value) ?? NONE);
   // Fold state is remembered per project while the tab is open.
   const initial = new Map<string, ReadonlySet<string>>();
   function initialFor(file: string): ReadonlySet<string> {
@@ -181,6 +225,12 @@ export function mapState(store: PlannerStore): MapState {
     view,
     orientation,
     closed,
+    spread,
+    setSpread(next) {
+      const map = new Map(spreadByFile.value);
+      map.set(store.activeFile.value, next);
+      spreadByFile.value = map;
+    },
     camera: signal<Camera>({ x: 0, y: 0, scale: 1 }),
     autoFit: true,
     setView(patch) {

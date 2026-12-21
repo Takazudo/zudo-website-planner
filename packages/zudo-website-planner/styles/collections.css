@@ -89,6 +89,128 @@
   .zwp-node--holds :is(.zwp-node__icon, .zwp-node__count) {
     color: var(--zwp-color-accent-strong);
   }
+  /* Spread: the stack opens into a dashed frame with one tile per member page. */
+  .zwp-map__world .zwp-node.zwp-node--spread {
+    width: max-content;
+    max-width: none;
+    padding: 5px;
+    border: 1.4px dashed var(--zwp-color-edge);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--zwp-color-soft) 60%, transparent);
+  }
+  .zwp-node--spread .zwp-node__layer {
+    display: none;
+  }
+  .zwp-node--spread .zwp-node__card,
+  .zwp-node--spread .zwp-node__card:hover {
+    align-items: center;
+    width: auto;
+    min-height: 0;
+    padding: 6px 12px 6px 9px;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+  .zwp-node--spread .zwp-node__count {
+    display: inline;
+    margin: 0 0 0 8px;
+  }
+  .zwp-node--spread .zwp-node__label {
+    display: inline;
+  }
+  .zwp-map__world .zwp-node.zwp-node--spread:is(.zwp-node--chosen, .zwp-node--holds) {
+    border-color: var(--zwp-color-accent);
+  }
+  .zwp-node--spread.zwp-node--holds .zwp-node__card {
+    color: var(--zwp-color-accent-strong);
+  }
+  .zwp-spread {
+    display: grid;
+    grid-template-columns: repeat(var(--zwp-spread-columns, 4), 172px);
+    gap: 7px;
+    padding: 5px;
+  }
+  .zwp-spread__page {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    padding: 7px 10px 8px;
+    border: 1.2px solid var(--zwp-color-border);
+    border-radius: 8px;
+    background: var(--zwp-color-surface);
+    text-align: left;
+  }
+  .zwp-spread__page:hover {
+    border-color: var(--zwp-color-edge);
+    background: var(--zwp-color-surface);
+  }
+  .zwp-spread__label,
+  .zwp-spread__path {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zwp-spread__label {
+    font-size: var(--zwp-text-sm);
+    font-weight: 650;
+    line-height: 1.4;
+  }
+  .zwp-spread__path {
+    margin-top: 2px;
+    color: var(--zwp-color-muted);
+    font: 11px/1.25 var(--zwp-font-mono);
+  }
+  .zwp-spread__path[hidden] {
+    display: none;
+  }
+  .zwp-spread__page--chosen,
+  .zwp-spread__page--chosen:hover {
+    border-color: var(--zwp-node-chosen-border);
+    background: var(--zwp-color-accent);
+    color: var(--zwp-color-accent-fg);
+    box-shadow: var(--zwp-node-chosen-shadow);
+  }
+  .zwp-spread__page--chosen .zwp-spread__path {
+    color: var(--zwp-color-accent-fg);
+  }
+  .zwp-spread__rest {
+    border-style: dashed;
+    background: none;
+    color: var(--zwp-color-muted);
+  }
+  /* The spread toggle is a rounded square so it never reads as a page's fold button. */
+  .zwp-node__toggle--spread {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .zwp-node__toggle--spread .zwp-glyph-svg {
+    --zwp-glyph-stroke: 2;
+    width: 14px;
+    height: 14px;
+  }
+  .zwp-node--spread .zwp-node__toggle--spread {
+    top: 22px;
+  }
+  .zwp-map-settings__spread {
+    display: grid;
+    gap: var(--zwp-hsp-xs);
+    margin-top: var(--zwp-hsp-sm);
+  }
+  .zwp-map-settings__spread[hidden] {
+    display: none;
+  }
+  .zwp-map-settings__spread strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-map-settings__spread strong .zwp-glyph-svg {
+    width: 15px;
+    height: 15px;
+  }
   .zwp-map__link--group {
     stroke-dasharray: 5 4;
   }
