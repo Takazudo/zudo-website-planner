@@ -121,12 +121,13 @@ jobs:
           }
           publish @takazudo/zudo-website-planner "takazudo-zudo-website-planner-$VERSION.tgz"
           publish @takazudo/create-zudo-website-planner "takazudo-create-zudo-website-planner-$VERSION.tgz"
+      # The registry can take minutes to list a new version after publish succeeds.
       - name: Confirm both versions on the registry
         env:
           VERSION: ${{ inputs.version }}
         run: |
           for name in @takazudo/zudo-website-planner @takazudo/create-zudo-website-planner; do
-            for i in 1 2 3 4 5 6; do
+            for i in $(seq 18); do
               got="$(npm view "$name@$VERSION" version 2>/dev/null || true)"
               [ "$got" = "$VERSION" ] && { echo "$name@$VERSION OK"; continue 2; }
               sleep 10
