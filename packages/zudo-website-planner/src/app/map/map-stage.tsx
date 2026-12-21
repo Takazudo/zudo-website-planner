@@ -515,7 +515,7 @@ export function MapStage(props: { store: PlannerStore }) {
     for (const el of world.querySelectorAll<HTMLElement>("[data-node-id]")) {
       sizes.set(el.dataset.nodeId!, { w: el.offsetWidth, h: el.offsetHeight });
     }
-    const next = computeLayout(tree, sizes, { orientation, narrow: isNarrow });
+    const next = computeLayout(tree, sizes, { orientation, narrow: isNarrow, wide: map.spread.value });
     const previous = current;
     const reset = file !== lastFile || orientation !== lastOrientation;
     lastFile = file;
