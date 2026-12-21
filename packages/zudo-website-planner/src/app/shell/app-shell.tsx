@@ -3,7 +3,8 @@ import { DataControls } from "../data/data-controls.js";
 import { DetailsHost } from "../details/details-host.js";
 import { SettingsButton } from "../editor/settings-dialog.js";
 import { MapStage } from "../map/map-stage.js";
-import { persistTheme, type PlannerStore } from "../state/store.js";
+import { deviceTheme, type PlannerStore } from "../state/store.js";
+import { ThemeMenu } from "./theme-menu.js";
 import { TreePanel } from "../tree/tree-panel.js";
 import { Glyph } from "../ui/glyph.js";
 import { AboutButton } from "./about-dialog.js";
@@ -94,37 +95,20 @@ function ModeSwitch(props: { store: PlannerStore }) {
   );
 }
 
-function ThemeToggle(props: { store: PlannerStore }) {
-  const { store } = props;
-  const label = computed(() => (store.theme.value === "dark" ? "ライトモード" : "ダークモード"));
-  const isDark = computed(() => store.theme.value === "dark");
-  const isLight = computed(() => store.theme.value !== "dark");
-  return (
-    <button
-      type="button"
-      class="zwp-icon-button"
-      aria-label={label}
-      title={label}
-      on:click={() => {
-        store.theme.value = store.theme.value === "dark" ? "light" : "dark";
-        persistTheme(store.theme.value);
-      }}
-    >
-      <span class="zwp-theme-icon" hidden={isDark}>
-        <Glyph store={store} name="moon" />
-      </span>
-      <span class="zwp-theme-icon" hidden={isLight}>
-        <Glyph store={store} name="sun" />
-      </span>
-    </button>
-  );
-}
-
 export function AppShell(props: { store: PlannerStore }) {
   const { store } = props;
   const scope = getScope();
   scope.effect(() => {
     document.documentElement.dataset.theme = store.theme.value;
+  });
+  scope.onActivate(() => {
+    const query = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => {
+      store.systemTheme.value = deviceTheme();
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   });
   scope.effect(() => {
     document.title = store.project.value.name + " · zudo-website-planner";
@@ -190,7 +174,7 @@ export function AppShell(props: { store: PlannerStore }) {
             </>
           }
         />
-        <ThemeToggle store={store} />
+        <ThemeMenu store={store} />
         <AboutButton store={store} />
         <i class="zwp-sep" />
         <button
