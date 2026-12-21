@@ -1,6 +1,6 @@
 {
   "name": "@takazudo/create-zudo-website-planner",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Creates a zudo-website-planner project: a ZFB sitemap planner that AI coding agents can author.",
   "license": "MIT",
   "type": "module",

@@ -1,0 +1,11 @@
+---
+title: v0.1.1
+description: ランタイムのピア依存を ZFB 10.0.1 系に固定し、npm 11 向けに Release ワークフローを修正しました。
+sidebar_position: 2
+---
+
+2026-12-20 に [`@takazudo/zudo-website-planner@0.1.1`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.1.1) と [`@takazudo/create-zudo-website-planner@0.1.1`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.1.1) をコミット `d9e58e5` から `Release` ワークフローで公開しました（[GitHub リリース v0.1.1](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.1)）。
+
+- `Release` ワークフローは tarball を `./release-pack/…` から公開し、npm 11 が GitHub の `owner/repo` 短縮形として解釈しないようにします（[#37](https://github.com/Takazudo/zudo-website-planner/pull/37)）。
+- プランナー、デモ、イニシャライザーは `@takazudo/zfb` と `@takazudo/zfb-runtime` を `10.0.1` に固定します。公開ランタイムの `@takazudo/zfb` ピア依存はちょうど `10.0.1` になります。既存プロジェクトは `@takazudo/zudo-website-planner@0.1.1` に合わせてその ZFB を入れてください。
+- `apps/docs` のドキュメントサイトは `@takazudo/zudo-doc@19.1.0` と ZFB 10.0.1 系を使います（[#27](https://github.com/Takazudo/zudo-website-planner/issues/27)）。

@@ -1,0 +1,11 @@
+---
+title: v0.1.1
+description: Pins the ZFB 10.0.1 family as the runtime peer and fixes the Release workflow for npm 11.
+sidebar_position: 2
+---
+
+Published on 2026-12-20: [`@takazudo/zudo-website-planner@0.1.1`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.1.1) and [`@takazudo/create-zudo-website-planner@0.1.1`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.1.1), from commit `d9e58e5` through the `Release` workflow ([GitHub release v0.1.1](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.1)).
+
+- The `Release` workflow now publishes tarballs from `./release-pack/…` so npm 11 treats them as local files rather than a GitHub `owner/repo` shorthand ([#37](https://github.com/Takazudo/zudo-website-planner/pull/37)).
+- The planner, demo and initializer now pin `@takazudo/zfb` and `@takazudo/zfb-runtime` at `10.0.1`. The published runtime package's peer dependency on `@takazudo/zfb` moves to exactly `10.0.1`. Existing projects should install that ZFB version with `@takazudo/zudo-website-planner@0.1.1`.
+- The documentation site in `apps/docs` now uses `@takazudo/zudo-doc@19.1.0` and the ZFB 10.0.1 family ([#27](https://github.com/Takazudo/zudo-website-planner/issues/27)).
