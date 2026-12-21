@@ -36,6 +36,7 @@ export const UI_ICON_IDS = [
   "code",
   "moon",
   "sun",
+  "monitor",
   "panel-left",
   "panel-right",
   "window",

@@ -36,6 +36,8 @@ export interface SaveState {
 }
 
 export type Theme = "light" | "dark";
+/** The user's choice; "system" follows the device's prefers-color-scheme. */
+export type ThemePreference = Theme | "system";
 
 /** Details panel placement. Only docked modes reserve layout space. */
 export type DockMode = "right" | "bottom" | "float" | "minimized";
@@ -84,7 +86,11 @@ export interface PlannerStore {
   viewMode: Signal<ViewMode>;
   /** True when content editing controls may be shown and used. */
   canEdit: ReadonlySignal<boolean>;
-  theme: Signal<Theme>;
+  themePreference: Signal<ThemePreference>;
+  /** The device's current color scheme, kept in sync by the shell. */
+  systemTheme: Signal<Theme>;
+  /** The effective appearance: the preference resolved against the device. */
+  theme: ReadonlySignal<Theme>;
 
   leftOpen: Signal<boolean>;
   /** Details panel visibility. */
@@ -131,9 +137,12 @@ export interface StoreInit {
 const THEME_KEY = "theme";
 const SELECTION_KEY = "selection";
 
-function preferredTheme(): Theme {
+function storedThemePreference(): ThemePreference {
   const stored = readStored(THEME_KEY);
-  if (stored === "light" || stored === "dark") return stored;
+  return stored === "light" || stored === "dark" ? stored : "system";
+}
+
+export function deviceTheme(): Theme {
   return globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
@@ -162,7 +171,9 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   );
   const viewMode = signal<ViewMode>(initialViewMode(init.config, init.environment));
   const canEdit = computed(() => init.config.allowEdit && viewMode.value === "edit");
-  const theme = signal<Theme>(preferredTheme());
+  const themePreference = signal<ThemePreference>(storedThemePreference());
+  const systemTheme = signal<Theme>(deviceTheme());
+  const theme = computed<Theme>(() => (themePreference.value === "system" ? systemTheme.value : themePreference.value));
   const drafts = signal<ReadonlyMap<string, string>>(new Map());
   const rebases = signal(0);
   const changes = computed(() => createChangeSet(record.value.baseline, record.value.current));
@@ -188,6 +199,8 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
     selectedId,
     viewMode,
     canEdit,
+    themePreference,
+    systemTheme,
     theme,
     leftOpen: signal(true),
     rightOpen: signal(true),
@@ -274,6 +287,6 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   return store;
 }
 
-export function persistTheme(theme: Theme): void {
-  writeStored(THEME_KEY, theme);
+export function persistThemePreference(preference: ThemePreference): void {
+  writeStored(THEME_KEY, preference);
 }
