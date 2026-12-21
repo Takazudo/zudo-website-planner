@@ -187,6 +187,8 @@
   .zwp-map__float,
   .zwp-map-settings {
     position: absolute;
+    /* A pinch that starts on a control must not zoom the page; nothing inside these floats scrolls. */
+    touch-action: pan-x pan-y;
     z-index: 2;
     padding: 5px;
     border: 1px solid var(--zwp-color-line);

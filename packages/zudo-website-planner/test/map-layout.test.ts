@@ -5,6 +5,7 @@ import {
   computeLayout,
   fitCamera,
   minimapViewport,
+  pinchCamera,
   revealCamera,
   viewportFor,
   zoomCamera,
@@ -162,6 +163,42 @@ describe("camera", () => {
     expect((500 - next.x) / next.scale).toBeCloseTo((500 - cam.x) / cam.scale);
     expect(zoomCamera(cam, 99, 0, 0).scale).toBe(2.5);
     expect(zoomCamera(cam, 0.001, 0, 0).scale).toBe(0.1);
+  });
+
+  it("pinches around the finger midpoint and pans with it", () => {
+    const cam = { x: 40, y: -20, scale: 0.8 };
+    const world = (c: typeof cam, px: number, py: number) => ({ x: (px - c.x) / c.scale, y: (py - c.y) / c.scale });
+    const zoomed = pinchCamera(cam, { x: 300, y: 200, distance: 100 }, { x: 300, y: 200, distance: 150 });
+    expect(zoomed.scale).toBeCloseTo(1.2);
+    expect(world(zoomed, 300, 200).x).toBeCloseTo(world(cam, 300, 200).x);
+    expect(world(zoomed, 300, 200).y).toBeCloseTo(world(cam, 300, 200).y);
+    const moved = pinchCamera(cam, { x: 300, y: 200, distance: 100 }, { x: 340, y: 170, distance: 50 });
+    expect(moved.scale).toBeCloseTo(0.4);
+    expect(world(moved, 340, 170).x).toBeCloseTo(world(cam, 300, 200).x);
+    expect(world(moved, 340, 170).y).toBeCloseTo(world(cam, 300, 200).y);
+    const panned = pinchCamera(cam, { x: 300, y: 200, distance: 100 }, { x: 310, y: 230, distance: 100 });
+    expect(panned).toEqual({ x: 50, y: 10, scale: 0.8 });
+  });
+
+  it("keeps a pinch within the zoom limits", () => {
+    expect(pinchCamera({ x: 0, y: 0, scale: 2 }, { x: 0, y: 0, distance: 10 }, { x: 0, y: 0, distance: 100 }).scale).toBe(2.5);
+    expect(pinchCamera({ x: 0, y: 0, scale: 0.2 }, { x: 0, y: 0, distance: 100 }, { x: 0, y: 0, distance: 10 }).scale).toBe(0.1);
+    // An auto-fitted camera below the minimum is not forced up by a pinch out that stays below it.
+    expect(pinchCamera({ x: 0, y: 0, scale: 0.05 }, { x: 0, y: 0, distance: 100 }, { x: 0, y: 0, distance: 120 }).scale).toBeCloseTo(0.06);
+    expect(pinchCamera({ x: 0, y: 0, scale: 0.05 }, { x: 0, y: 0, distance: 100 }, { x: 0, y: 0, distance: 50 }).scale).toBe(0.05);
+  });
+
+  it("ignores a degenerate pinch distance", () => {
+    const cam = { x: 10, y: 20, scale: 1 };
+    for (const [a, b] of [
+      [0, 50],
+      [50, 0],
+      [Number.NaN, 50],
+      [50, Number.POSITIVE_INFINITY],
+    ]) {
+      const next = pinchCamera(cam, { x: 100, y: 100, distance: a }, { x: 105, y: 100, distance: b });
+      expect(next).toEqual({ x: 15, y: 20, scale: 1 });
+    }
   });
 
   it("reveals only offscreen nodes", () => {

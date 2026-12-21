@@ -306,6 +306,24 @@ export function zoomCamera(camera: Camera, scale: number, px: number, py: number
   return { x: px - ((px - camera.x) * next) / camera.scale, y: py - ((py - camera.y) * next) / camera.scale, scale: next };
 }
 
+/** Two-finger state: the midpoint of the fingers in stage coordinates and the distance between them. */
+export interface PinchPoint {
+  x: number;
+  y: number;
+  distance: number;
+}
+
+/**
+ * One pinch step: scales by the change in finger distance around the previous midpoint, then follows the
+ * midpoint, so the world point under the fingers stays under them and a two-finger drag also pans.
+ */
+export function pinchCamera(camera: Camera, previous: PinchPoint, next: PinchPoint): Camera {
+  const ratio = next.distance / previous.distance;
+  const scale = Number.isFinite(ratio) && ratio > 0 ? camera.scale * ratio : camera.scale;
+  const zoomed = zoomCamera(camera, scale, previous.x, previous.y);
+  return { scale: zoomed.scale, x: zoomed.x + next.x - previous.x, y: zoomed.y + next.y - previous.y };
+}
+
 /** Moves the camera to show a node only when it is outside the uncovered viewport. */
 export function revealCamera(camera: Camera, node: Pick<PlacedNode, "x" | "y" | "w" | "h">, view: Viewport): Camera | null {
   const x = node.x * camera.scale + camera.x;

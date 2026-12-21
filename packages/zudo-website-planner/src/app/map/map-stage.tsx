@@ -10,12 +10,14 @@ import {
   computeLayout,
   fitCamera,
   minimapViewport,
+  pinchCamera,
   revealCamera,
   stageResizeAction,
   viewportFor,
   zoomCamera,
   type Camera,
   type MapGeometry,
+  type PinchPoint,
   type Size,
 } from "./layout.js";
 import { ExtraGlyph } from "./map-glyphs.js";
@@ -588,10 +590,14 @@ export function MapStage(props: { store: PlannerStore }) {
     });
     observer.observe(root);
 
+    // Set while a Safari gesture (trackpad or touch pinch) is in progress.
+    let gestureScale: number | null = null;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 20 : event.deltaMode === 2 ? 400 : 1;
       if (event.ctrlKey || event.metaKey) {
+        // The same trackpad pinch may also arrive as Safari gesture events, which zoom on their own.
+        if (gestureScale !== null) return;
         const rect = surface.getBoundingClientRect();
         const delta = Math.max(-200, Math.min(200, event.deltaY * unit));
         // Trackpad pinches arrive as small ctrl+wheel deltas; mouse wheels as large steps.
@@ -605,31 +611,91 @@ export function MapStage(props: { store: PlannerStore }) {
     };
     surface.addEventListener("wheel", onWheel, { passive: false });
 
-    // Drag to pan. A drag that starts on a node does not select it.
+    // Drag to pan with one pointer, pinch to zoom with two. A gesture that starts on a node does not select it.
+    const pointers = new Map<number, { x: number; y: number }>();
     let drag: { id: number; x: number; y: number; cx: number; cy: number; moved: boolean } | null = null;
+    let pinch: PinchPoint | null = null;
+    let gestured = false;
     let suppressClick = false;
+    const pinchPoint = (): PinchPoint => {
+      const rect = surface.getBoundingClientRect();
+      const [a, b] = [...pointers.values()];
+      return { x: (a.x + b.x) / 2 - rect.x, y: (a.y + b.y) / 2 - rect.y, distance: Math.hypot(a.x - b.x, a.y - b.y) };
+    };
+    const capture = (id: number) => {
+      try {
+        surface.setPointerCapture(id);
+      } catch {
+        // The pointer is already gone; its pointerup or pointercancel ends it.
+      }
+    };
+    const startDrag = (id: number, moved: boolean) => {
+      const p = pointers.get(id)!;
+      drag = { id, x: p.x, y: p.y, cx: cam.x, cy: cam.y, moved };
+    };
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || (event.target as Element).closest(".zwp-node__toggle")) return;
-      const c = cam;
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cx: c.x, cy: c.y, moved: false };
+      if (event.isPrimary || pointers.has(event.pointerId)) {
+        // A primary pointer means no other is down: drop entries whose pointerup never reached the surface.
+        pointers.clear();
+        drag = null;
+        pinch = null;
+        gestured = false;
+      }
+      // After a gesture browsers often send no click, so the flag would swallow the next real tap.
+      if (pointers.size === 0) suppressClick = false;
+      if (pointers.size >= 2) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (pointers.size === 0 && (event.target as Element).closest(".zwp-node__toggle")) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 1) {
+        startDrag(event.pointerId, false);
+        return;
+      }
+      drag = null;
+      gestured = true;
+      for (const id of pointers.keys()) capture(id);
+      pinch = pinchPoint();
+      surface.classList.add("zwp-map__surface--dragging");
     };
     const onPointerMove = (event: PointerEvent) => {
+      const p = pointers.get(event.pointerId);
+      if (!p) return;
+      p.x = event.clientX;
+      p.y = event.clientY;
+      if (pinch) {
+        const next = pinchPoint();
+        setCamera(pinchCamera(cam, pinch, next));
+        pinch = next;
+        return;
+      }
       if (!drag || event.pointerId !== drag.id) return;
-      const dx = event.clientX - drag.x;
-      const dy = event.clientY - drag.y;
+      const dx = p.x - drag.x;
+      const dy = p.y - drag.y;
       if (!drag.moved) {
         if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
         drag.moved = true;
-        surface.setPointerCapture(event.pointerId);
+        gestured = true;
+        capture(event.pointerId);
         surface.classList.add("zwp-map__surface--dragging");
       }
       setCamera({ ...cam, x: drag.cx + dx, y: drag.cy + dy });
     };
     const onPointerEnd = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.id) return;
-      if (drag.moved) suppressClick = true;
+      if (!pointers.delete(event.pointerId)) return;
+      pinch = null;
+      if (pointers.size === 1) {
+        // One finger of a pinch lifted: keep panning with the other from where it is now.
+        if (!drag) startDrag(pointers.keys().next().value!, true);
+        return;
+      }
+      if (pointers.size > 0) return;
+      if (gestured) suppressClick = true;
+      gestured = false;
       drag = null;
       surface.classList.remove("zwp-map__surface--dragging");
+    };
+    const onLostCapture = (event: PointerEvent) => {
+      if (event.target === surface) onPointerEnd(event);
     };
     const onClickCapture = (event: MouseEvent) => {
       if (!suppressClick) return;
@@ -637,11 +703,30 @@ export function MapStage(props: { store: PlannerStore }) {
       event.stopPropagation();
       event.preventDefault();
     };
+    // Safari's non-standard GestureEvent: on iOS it would zoom the whole page, and on a Mac or iPad trackpad it
+    // is the only pinch signal. Touch pinches on the surface are handled above; any other pinch zooms here.
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      const { scale, clientX, clientY } = event as Event & { scale: number; clientX: number; clientY: number };
+      if (event.type === "gestureend") gestureScale = null;
+      else if (event.type === "gesturestart") gestureScale = scale;
+      else if (gestureScale !== null && scale > 0 && gestureScale > 0) {
+        if (pointers.size === 0) {
+          const rect = surface.getBoundingClientRect();
+          zoomBy(scale / gestureScale, clientX - rect.x, clientY - rect.y);
+        }
+        gestureScale = scale;
+      }
+    };
     surface.addEventListener("pointerdown", onPointerDown);
     surface.addEventListener("pointermove", onPointerMove);
     surface.addEventListener("pointerup", onPointerEnd);
     surface.addEventListener("pointercancel", onPointerEnd);
+    surface.addEventListener("lostpointercapture", onLostCapture);
     surface.addEventListener("click", onClickCapture, true);
+    root.addEventListener("gesturestart", onGesture);
+    root.addEventListener("gesturechange", onGesture);
+    root.addEventListener("gestureend", onGesture);
 
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -667,7 +752,11 @@ export function MapStage(props: { store: PlannerStore }) {
       surface.removeEventListener("pointermove", onPointerMove);
       surface.removeEventListener("pointerup", onPointerEnd);
       surface.removeEventListener("pointercancel", onPointerEnd);
+      surface.removeEventListener("lostpointercapture", onLostCapture);
       surface.removeEventListener("click", onClickCapture, true);
+      root.removeEventListener("gesturestart", onGesture);
+      root.removeEventListener("gesturechange", onGesture);
+      root.removeEventListener("gestureend", onGesture);
       document.removeEventListener("keydown", onKey);
     };
   });
@@ -704,7 +793,7 @@ export function MapStage(props: { store: PlannerStore }) {
         ref={surfaceRef}
         tabindex={0}
         style={surfaceStyle}
-        aria-label="サイトマップ。ドラッグ、ホイール、矢印キーで移動。Ctrl+ホイールで拡大縮小"
+        aria-label="サイトマップ。ドラッグ、ホイール、矢印キーで移動。Ctrl+ホイール、ピンチで拡大縮小"
       >
         <div class={worldClass} ref={worldRef} style={worldStyle} data-zwp-camera={cameraAttr}>
           <svg class="zwp-map__links" width={computed(() => svgSize.value.w)} height={computed(() => svgSize.value.h)} aria-hidden="true">
