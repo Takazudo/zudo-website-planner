@@ -438,4 +438,46 @@
     width: 15px;
     height: 15px;
   }
+
+  .zwp-details-modal.zwp-theme-dialog {
+    width: min(400px, 92vw);
+  }
+  .zwp-theme-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zwp-theme-menu__choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--zwp-color-soft);
+  }
+  .zwp-details-modal .zwp-theme-menu__choice {
+    min-width: 0;
+    min-height: 40px;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-details-modal .zwp-theme-menu__choice:hover {
+    background: transparent;
+    color: var(--zwp-color-fg);
+  }
+  .zwp-details-modal .zwp-theme-menu__choice[aria-checked="true"] {
+    background: var(--zwp-color-surface);
+    color: var(--zwp-color-fg);
+    box-shadow: var(--zwp-shadow-pressed);
+    font-weight: 650;
+  }
+  .zwp-theme-menu__choice .zwp-glyph-svg {
+    width: 16px;
+    height: 16px;
+  }
+  .zwp-theme-menu__helper {
+    margin: 0;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
 }
