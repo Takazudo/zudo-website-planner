@@ -1,0 +1,20 @@
+{
+  "exclude": [
+    "node_modules/**",
+    "dist/**",
+    "**/dist/**",
+    "out/**",
+    ".zfb-build/**",
+    "public-dist/**",
+    "apps/docs/dist/**",
+    "apps/docs/public/**",
+    "apps/demo/dist/**",
+    "apps/demo/public-dist/**",
+    "apps/demo/snapshot/**",
+    "playwright-report/**",
+    "test-results/**"
+  ],
+  "addEmptyLinesInBlockJsx": {
+    "blockComponents": ["Note", "Tip", "Warning", "Details", "Tabs", "TabItem", "CategoryNav"]
+  }
+}

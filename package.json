@@ -18,8 +18,8 @@
     "test:e2e": "npm run build:package && playwright test",
     "test:packed-init": "node scripts/test-packed-init.mjs",
     "typecheck": "npm run typecheck -w @takazudo/zudo-website-planner && tsc -p tests/e2e/tsconfig.json",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "prettier --write . && mdx-formatter --write --config .mdx-formatter.json \"**/*.md\" \"**/*.mdx\"",
+    "format:check": "prettier --check . && mdx-formatter --check --config .mdx-formatter.json \"**/*.md\" \"**/*.mdx\"",
     "build:public": "npm run build && node scripts/prepare-public.mjs",
     "check:docs-examples": "node scripts/check-docs-examples.mjs",
     "docs:dev": "npm --prefix apps/docs run dev",
@@ -29,8 +29,13 @@
     "demo:snapshot:check": "npm run build:package && node scripts/demo-snapshot/generate.mjs --check"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.1",
+    "@takazudo/mdx-formatter": "1.3.2",
     "@takazudo/zfb": "10.0.1",
     "prettier": "3.10.3"
+  },
+  "overrides": {
+    "glob": "15.0.9",
+    "minimatch": "11.0.20"
   }
 }

@@ -22,7 +22,7 @@ npm run test:packed-init
 
 ## 整形
 
-Prettier 3 を `printWidth: 140` で使っています（`.prettierrc.json`）。`npm run format` はファイルを修正し、`npm run format:check` は差分が 1 つでもあれば失敗します。`.prettierignore` は、ビルドの出力、テストのフィクスチャ、プランナーのサンプルデータ（`**/planner/*.json`）、ドキュメントのコンテンツを除外しています。
+Markdown 以外のソースは Prettier 3 を `printWidth: 140` で整形します（`.prettierrc.json`）。`.md` と `.mdx` は `@takazudo/mdx-formatter` 1.3.2 が整形します（`.mdx-formatter.json`）。`npm run format` は両方を書き込み、`npm run format:check` は差分が 1 つでもあれば失敗します。`.prettierignore` は、ビルドの出力、テストのフィクスチャ、プランナーのサンプルデータ（`**/planner/*.json`）、Prettier から見たドキュメントのコンテンツ、およびすべての Markdown を除外し、2 つの整形ツールが重ならないようにしています。
 
 ## 型チェック
 

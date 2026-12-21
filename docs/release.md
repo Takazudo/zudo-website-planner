@@ -62,6 +62,7 @@ npm は、レジストリにまだ存在しないパッケージに trusted publ
    ```
 
    ワークフローは次の順に進みます。
+
    - `verify`: 入力が両パッケージの `version` と `RUNTIME_VERSION` に一致し、`main` が起動時のコミットのままであることを確かめ、検証一式を実行して tarball を作ります。
    - `publish`: OIDC で本体、初期化パッケージの順に tarball を公開します。このジョブでは依存のインストールもライフサイクルスクリプトも実行しません。npm に既にあるバージョンは飛ばすので、途中で失敗しても同じバージョンで再実行できます。
    - `github-release`: `v<version>` のタグと GitHub Release を作ります。

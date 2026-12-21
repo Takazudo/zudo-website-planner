@@ -41,7 +41,7 @@ npm run dev
 | `npm test` | 両パッケージの Vitest の単体テスト |
 | `npm run test:e2e` | `build:package` の後、Playwright のテストスイート |
 | `npm run test:packed-init` | 両パッケージをパックし、一時的なプロジェクトでイニシャライザーを実行 |
-| `npm run format` / `npm run format:check` | リポジトリ全体に対する Prettier の書き込み / チェック |
+| `npm run format` / `npm run format:check` | Markdown 以外は Prettier、`.md` / `.mdx` は `@takazudo/mdx-formatter` の書き込み / チェック |
 | `npm run demo:snapshot:crawl` | 本番の Takazudo Modular サイトを巡回し、`apps/demo/snapshot/inventory.json` を更新（ネットワークを使用） |
 | `npm run demo:snapshot` | `build:package` の後、inventory からデモのプロジェクトと `apps/demo/snapshot/coverage.md` を生成し直す |
 | `npm run demo:snapshot:check` | `build:package` の後、生成結果がコミット済みのファイルと一致するか確認 |
@@ -102,5 +102,5 @@ npm run dev
 `npm run build` は `zfb build --strict-broken` を実行するので、内部リンクが切れているとビルドが失敗します。英語のページは `apps/docs/src/content/docs/` に、日本語のページは同じファイル名で `apps/docs/src/content/docs-ja/` にあります。`apps/docs` をルートのワークスペースに追加しないでください。独自の `package-lock.json` で依存関係のバージョンを固定しています。
 
 :::note
-`apps/docs/src/content` はルートの Prettier のチェックから除外されているため、`npm run format:check` がドキュメントのページを整形し直すことはありません。
+`apps/docs/src/content` は Prettier の対象外のままです。`npm run format:check` はそれらのページを `@takazudo/mdx-formatter` で確認します。
 :::

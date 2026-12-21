@@ -4,5 +4,7 @@ description: main にあり、まだ npm に公開されていない変更。
 sidebar_position: 1
 ---
 
+- `npm run format` と `npm run format:check` は、`.md` と `.mdx` を `@takazudo/mdx-formatter@1.3.2` で整形します。それ以外のソースは引き続き Prettier が整形します（[テストと検証](../development/testing.mdx)）。
+- ランタイムパッケージは TypeScript 7.1.2 で型チェックとビルドを行います（[ローカル開発](../development/local-development.mdx)）。
 - `apps/docs` のドキュメントサイトは `@takazudo/zudo-doc@19.1.1` と `@takazudo/zudo-doc-history-server@19.1.1` を使います（[#48](https://github.com/Takazudo/zudo-website-planner/pull/48)、[ローカル開発](../development/local-development.mdx)）。
 - タッチ画面では、マップ上で 2 本指でピンチすると指の位置を中心にズームできるようになりました。2 本指を動かすとパンし、1 本を離してもそのままパンを続けられます。ピンチ中にページ全体が拡大されることはありません（[#47](https://github.com/Takazudo/zudo-website-planner/pull/47)、[検索、ナビゲーション、マップの操作](../guides/search-navigation-map-controls.mdx)）。
