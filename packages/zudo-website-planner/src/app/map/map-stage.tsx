@@ -103,7 +103,7 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
   const hidePath = computed(() => !map.view.value.paths);
   const hasMembers = computed(() => count.value > 0);
   const expanded = computed(() => (open.value ? "true" : "false"));
-  const toggleLabel = computed(() => name.value + (open.value ? "のページをまとめる" : "の " + countText.value + "を展開"));
+  const toggleLabel = computed(() => "「" + name.value + "」" + (open.value ? "のページをまとめる" : "の " + countText.value + "を展開"));
   return (
     <div class={className} data-node-id={id} data-node-kind="collection" style={style}>
       <span class="zwp-node__layer zwp-node__layer--back" aria-hidden="true" />

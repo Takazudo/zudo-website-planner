@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   branchIds,
   clampNodeWidth,
+  collectionIds,
   initialClosed,
   MAP_VIEW_DEFAULTS,
   nodeName,
   normalizeMapView,
   relativePath,
+  spreadColumns,
+  SPREAD_MEMBER_LIMIT,
   visibleMap,
 } from "../src/app/map/map-state.js";
 import type { PlannerNode } from "../src/model/index.js";
@@ -73,5 +76,50 @@ describe("map helpers", () => {
     expect(entries[1]).toMatchObject({ branch: true, open: false, depth: 1, parentId: "home" });
     expect(tree.children.every((c) => c.children.length === 0)).toBe(true);
     expect(branchIds(big)).toEqual(["s0", "s0c", "s1", "s1c", "s2", "s2c", "s3", "s3c"]);
+  });
+});
+
+describe("collection spread", () => {
+  const members = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => leaf(prefix + i));
+  const site: PlannerNode = {
+    ...leaf("home"),
+    path: "/",
+    children: [
+      { ...leaf("notes"), children: [leaf("guide")], collections: [{ id: "articles", title: "Articles", pages: members("a", 3) }] },
+      { ...leaf("trips"), collections: [{ id: "drafts", title: "Drafts", pages: [] }] },
+    ],
+  };
+
+  it("lists every collection, folded branches included", () => {
+    expect(collectionIds(site)).toEqual(["articles", "drafts"]);
+  });
+
+  it("marks only spread collections open and keeps them one layout node", () => {
+    const { entries, tree } = visibleMap(site, new Set(), new Set(["articles"]));
+    const byId = new Map(entries.map((e) => [e.id, e]));
+    expect(byId.get("articles")).toMatchObject({ kind: "collection", open: true });
+    expect(byId.get("drafts")).toMatchObject({ kind: "collection", open: false });
+    expect(entries.some((e) => e.id.startsWith("a") && e.id !== "articles")).toBe(false);
+    expect(tree.children[0].children).toEqual([
+      { id: "guide", children: [] },
+      { id: "articles", children: [] },
+    ]);
+  });
+
+  it("is separate from the folds: folding a branch hides a spread collection, unfolding keeps it spread", () => {
+    const spread = new Set(["articles"]);
+    expect(visibleMap(site, new Set(["notes"]), spread).entries.some((e) => e.id === "articles")).toBe(false);
+    expect(visibleMap(site, new Set(), spread).entries.find((e) => e.id === "articles")).toMatchObject({ open: true });
+    expect(visibleMap(site, new Set()).entries.find((e) => e.id === "articles")).toMatchObject({ open: false });
+  });
+
+  it("sizes the tile grid by orientation and screen", () => {
+    expect(spreadColumns(1, "horizontal", false)).toBe(1);
+    expect(spreadColumns(14, "horizontal", false)).toBe(3);
+    expect(spreadColumns(1500, "horizontal", false)).toBe(8);
+    expect(spreadColumns(1500, "vertical", false)).toBe(3);
+    expect(spreadColumns(1500, "vertical", true)).toBe(2);
+    expect(spreadColumns(1, "vertical", true)).toBe(1);
+    expect(SPREAD_MEMBER_LIMIT).toBe(200);
   });
 });

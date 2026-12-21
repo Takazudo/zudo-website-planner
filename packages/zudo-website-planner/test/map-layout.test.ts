@@ -182,3 +182,37 @@ describe("camera", () => {
     expect(rect).toEqual({ x: 10, y: 10, width: 800, height: 600 });
   });
 });
+
+describe("spread collections in the horizontal tree", () => {
+  const spreadTree: LayoutTree = {
+    id: "home",
+    children: [
+      { id: "about", children: [] },
+      { id: "articles", children: [] },
+      { id: "news", children: [{ id: "n1", children: [] }] },
+    ],
+  };
+  const spreadSizes = new Map<string, Size>([
+    ["home", { w: 190, h: 67 }],
+    ["about", { w: 150, h: 67 }],
+    ["articles", { w: 560, h: 320 }],
+    ["news", { w: 190, h: 67 }],
+    ["n1", { w: 190, h: 67 }],
+  ]);
+
+  it("keeps the other nodes of a widened level at its left edge", () => {
+    const g = computeLayout(spreadTree, spreadSizes, { orientation: "horizontal", narrow: false, wide: new Set(["articles"]) });
+    const [about, articles, news] = ["about", "articles", "news"].map((id) => g.nodes.get(id)!);
+    expect(articles.x).toBe(news.x);
+    // Ordinary nodes are centred among their own widths only, not in the spread node's width.
+    expect(about.x).toBe(news.x + (190 - 150) / 2);
+    // The next level still starts past the spread node.
+    expect(g.nodes.get("n1")!.x).toBeGreaterThan(articles.x + articles.w);
+    expect(overlaps(g)).toEqual([]);
+  });
+
+  it("centres a wide node in its level when it is not spread", () => {
+    const g = computeLayout(spreadTree, spreadSizes, { orientation: "horizontal", narrow: false });
+    expect(g.nodes.get("news")!.x).toBe(g.nodes.get("articles")!.x + (560 - 190) / 2);
+  });
+});
