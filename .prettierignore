@@ -9,3 +9,5 @@ package-lock.json
 apps/docs/src/content/**
 apps/docs/public/**
 apps/demo/snapshot
+**/*.md
+**/*.mdx

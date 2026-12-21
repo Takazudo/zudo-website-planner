@@ -41,7 +41,7 @@ The demo is no longer a copy of the initializer's `zzmod` sample. The compact 25
 | `npm test` | Vitest unit tests of both packages |
 | `npm run test:e2e` | `build:package`, then the Playwright suite |
 | `npm run test:packed-init` | Packs both packages and runs the initializer in a temporary project |
-| `npm run format` / `npm run format:check` | Prettier write / check for the whole repository |
+| `npm run format` / `npm run format:check` | Prettier for non-Markdown files, and `@takazudo/mdx-formatter` for `.md` / `.mdx` |
 | `npm run demo:snapshot:crawl` | Crawls the production Takazudo Modular site and updates `apps/demo/snapshot/inventory.json` (network access) |
 | `npm run demo:snapshot` | `build:package`, then regenerates the demo projects and `apps/demo/snapshot/coverage.md` from the inventory |
 | `npm run demo:snapshot:check` | `build:package`, then checks that the generated output equals the committed files |
@@ -102,5 +102,5 @@ npm run dev
 `npm run build` runs `zfb build --strict-broken`, so a broken internal link fails the build. English pages are in `apps/docs/src/content/docs/` and Japanese pages in `apps/docs/src/content/docs-ja/` with identical file names. Do not add `apps/docs` to the root workspaces; it pins its own dependency versions in its own `package-lock.json`.
 
 :::note
-`apps/docs/src/content` is excluded from the root Prettier check, so `npm run format:check` does not reformat documentation pages.
+`apps/docs/src/content` stays excluded from Prettier. `npm run format:check` still checks those pages with `@takazudo/mdx-formatter`.
 :::

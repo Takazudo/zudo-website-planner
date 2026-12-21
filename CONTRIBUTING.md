@@ -26,7 +26,7 @@ npm run test:e2e          # needs: npx playwright install chromium
 npm run test:packed-init  # packs both packages; needs network access
 ```
 
-Run the first three for every change, and the last two when the UI, ZFB integration, local API, CLI or initializer is affected. CI runs all of them.
+Run the first three for every change, and the last two when the UI, ZFB integration, local API, CLI or initializer is affected. CI runs all of them. `npm run format:check` runs Prettier on non-Markdown files and `@takazudo/mdx-formatter` on `.md` and `.mdx`.
 
 ## Documentation
 
