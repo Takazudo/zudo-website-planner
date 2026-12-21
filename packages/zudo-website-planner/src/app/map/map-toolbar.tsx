@@ -1,12 +1,20 @@
 import { computed, getScope, Show, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
+import { CollectionStackGlyph } from "../collections/collection-glyph.js";
 import { ExtraGlyph } from "./map-glyphs.js";
 import { NODE_WIDTH_MAX, NODE_WIDTH_MIN, NODE_WIDTH_STEP, type MapState, type NodeWidthMode } from "./map-state.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
 
-function DisplaySettings(props: { map: MapState; anyClosed: ReadonlySignal<boolean>; onFoldAll(open: boolean): void; onClose(): void }) {
+function DisplaySettings(props: {
+  map: MapState;
+  anyClosed: ReadonlySignal<boolean>;
+  noCollections: ReadonlySignal<boolean>;
+  onFoldAll(open: boolean): void;
+  onSpreadAll(open: boolean): void;
+  onClose(): void;
+}) {
   const { map } = props;
   const scope = getScope();
   const rangeRef: { current: HTMLInputElement | null } = { current: null };
@@ -97,6 +105,32 @@ function DisplaySettings(props: { map: MapState; anyClosed: ReadonlySignal<boole
           すべて展開
         </button>
       </div>
+      <div class="zwp-map-settings__spread" hidden={props.noCollections}>
+        <strong>
+          <CollectionStackGlyph />
+          コレクションのページ
+        </strong>
+        <div class="zwp-map-settings__row">
+          <button
+            type="button"
+            on:click={() => {
+              props.onSpreadAll(false);
+              props.onClose();
+            }}
+          >
+            すべてまとめる
+          </button>
+          <button
+            type="button"
+            on:click={() => {
+              props.onSpreadAll(true);
+              props.onClose();
+            }}
+          >
+            すべて展開
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -107,6 +141,10 @@ export function MapToolbar(props: {
   anyClosed: ReadonlySignal<boolean>;
   noBranches: ReadonlySignal<boolean>;
   onFoldAll(open: boolean): void;
+  /** At least one collection is still a stack; the button then spreads them all. */
+  anyGathered: ReadonlySignal<boolean>;
+  noCollections: ReadonlySignal<boolean>;
+  onSpreadAll(open: boolean): void;
 }) {
   const { store, map } = props;
   const scope = getScope();
@@ -119,6 +157,8 @@ export function MapToolbar(props: {
   const expandTitle = computed(() => (props.anyClosed.value ? "マップをすべて展開" : "マップを折りたたむ"));
   const showExpand = computed(() => props.anyClosed.value);
   const showCollapse = computed(() => !props.anyClosed.value);
+  const spreadTitle = computed(() => (props.anyGathered.value ? "コレクションのページをすべて展開" : "コレクションをすべてまとめる"));
+  const showGather = computed(() => !props.anyGathered.value);
   const close = () => {
     open.value = false;
   };
@@ -199,8 +239,34 @@ export function MapToolbar(props: {
             <ExtraGlyph name="collapse-all" />
           </span>
         </button>
+        <button
+          type="button"
+          class="zwp-icon-button zwp-map__spread-all"
+          title={spreadTitle}
+          aria-label={spreadTitle}
+          hidden={props.noCollections}
+          on:click={() => props.onSpreadAll(props.anyGathered.value)}
+        >
+          <span class="zwp-map__expand-icon" hidden={showGather}>
+            <ExtraGlyph name="spread" />
+          </span>
+          <span class="zwp-map__expand-icon" hidden={props.anyGathered}>
+            <CollectionStackGlyph />
+          </span>
+        </button>
       </div>
-      <Show when={open}>{() => <DisplaySettings map={map} anyClosed={props.anyClosed} onFoldAll={props.onFoldAll} onClose={close} />}</Show>
+      <Show when={open}>
+        {() => (
+          <DisplaySettings
+            map={map}
+            anyClosed={props.anyClosed}
+            noCollections={props.noCollections}
+            onFoldAll={props.onFoldAll}
+            onSpreadAll={props.onSpreadAll}
+            onClose={close}
+          />
+        )}
+      </Show>
     </div>
   );
 }

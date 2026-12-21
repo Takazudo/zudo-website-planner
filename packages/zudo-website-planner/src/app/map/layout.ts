@@ -86,10 +86,13 @@ function walk(node: Work, fn: (node: Work) => void) {
 }
 
 /** Tidy tree with contour packing: siblings sit as close as their subtrees allow. */
-function layoutTree(root: Work): Size {
+function layoutTree(root: Work, wide: ReadonlySet<string>): Size {
   const levels: number[] = [];
+  // Width the ordinary nodes of a level are centred in; a wide node (a spread collection) does not push them off the level's left edge.
+  const columns: number[] = [];
   walk(root, (n) => {
     levels[n.depth] = Math.max(levels[n.depth] ?? 0, n.w);
+    if (!wide.has(n.id)) columns[n.depth] = Math.max(columns[n.depth] ?? 0, n.w);
   });
   const offset = [0];
   levels.forEach((size, i) => offset.push(offset[i] + size + H_LEVEL_GAP));
@@ -119,7 +122,7 @@ function layoutTree(root: Work): Size {
     n.mid = middle;
     // Centred in its level like R07; links still share the elbow line left of the level.
     n.level = offset[n.depth];
-    n.x = n.level + (levels[n.depth] - n.w) / 2;
+    n.x = n.level + (wide.has(n.id) ? 0 : ((columns[n.depth] ?? n.w) - n.w) / 2);
     n.y = middle - n.h / 2;
     n.kids.forEach((child) => position(child, middle + child.shift));
   };
@@ -205,12 +208,12 @@ function connectorFor(n: Work, p: Work, geometry: { vertical: boolean; single: b
 export function computeLayout(
   tree: LayoutTree,
   sizes: ReadonlyMap<string, Size>,
-  options: { orientation: Orientation; narrow: boolean },
+  options: { orientation: Orientation; narrow: boolean; wide?: ReadonlySet<string> },
 ): MapGeometry {
   const root = build(tree, sizes, null, 0);
   const vertical = options.orientation === "vertical";
   const single = vertical && (options.narrow || root.kids.length < 2);
-  const box = vertical ? layoutStack(root, single) : layoutTree(root);
+  const box = vertical ? layoutStack(root, single) : layoutTree(root, options.wide ?? new Set());
   const nodes = new Map<string, PlacedNode>();
   const order: string[] = [];
   const connectors: Connector[] = [];
