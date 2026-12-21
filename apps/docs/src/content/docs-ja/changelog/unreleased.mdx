@@ -4,7 +4,7 @@ description: main にあり、まだ npm に公開されていない変更。
 sidebar_position: 1
 ---
 
-- マップでページコレクションをページごとのタイルに展開し、1 枚にまとめ直せるようになりました。コレクションごとにも、ツールバーと表示設定からすべてまとめても操作できます。「マップをすべて展開」はコレクションを展開せず、コレクションを展開しても同じ階層は左端にそろいます。[コレクションの展開](../guides/site-tree-and-canvas.mdx#コレクションの展開)を参照してください（[#38](https://github.com/Takazudo/zudo-website-planner/pull/38)）。
+- マップでページコレクションをページごとのタイルに展開し、1 枚にまとめ直せるようになりました。コレクションごとにも、ツールバーと表示設定からすべてまとめても操作できます。「マップをすべて展開」はコレクションを展開せず、コレクションを展開しても同じ階層は左端にそろいます。[コレクションの展開](../guides/site-tree-and-canvas.mdx)を参照してください（[#38](https://github.com/Takazudo/zudo-website-planner/pull/38)）。
 - `Release` ワークフローは tarball を `./release-pack/…` から公開し、npm 11 が GitHub の `owner/repo` 短縮形として解釈しないようにします（[#37](https://github.com/Takazudo/zudo-website-planner/pull/37)）。
 - プランナー、デモ、イニシャライザーは `@takazudo/zfb` と `@takazudo/zfb-runtime` を `10.0.1` に固定します。公開ランタイムの `@takazudo/zfb` ピア依存はちょうど `10.0.1` になります。既存プロジェクトは `@takazudo/zudo-website-planner@0.1.1` に合わせてその ZFB を入れてください。
 - `apps/docs` のドキュメントサイトは `@takazudo/zudo-doc@19.1.0` と ZFB 10.0.1 系を使います（[#27](https://github.com/Takazudo/zudo-website-planner/issues/27)）。
