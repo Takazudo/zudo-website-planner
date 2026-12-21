@@ -19,8 +19,8 @@
     "@takazudo/zfb": "10.0.1",
     "@takazudo/zfb-md-wasm": "10.0.1",
     "@takazudo/zfb-runtime": "10.0.1",
-    "@takazudo/zudo-doc": "19.1.0",
-    "@takazudo/zudo-doc-history-server": "19.1.0",
+    "@takazudo/zudo-doc": "19.1.1",
+    "@takazudo/zudo-doc-history-server": "19.1.1",
     "zod": "^4.3.6"
   },
   "devDependencies": {
