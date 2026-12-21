@@ -1,6 +1,6 @@
 {
   "name": "@takazudo/zudo-website-planner",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "bin": {
     "zudo-website-planner": "./dist/cli/index.js"
