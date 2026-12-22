@@ -88,7 +88,7 @@ Released: <YYYY-MM-DD> ([GitHub release](https://github.com/Takazudo/zudo-websit
 - Say what changed for the user, and what they must do if it is breaking. Cite the PR or issue inline and link to the guide. Include data format compatibility with older versions.
 - Leave out CI, tests and refactoring with no effect on users or contributors.
 - Add 1 to `sidebar_position` of every older version page. Unreleased stays at 1.
-- Reset both `unreleased.mdx` pages: `Changes since [v<version>](./v<version>.mdx):` and `[v<version>](./v<version>.mdx) 以降の変更:`, each followed by `- No unreleased changes yet.` / `- まだ変更はありません。`.
+- Reset both `unreleased.mdx` pages to `No changes since [v<version>](./v<version>.mdx) yet.` and `[v<version>](./v<version>.mdx) 以降の変更はまだありません。`. The next change replaces that line with `Changes since …:` / `… 以降の変更:` and a list.
 
 ### Package changelogs
 

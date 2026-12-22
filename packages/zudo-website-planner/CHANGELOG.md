@@ -6,6 +6,13 @@ All notable changes to `@takazudo/zudo-website-planner` are documented in this f
 
 No unreleased changes yet.
 
+## [0.1.5] - 2026-12-22
+
+### Features
+
+- A project can have its own Markdown note, for its purpose and TODOs, opened with the notebook button next to the project name. It is stored as an optional top-level `body`; v0.1.4 ignores and keeps the field, so files with a note still open there ([#59](https://github.com/Takazudo/zudo-website-planner/pull/59), [Project note](https://zudo-website-planner.zudolab.dev/docs/guides/markdown-notes/#project-note)).
+- 「ここだけを表示」 (Show only this) in the site tree now narrows the map to the same branch, and a label on the map names the branch and clears it ([#58](https://github.com/Takazudo/zudo-website-planner/pull/58), [Showing one branch on the map](https://zudo-website-planner.zudolab.dev/docs/guides/site-tree-and-canvas/#sitemap-canvas-showing-one-branch-on-the-map)).
+
 ## [0.1.4] - 2026-12-22
 
 ### Features
@@ -45,6 +52,7 @@ No unreleased changes yet.
 - Branches in the sidebar tree can be expanded, collapsed and focused ([#13](https://github.com/Takazudo/zudo-website-planner/pull/13)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.1.5]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.2
