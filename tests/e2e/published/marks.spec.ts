@@ -1,5 +1,20 @@
 import type { CDPSession, Page } from "@playwright/test";
-import { camera, details, detailsTitle, expect, mapNode, openPlanner, setMode, test, treeEntry } from "../support/fixtures.js";
+import {
+  camera,
+  details,
+  detailsTitle,
+  displaySettingsButton,
+  expect,
+  mapNode,
+  mapNodes,
+  mapSurface,
+  openPlanner,
+  projectSelect,
+  setMode,
+  test,
+  treeEntry,
+  treeQuery,
+} from "../support/fixtures.js";
 import { applyProjectJson, findNode, openNoteEditor, readProjectJson } from "../support/editing.js";
 import {
   addExampleMarks,
@@ -89,7 +104,7 @@ test.describe("color marks", () => {
     await expect(review).toContainText("独自レイアウト");
     await page.keyboard.press("Escape");
 
-    await page.locator(".zwp-map__surface").focus();
+    await mapSurface(page).focus();
     await page.keyboard.press("Control+z");
     const project = await readProjectJson(page);
     expect(findNode(project, "about").marks).toBeUndefined();
@@ -138,7 +153,7 @@ test.describe("color marks", () => {
     expect(legend[0]!.color).toBe("green");
     expect(findNode(saved, "about").marks).toEqual([legend[0]!.id]);
 
-    await page.locator(".zwp-map__surface").focus();
+    await mapSurface(page).focus();
     await page.keyboard.press("Control+z");
     const undone = await readProjectJson(page);
     expect((undone.settings as { marks: { label: string }[] }).marks.map((mark) => mark.label)).toEqual(EXAMPLE_LABELS);
@@ -187,7 +202,7 @@ test.describe("color marks", () => {
     await page.getByRole("button", { name: "全体を表示" }).click();
     const start = await camera(page);
     await boxAround(page, "about", "brands");
-    expect(await camera(page)).not.toBe(start);
+    await expect.poll(() => camera(page)).not.toBe(start);
     await expect(selectedNodes(page)).toHaveCount(1);
     await page.getByRole("button", { name: "全体を表示" }).click();
 
@@ -213,11 +228,11 @@ test.describe("color marks", () => {
       await page.mouse.down({ button });
       await page.mouse.move(740, 560, { steps: 3 });
       await page.mouse.up({ button });
-      expect(await camera(page)).not.toBe(before);
+      await expect.poll(() => camera(page)).not.toBe(before);
       await expect(selectedNodes(page)).toHaveCount(3);
     };
     await drag("middle");
-    await page.locator(".zwp-map__surface").focus();
+    await mapSurface(page).focus();
     await page.keyboard.down("Space");
     await drag("left");
     await page.keyboard.up("Space");
@@ -251,7 +266,7 @@ test.describe("color marks", () => {
     await details(page).getByRole("button", { name: "下層も選択" }).click();
     await expect(bulkBar(page)).toContainText("9 ページ");
     await expect(bulkBar(page)).toContainText("折りたたみ中");
-    await page.locator(".zwp-tree__query").fill("サポート");
+    await treeQuery(page).fill("サポート");
     await page.locator('.zwp-tree__row--result .zwp-tree__entry[data-tree-entry="support"]').click({ modifiers: ["Shift"] });
     await expect(bulkBar(page)).toContainText("10 ページ");
     await expect(page.locator(".zwp-tree__row--result.zwp-tree__row--active")).toHaveCount(1);
@@ -271,7 +286,7 @@ test.describe("color marks", () => {
     await expect(bulkBar(page)).toBeHidden();
     await expect(details(page).locator("[role=checkbox]")).toHaveCount(0);
     await expect(details(page).locator(".zwp-mark-chip--static")).toHaveText(["コンテンツ不足"]);
-    await page.locator(".zwp-map__surface").focus();
+    await mapSurface(page).focus();
     await page.keyboard.press("1");
     await page.keyboard.press("v");
     await page.keyboard.press("Control+z");
@@ -318,7 +333,7 @@ test.describe("color marks", () => {
 
   test("a spread collection is marked by its header and tiles, and listed in the changes", async ({ page }) => {
     await openPlanner(page);
-    await page.locator(".zwp-project__select").selectOption("planner/field-notes.json");
+    await projectSelect(page).selectOption("planner/field-notes.json");
     await setMode(page, "edit");
     await addExampleMarks(page);
     const collection = mapNode(page, "field-notes-articles");
@@ -356,7 +371,7 @@ test.describe("color marks", () => {
     await boxTool(page).click();
     await boxAround(page, "about", "ref");
     for (const key of ["1", "2", "3", "4"]) await page.keyboard.press(key);
-    await page.locator(".zwp-map__prefs").click();
+    await displaySettingsButton(page).click();
     await page.getByRole("checkbox", { name: "マーク名を表示" }).check();
     await expect(mapNode(page, "about").locator(".zwp-mark-names")).toContainText("YouTube動画あり");
     await expect(async () => {
@@ -364,8 +379,8 @@ test.describe("color marks", () => {
       for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y + boxes[i - 1]!.height);
     }).toPass();
     await page.reload();
-    await expect(page.locator(".zwp-map [data-node-id]").first()).toBeVisible();
-    await page.locator(".zwp-map__prefs").click();
+    await expect(mapNodes(page).first()).toBeVisible();
+    await displaySettingsButton(page).click();
     await expect(page.getByRole("checkbox", { name: "マーク名を表示" })).toBeChecked();
   });
 });
@@ -417,7 +432,7 @@ test.describe("color marks on a phone", () => {
     await touch(client, "touchEnd", []);
     await expect(page.locator(".zwp-map__box")).toBeHidden();
     await expect(selectedNodes(page)).toHaveCount(6);
-    expect(await camera(page)).not.toBe(before);
+    await expect.poll(() => camera(page)).not.toBe(before);
 
     await legendButton(page).tap();
     await legendDialog(page).getByRole("button", { name: "凡例を編集" }).tap();

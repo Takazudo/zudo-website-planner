@@ -22,15 +22,37 @@ npm run test:packed-init
 
 ## 整形
 
-Markdown 以外のソースは Prettier 3 を `printWidth: 140` で整形します（`.prettierrc.json`）。`.md` と `.mdx` は `@takazudo/mdx-formatter` 1.3.2 が整形します（`.mdx-formatter.json`）。`npm run format` は両方を書き込み、`npm run format:check` は差分が 1 つでもあれば失敗します。`.prettierignore` は、ビルドの出力、テストのフィクスチャ、プランナーのサンプルデータ（`**/planner/*.json`）、Prettier から見たドキュメントのコンテンツ、およびすべての Markdown を除外し、2 つの整形ツールが重ならないようにしています。
+Markdown 以外のソースは Prettier 3 を `printWidth: 140` で整形します（`.prettierrc.json`）。`.md` と `.mdx` は `@takazudo/mdx-formatter` 1.3.3 が整形します（`.mdx-formatter.json`）。`npm run format` は両方を書き込み、`npm run format:check` は差分が 1 つでもあれば失敗します。`.prettierignore` は、ビルドの出力、テストのフィクスチャ、プランナーのサンプルデータ（`**/planner/*.json`）、Prettier から見たドキュメントのコンテンツ、およびすべての Markdown を除外し、2 つの整形ツールが重ならないようにしています。
 
 ## 型チェック
 
 `npm run typecheck` は、ランタイムパッケージに対して `tsc --noEmit` を、Playwright のテストに対して `tsc -p tests/e2e/tsconfig.json` を実行します。
 
+## 変更に必要なテスト
+
+| 変更する内容 | テスト |
+| --- | --- |
+| 純粋なロジック: モデル、レイアウト、状態、照合、解析 | `packages/*/test` の Vitest |
+| マークアップ、フォーカス、キーボード、ポインター、CSS、レイアウト | Playwright の `published` プロジェクト |
+| 保存、競合、ローカル API | Playwright の `local` プロジェクト |
+| 数百ページでの規模と速さ | Playwright の `demo` プロジェクト |
+
+DOM を模擬する段階のテストはありません。DOM が必要な動作は、実際のブラウザーでテストします。
+
+Playwright のテストの決まり:
+
+- まずロールとアクセシブルな名前で要素を選びます。`tests/e2e/support/` のヘルパーを使い、クラスやデータ属性で選ぶのは、マップのカードのようにロールがないものだけにします。2 つ目の spec でも必要になったらヘルパーに移します。`title` では選びません。
+- 決まった時間だけ待つことはしません。観察できる変化を待ってからアサートします。時間で待つしかない場合は、理由をそのそばに書きます。
+- まだ落ち着いていない可能性があるものには、再試行するアサーション（`toHaveCount`、`toHaveText`、`expect.poll`）を使います。
+- ページの読み込みは 1 つのテストで 1 回にします。再読み込みは、その後に何が残るかを確かめるテストだけで行います。
+- 捕捉されない例外と `console.error` は、テストを失敗させます。テストが意図して起こす場合は、`expectConsoleError` で正確な文言を宣言します。
+- テストを削除するときは、その動作を引き続き確認するテストを示します。通すためにテストを弱めたり、スキップしたり、待ち時間を延ばしたりしません。
+
+これらの決まりは [zudo-test-wisdom](https://github.com/Takazudo/zudo-test-wisdom) に沿っています。
+
 ## 単体テスト
 
-`npm test` は両方のパッケージで Vitest を実行します。
+`npm test` は最初に `scripts/check-e2e-specs.mjs` を実行し、どのプロジェクトも実行しないフォルダーに Playwright の spec があれば失敗します。続いて、両方のパッケージで Vitest を実行します。
 
 - `packages/zudo-website-planner/test`: モデル（検証、JSON Schema との一致、シリアライズ、変更セット、編集、プロパティのキー、リベース）、CLI、ローカル API と永続化、公開レビューのデータ、XSS のケースを含む Markdown の表示、マップのレイアウトとカメラ、ツリーの検索、フォーカスした枝、最初の折りたたみ状態、詳細パネルの位置・サイズ、エディターの設定。フィクスチャは `test/fixtures` にあります。
 - `packages/zudo-website-planner/test/public-demo.test.ts`: `apps/demo` にある公開デモ全体のデータ。3 つのプロジェクトの順序と名前、検証の上限、アイコンがすべて zudo-icons の rounded の ID であること、スナップショットの sitemap.xml にある URL がすべて `sourceUrl` 付きで表されていること、文書化した入れ子の構成、以前の厳選版デモから引き継いだ id とノートを確認します。

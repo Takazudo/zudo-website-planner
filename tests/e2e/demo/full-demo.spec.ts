@@ -1,4 +1,16 @@
-import { expect, mapNode, nodeBoxes, openPlanner, setMode, test, treeEntry } from "../support/fixtures.js";
+import {
+  expect,
+  mapNode,
+  mapNodes,
+  nodeBoxes,
+  openPlanner,
+  projectSelect,
+  setMode,
+  test,
+  treeEntry,
+  treeQuery,
+  treeResults,
+} from "../support/fixtures.js";
 import { closeProjectNote, openProjectNote, projectNote } from "../support/project-note.js";
 import { boxTool, bulkBar, legendButton, legendDialog } from "../support/marks.js";
 
@@ -6,12 +18,11 @@ import { boxTool, bulkBar, legendButton, legendDialog } from "../support/marks.j
 test.use({ initialSelection: null });
 
 const footer = (page: import("@playwright/test").Page) => page.locator(".zwp-tree__foot");
-const project = (page: import("@playwright/test").Page) => page.locator(".zwp-project__select");
 
 test("opens the Japanese site as a readable outline", async ({ page }) => {
   await openPlanner(page);
-  await expect(project(page)).toHaveValue("planner/sitemap.json");
-  await expect(project(page).locator("option")).toHaveText([
+  await expect(projectSelect(page)).toHaveValue("planner/sitemap.json");
+  await expect(projectSelect(page).locator("option")).toHaveText([
     "Takazudo Modular / 日本語",
     "Takazudo Modular / English",
     "Takazudo Modular / ガイド",
@@ -19,29 +30,29 @@ test("opens the Japanese site as a readable outline", async ({ page }) => {
   await expect(footer(page)).toContainText("426 ページ");
   // Large projects fold the sidebar to the first level; every page stays reachable.
   await expect(page.locator(".zwp-tree__entry")).toHaveCount(15);
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(15);
+  await expect(mapNodes(page)).toHaveCount(15);
   await treeEntry(page, "products").locator("xpath=..").locator("button[aria-expanded]").first().click();
   await expect(page.locator(".zwp-tree__entry")).toHaveCount(155);
 });
 
 test("searches titles, labels and paths across the whole site", async ({ page }) => {
   await openPlanner(page);
-  const query = page.locator(".zwp-tree__query");
+  const query = treeQuery(page);
   await query.fill("/tags/");
-  await expect(page.locator(".zwp-tree__row--result")).toHaveCount(88);
+  await expect(treeResults(page)).toHaveCount(88);
   await query.fill("10BOX 004");
-  await page.locator(".zwp-tree__row--result").first().click();
+  await treeResults(page).first().click();
   await expect(page.locator(".zwp-details__title h1")).toHaveText("zudo-case 手作りケース: 10BOX 004");
 });
 
 test("a scoped search points to matches outside the branch", async ({ page }) => {
   await openPlanner(page);
   await page.locator('.zwp-tree__row[data-tree-id="products"] .zwp-tree__focus').click();
-  await page.locator(".zwp-tree__query").fill("oxi");
-  await expect(page.locator(".zwp-tree__row--result")).toHaveCount(8);
+  await treeQuery(page).fill("oxi");
+  await expect(treeResults(page)).toHaveCount(8);
   await expect(page.locator(".zwp-tree__outside")).toContainText("このブランチの外に 40 件");
   await page.getByRole("button", { name: "ツリー全体を検索" }).click();
-  await expect(page.locator(".zwp-tree__row--result")).toHaveCount(48);
+  await expect(treeResults(page)).toHaveCount(48);
   await expect(page.locator(".zwp-tree__outside")).toHaveCount(0);
 });
 
@@ -49,7 +60,7 @@ test("the map shows only the brand list, and a 140-page branch opens at a readab
   await openPlanner(page);
   const focus = (id: string) => page.locator(`.zwp-tree__row[data-tree-id="${id}"] .zwp-tree__focus`);
   await focus("products").click();
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(141);
+  await expect(mapNodes(page)).toHaveCount(141);
   await expect(mapNode(page, "products")).toBeInViewport();
   const card = (await mapNode(page, "products").boundingBox())!;
   expect(card.width).toBeGreaterThan(100);
@@ -61,19 +72,19 @@ test("the map shows only the brand list, and a 140-page branch opens at a readab
   expect((await mapNode(page, "products").boundingBox())!.width).toBeLessThan(40);
   await page.getByRole("button", { name: "サイトツリーの表示切替" }).click();
 
-  await project(page).selectOption("planner/sitemap-en.json");
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(12);
+  await projectSelect(page).selectOption("planner/sitemap-en.json");
+  await expect(mapNodes(page)).toHaveCount(12);
   await focus("en-brands").click();
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(16);
+  await expect(mapNodes(page)).toHaveCount(16);
   await expect(page.locator(".zwp-map__scope")).toContainText("Brand List");
   await page.getByRole("button", { name: "ツリーを広げる" }).click();
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(12);
+  await expect(mapNodes(page)).toHaveCount(12);
 });
 
 test("expands a 140-page branch on the map without overlapping cards", async ({ page }) => {
   await openPlanner(page);
   await mapNode(page, "products").locator(".zwp-node__toggle").click();
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(155);
+  await expect(mapNodes(page)).toHaveCount(155);
   await page.getByRole("button", { name: "全体を表示" }).click();
   const boxes = await nodeBoxes(page);
   for (let i = 0; i < boxes.length; i++)
@@ -93,7 +104,7 @@ test("opens with a legend and highlights the pages without an English version", 
   await legendDialog(page).getByRole("button", { name: "開いて表示" }).click();
   await expect(legendButton(page)).toContainText("強調中");
   await expect(mapNode(page, "meta")).toBeVisible();
-  await project(page).selectOption("planner/sitemap-en.json");
+  await projectSelect(page).selectOption("planner/sitemap-en.json");
   await legendButton(page).click();
   await expect(legendDialog(page).locator(".zwp-legend__row")).toHaveCount(5);
 });
@@ -108,11 +119,11 @@ test("remembers which legend colors are off the map, per project", async ({ page
   for (const eye of await eyes.all()) await eye.click();
   await expect(marked).toHaveCount(0);
   await page.reload();
-  await expect(page.locator(".zwp-map [data-node-id]").first()).toBeVisible();
+  await expect(mapNodes(page).first()).toBeVisible();
   await expect(marked).toHaveCount(0);
-  await project(page).selectOption("planner/sitemap-en.json");
+  await projectSelect(page).selectOption("planner/sitemap-en.json");
   await expect(marked).not.toHaveCount(0);
-  await project(page).selectOption("planner/sitemap.json");
+  await projectSelect(page).selectOption("planner/sitemap.json");
   await expect(marked).toHaveCount(0);
   await legendButton(page).click();
   await eyes.first().click();
@@ -122,18 +133,18 @@ test("remembers which legend colors are off the map, per project", async ({ page
 
 test("switches to the independently derived English site", async ({ page }) => {
   await openPlanner(page);
-  await project(page).selectOption("planner/sitemap-en.json");
+  await projectSelect(page).selectOption("planner/sitemap-en.json");
   await expect(footer(page)).toContainText("375 ページ");
   await expect(treeEntry(page, "en-home")).toBeVisible();
-  await project(page).selectOption("planner/guides.json");
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(10);
+  await projectSelect(page).selectOption("planner/guides.json");
+  await expect(mapNodes(page)).toHaveCount(10);
 });
 
 test("a selection box over the whole open site toggles classes without rendering nodes", async ({ page }) => {
   await openPlanner(page);
   await setMode(page, "edit");
   await page.getByRole("button", { name: "マップをすべて展開" }).click();
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(426);
+  await expect(mapNodes(page)).toHaveCount(426);
   await page.getByRole("button", { name: "全体を表示" }).click();
   await boxTool(page).click();
   await page.evaluate(() => {
@@ -160,7 +171,7 @@ test("the Japanese and English projects show their project notes in read mode", 
   await openProjectNote(page);
   await expect(projectNote(page).locator(".zwp-markdown h2")).toHaveText(["このプロジェクトについて", "TODO"]);
   await closeProjectNote(page);
-  await project(page).selectOption("planner/sitemap-en.json");
+  await projectSelect(page).selectOption("planner/sitemap-en.json");
   await openProjectNote(page);
   await expect(projectNote(page).locator(".zwp-markdown h2")).toHaveText(["About this project", "TODO"]);
   await expect(projectNote(page).locator(".zwp-markdown input[type=checkbox]")).toHaveCount(4);

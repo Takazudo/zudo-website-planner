@@ -6,6 +6,7 @@ import {
   chooseIcon,
   editSelectProperty,
   findNode,
+  iconChoice,
   openNoteEditor,
   readProjectJson,
   type ProjectJson,
@@ -22,20 +23,19 @@ test.describe("icon picker", () => {
     await page.getByRole("button", { name: "ページのアイコンを変更" }).click();
     const picker = page.locator("dialog.zwp-icon-picker");
     await expect(picker).toBeVisible();
-    await expect(picker.locator(".zwp-icon-picker__grid button[aria-pressed='true']")).toHaveAttribute("title", /\/ package$/);
+    await expect(picker.locator(".zwp-icon-picker__grid button[aria-pressed='true']")).toHaveAttribute("data-icon-id", "package");
     const search = picker.getByRole("searchbox", { name: "アイコンを検索" });
-    const titles = () =>
-      picker.locator(".zwp-icon-picker__grid button").evaluateAll((buttons) => buttons.map((b) => b.getAttribute("title")));
+    const home = iconChoice(picker, "home");
 
     await search.fill("ホーム");
-    expect(await titles()).toContain("ホーム / home");
+    await expect(home).toHaveAccessibleName("ホーム");
     await search.fill("house");
-    expect(await titles()).toContain("ホーム / home");
+    await expect(home).toHaveAccessibleName("ホーム");
     await search.fill("zzzz-nothing");
     await expect(picker.locator(".zwp-icon-picker__empty")).toBeVisible();
 
     await search.fill("house");
-    await picker.locator('.zwp-icon-picker__grid button[title$="/ home"]').click();
+    await iconChoice(picker, "home").click();
     await expect(picker).toBeHidden();
     await expect(mapNode(page, "products").locator(".zwp-node__icon")).toHaveCount(1);
     expect(findNode(await readProjectJson(page), "products").icon).toBe("home");

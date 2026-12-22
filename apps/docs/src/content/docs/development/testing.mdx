@@ -22,15 +22,37 @@ It also dry-runs the demo's Wrangler configuration without credentials. A separa
 
 ## Formatting
 
-Prettier 3 with `printWidth: 140` (`.prettierrc.json`) formats source files other than Markdown. `@takazudo/mdx-formatter` 1.3.2 formats `.md` and `.mdx` (`.mdx-formatter.json`). `npm run format` writes both; `npm run format:check` fails on any difference. `.prettierignore` excludes build output, test fixtures, planner sample data (`**/planner/*.json`), documentation content from Prettier, and all Markdown so the two formatters do not overlap.
+Prettier 3 with `printWidth: 140` (`.prettierrc.json`) formats source files other than Markdown. `@takazudo/mdx-formatter` 1.3.3 formats `.md` and `.mdx` (`.mdx-formatter.json`). `npm run format` writes both; `npm run format:check` fails on any difference. `.prettierignore` excludes build output, test fixtures, planner sample data (`**/planner/*.json`), documentation content from Prettier, and all Markdown so the two formatters do not overlap.
 
 ## Type checking
 
 `npm run typecheck` runs `tsc --noEmit` for the runtime package and `tsc -p tests/e2e/tsconfig.json` for the Playwright tests.
 
+## Which test a change needs
+
+| What changes | Test |
+| --- | --- |
+| Pure logic: model, layout, state, matching, parsing | Vitest in `packages/*/test` |
+| Markup, focus, keyboard, pointer, CSS or layout | Playwright, `published` project |
+| Saving, conflicts and the local API | Playwright, `local` project |
+| Size and speed with hundreds of pages | Playwright, `demo` project |
+
+There is no simulated-DOM level: a behavior that needs a DOM is tested in a real browser.
+
+Rules for the Playwright tests:
+
+- Select by role and accessible name first. Reuse the helpers in `tests/e2e/support/`; use a class or data attribute only for something that has no role, such as a map card, and put it in a helper when a second spec needs it. Never select by `title`.
+- Never wait a fixed time. Wait for something you can observe, then assert. If only time will do, write the reason next to it.
+- Use assertions that retry (`toHaveCount`, `toHaveText`, `expect.poll`) for anything that may still be settling.
+- Load the page once per test. A reload belongs in a test only when what survives it is the subject.
+- An uncaught exception or a `console.error` fails the test. When a test causes one on purpose, it announces the exact text with `expectConsoleError`.
+- When a test goes, name the test that still covers its behavior. Never weaken, skip or slow down a test to make it pass.
+
+The rules follow [zudo-test-wisdom](https://github.com/Takazudo/zudo-test-wisdom).
+
 ## Unit tests
 
-`npm test` runs Vitest in both packages.
+`npm test` first runs `scripts/check-e2e-specs.mjs`, which fails when a Playwright spec is in a folder that no project runs, and then Vitest in both packages.
 
 - `packages/zudo-website-planner/test`: the model (validation, JSON Schema agreement, serialization, change sets, edits, property keys, rebasing), the CLI, the local API and persistence, the published review data, Markdown rendering including XSS cases, map layout and camera, tree search, focused branches and the initial fold state, the details panel geometry and editor preferences. Fixtures are in `test/fixtures`.
 - `packages/zudo-website-planner/test/public-demo.test.ts`: the full demo data in `apps/demo`. It checks the order and names of the three projects, the validator limits, that every icon is a rounded zudo-icons ID, that every sitemap.xml URL of the snapshot is represented with its `sourceUrl`, the documented nesting, and the ids and notes carried over from the earlier curated demo.

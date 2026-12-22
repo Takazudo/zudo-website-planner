@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { REPO_ROOT, SITE_DIR, SITE_ROOT, readJson, writeJson } from "../support/planner-files.js";
-import { details, expect, openPlanner, test } from "../support/fixtures.js";
+import { details, expect, httpError, openPlanner, test } from "../support/fixtures.js";
 import { openProjectNote, projectNote } from "../support/project-note.js";
 
 const LOCKED_PORT = 4313;
@@ -44,6 +44,7 @@ async function startServer(cwd: string): Promise<ChildProcess> {
     } catch {
       // not listening yet
     }
+    // Poll interval: the server has no other start signal, its output is discarded.
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   await stopServer(child);
@@ -59,6 +60,7 @@ async function stopServer(child: ChildProcess) {
   } catch {
     return;
   }
+  // Upper bound, in case the process ignores SIGTERM.
   await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 10_000))]);
   // Give the group's children a moment to flush and exit after the leader.
   await new Promise((resolve) => setTimeout(resolve, 500));
@@ -83,7 +85,8 @@ const patchProducts = (page: Page, session: string | null) =>
   }, session);
 
 // State 14: a locked configuration has no edit mode and its local API refuses writes.
-test("allowEdit=false offers no edit mode and the local API rejects writes", async ({ page }) => {
+test("allowEdit=false offers no edit mode and the local API rejects writes", async ({ page, expectConsoleError }) => {
+  expectConsoleError(httpError(403, "Forbidden", new URL("/__zwp/api/project?file=planner/sitemap.json", LOCKED_URL)));
   test.setTimeout(150_000);
   const copy = createDemoCopy();
   let server: ChildProcess | undefined;

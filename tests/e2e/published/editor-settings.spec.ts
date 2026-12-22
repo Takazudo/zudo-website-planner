@@ -70,9 +70,10 @@ test("cancel discards unsaved preference changes", async ({ page }) => {
 });
 
 test("corrupted or invalid stored preferences are ignored", async ({ page }) => {
+  await page.addInitScript((key) => {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, "{not json");
+  }, KEY);
   await openPlanner(page);
-  await page.evaluate((key) => localStorage.setItem(key, "{not json"), KEY);
-  await page.reload();
   await setMode(page, "edit");
   await openNoteEditor(page);
   expect(await fontSize(page, ".zwp-note .cm-content")).toBe("15px");

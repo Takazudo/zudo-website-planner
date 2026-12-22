@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { details, detailsTitle, expect, mapNode, openPlanner, test, treeEntry } from "../support/fixtures.js";
+import { details, detailsTitle, expect, mapNode, openPlanner, test, treeEntry, treeQuery, treeResults } from "../support/fixtures.js";
 
 const treeRow = (page: Page, id: string) => page.locator(`.zwp-tree__row[data-tree-id="${id}"]`);
 const focusButton = (page: Page, id: string) => treeRow(page, id).locator(".zwp-tree__focus");
@@ -66,7 +66,7 @@ test.describe("dashed tree", () => {
     const row = treeRow(page, "products");
     const classes = await row.evaluate((el) => [...el.children].map((child) => child.classList[0]));
     expect(classes).toEqual(["zwp-tree__entry", "zwp-mark-dots", "zwp-tree__count", "zwp-tree__focus", "zwp-tree__fold"]);
-    expect(await treeRow(page, "about").locator(".zwp-tree__count, .zwp-tree__focus, .zwp-tree__fold").count()).toBe(0);
+    await expect(treeRow(page, "about").locator(".zwp-tree__count, .zwp-tree__focus, .zwp-tree__fold")).toHaveCount(0);
 
     const fold = row.locator(".zwp-tree__fold");
     const chevron = fold.locator("svg");
@@ -100,13 +100,12 @@ test.describe("focusing a branch", () => {
 
     const guides = focusButton(page, "guides");
     await expect(guides).toHaveAttribute("aria-label", "「ガイド」だけを表示");
-    await expect(guides).toHaveAttribute("title", "ここだけを表示");
     await guides.click();
-    expect(await entryIds(page)).toEqual(["guides", "leqa-guide-ep1", "mordax-data-guide-ep1", "oxi-coral-guide-ep1"]);
+    await expect.poll(() => entryIds(page)).toEqual(["guides", "leqa-guide-ep1", "mordax-data-guide-ep1", "oxi-coral-guide-ep1"]);
     await expect(broadenButton(page)).toBeVisible();
     await expect(focusButton(page, "guides")).toHaveAttribute("aria-disabled", "true");
     await expect(focusButton(page, "guides")).toHaveAttribute("tabindex", "-1");
-    await expect(focusButton(page, "guides")).toHaveAttribute("title", "すでにここだけを表示しています");
+    await expect(focusButton(page, "guides")).toHaveAttribute("aria-label", "すでに「ガイド」だけを表示しています");
     await expect(treeRow(page, "guides").locator(".zwp-tree__count")).toHaveCount(0);
     await expect(page.locator(".zwp-tree__foot")).toContainText("25 ページ");
     await expect(detailsTitle(page)).toHaveText("商品一覧");
@@ -130,10 +129,10 @@ test.describe("focusing a branch", () => {
 
   test("search lists only pages inside the scope", async ({ page }) => {
     await openPlanner(page);
-    const query = page.locator(".zwp-tree__query");
+    const query = treeQuery(page);
     await query.fill("oxi");
-    const ids = () => page.locator(".zwp-tree__row--result").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.treeId));
-    expect(await ids()).toContain("brand-oxi");
+    const ids = () => treeResults(page).evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.treeId));
+    await expect.poll(ids).toContain("brand-oxi");
     await query.fill("商品");
     const active = page.locator(".zwp-tree__row--result.zwp-tree__row--active .zwp-tree__entry");
     await expect(active).toHaveCount(1);
@@ -148,7 +147,7 @@ test.describe("focusing a branch", () => {
     await query.fill("");
     await focusButton(page, "guides").click();
     await query.fill("oxi");
-    await expect(page.locator(".zwp-tree__row--result")).toHaveCount(1);
+    await expect(treeResults(page)).toHaveCount(1);
     expect(await ids()).toEqual(["oxi-coral-guide-ep1"]);
     await expect(broadenButton(page)).toBeVisible();
     await query.fill("ryk");
