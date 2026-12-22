@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 
 export const RUNTIME_PACKAGE = "@takazudo/zudo-website-planner";
 /** Must equal packages/zudo-website-planner/package.json version; a test keeps them in sync. */
-export const RUNTIME_VERSION = "0.1.4";
+export const RUNTIME_VERSION = "0.1.5";
 export const ZFB_VERSION = "10.0.1";
 export const DEFAULT_DIR = "zudo-website-planner";
 export const SAMPLES = /** @type {const} */ (["minimal", "zzmod"]);

@@ -58,7 +58,7 @@ npm は、レジストリにまだ存在しないパッケージに trusted publ
 4. Actions の `Release` を `main` で起動し、`version` に公開するバージョンを入れます。
 
    ```sh
-   gh workflow run release.yml --ref main -f version=0.1.4
+   gh workflow run release.yml --ref main -f version=0.1.5
    ```
 
    ワークフローは次の順に進みます。
