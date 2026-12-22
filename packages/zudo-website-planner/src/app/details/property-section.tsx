@@ -46,7 +46,7 @@ function PropValue(props: { store: PlannerStore; item: RowItem; onEdit: () => vo
   const { store, item } = props;
   if (item.type === "url" && isSafeHttpUrl(item.value)) {
     return (
-      <a class="zwp-prop__url" href={item.value} title={item.value} target="_blank" rel="noopener noreferrer">
+      <a class="zwp-prop__url" href={item.value} data-zwp-tip={item.value} target="_blank" rel="noopener noreferrer">
         <span class="zwp-ellipsis">{urlLabel(item.value)}</span>
         <Glyph store={store} name="external-link" />
       </a>
@@ -56,7 +56,7 @@ function PropValue(props: { store: PlannerStore; item: RowItem; onEdit: () => vo
   const content = item.type === "select" ? <span class="zwp-prop__chip">{text}</span> : text;
   if (!item.editable) return <span class="zwp-prop__text">{content}</span>;
   return (
-    <button type="button" class="zwp-prop__plain" title={item.label + "を編集"} on:click={props.onEdit}>
+    <button type="button" class="zwp-prop__plain" data-zwp-tip={item.label + "を編集"} on:click={props.onEdit}>
       {content}
     </button>
   );
@@ -230,14 +230,20 @@ function PropertyForm(props: FormProps) {
       <div class="zwp-prop-form__bar">
         {adding ? null : (
           <>
-            <button type="button" class="zwp-icon-button" aria-label="削除" title="削除" on:click={() => commit(withoutProp(list, index))}>
+            <button
+              type="button"
+              class="zwp-icon-button"
+              aria-label="削除"
+              data-zwp-tip="削除"
+              on:click={() => commit(withoutProp(list, index))}
+            >
               <Glyph store={store} name="trash" />
             </button>
             <button
               type="button"
               class="zwp-icon-button"
               aria-label="上へ移動"
-              title="上へ移動"
+              data-zwp-tip="上へ移動"
               disabled={index === 0}
               on:click={() => commit(movedProp(list, index, -1))}
             >
@@ -247,7 +253,7 @@ function PropertyForm(props: FormProps) {
               type="button"
               class="zwp-icon-button"
               aria-label="下へ移動"
-              title="下へ移動"
+              data-zwp-tip="下へ移動"
               disabled={index === list.length - 1}
               on:click={() => commit(movedProp(list, index, 1))}
             >
@@ -312,7 +318,7 @@ export function PropertySection(props: { store: PlannerStore; node: ReadonlySign
               type="button"
               class="zwp-icon-button"
               aria-label="プロパティ設定"
-              title="プロパティ設定"
+              data-zwp-tip="プロパティ設定"
               aria-haspopup="dialog"
               on:click={() => openDialog(detailsState(store).fieldManager)}
             >
@@ -333,7 +339,7 @@ export function PropertySection(props: { store: PlannerStore; node: ReadonlySign
             };
             return (
               <div class="zwp-prop">
-                <div class="zwp-prop__key" title={item.key}>
+                <div class="zwp-prop__key" data-zwp-tip={item.key}>
                   {item.type === "select" ? <ExtraGlyph name="circle-chevron" /> : <Glyph store={store} name={TYPE_GLYPHS[item.type]} />}
                   <span>
                     {item.label}
@@ -348,7 +354,7 @@ export function PropertySection(props: { store: PlannerStore; node: ReadonlySign
                     type="button"
                     class="zwp-icon-button zwp-prop__edit"
                     aria-label={item.label + "を編集"}
-                    title={item.label + "を編集"}
+                    data-zwp-tip={item.label + "を編集"}
                     on:click={edit}
                   >
                     <Glyph store={store} name="pen" />

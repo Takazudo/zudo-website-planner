@@ -14,6 +14,7 @@ import { MarkToast } from "../marks/mark-toast.js";
 import { Glyph } from "../ui/glyph.js";
 import { AboutButton } from "./about-dialog.js";
 import { BrandMark } from "./brand-mark.js";
+import { Tooltip } from "../ui/tooltip.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
 
@@ -63,7 +64,7 @@ function ModeSwitch(props: { store: PlannerStore }) {
     // R07 keeps the group with only the pressed 閲覧 segment when editing is not allowed.
     return (
       <div class="zwp-segmented zwp-mode-locked" role="group" aria-label="操作モード">
-        <span class="zwp-segmented__current" title="閲覧モード">
+        <span class="zwp-segmented__current" data-zwp-tip="このプランナーは閲覧専用です">
           <Glyph store={store} name="eye" />
           閲覧
         </span>
@@ -76,7 +77,7 @@ function ModeSwitch(props: { store: PlannerStore }) {
     <div class="zwp-segmented zwp-mode" role="group" aria-label="操作モード">
       <button
         type="button"
-        title="閲覧モード"
+        data-zwp-tip="閲覧モードに切り替え"
         aria-pressed={pressed(isRead)}
         on:click={() => {
           store.viewMode.value = "read";
@@ -87,7 +88,7 @@ function ModeSwitch(props: { store: PlannerStore }) {
       </button>
       <button
         type="button"
-        title="編集モード"
+        data-zwp-tip="編集モードに切り替え"
         aria-pressed={pressed(isEdit)}
         on:click={() => {
           store.viewMode.value = "edit";
@@ -198,7 +199,7 @@ export function AppShell(props: { store: PlannerStore }) {
           type="button"
           class="zwp-icon-button zwp-panel-toggle"
           aria-label="サイトツリーの表示切替"
-          title="サイトツリーの表示切替"
+          data-zwp-tip={computed(() => (store.leftOpen.value ? "サイトツリーを閉じる" : "サイトツリーを開く"))}
           aria-controls="zwp-left"
           aria-pressed={leftPressed}
           on:click={() => {
@@ -211,7 +212,7 @@ export function AppShell(props: { store: PlannerStore }) {
           type="button"
           class="zwp-icon-button zwp-panel-toggle"
           aria-label="ページ詳細の表示切替"
-          title="ページ詳細の表示切替"
+          data-zwp-tip={computed(() => (store.rightOpen.value ? "ページ詳細を閉じる" : "ページ詳細を開く"))}
           aria-controls="zwp-details"
           aria-pressed={rightPressed}
           on:click={() => {
@@ -240,6 +241,7 @@ export function AppShell(props: { store: PlannerStore }) {
       </main>
       <LegendDialog store={store} />
       <ProjectNoteDialog store={store} />
+      <Tooltip />
     </div>
   );
 }

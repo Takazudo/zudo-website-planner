@@ -16,7 +16,7 @@ export function AboutButton(props: { store: PlannerStore }) {
         type="button"
         class="zwp-icon-button zwp-about-button"
         aria-label="zudo-website-planner について"
-        title="zudo-website-planner について"
+        data-zwp-tip="zudo-website-planner について"
         aria-haspopup="dialog"
         on:click={() => {
           session.value += 1;

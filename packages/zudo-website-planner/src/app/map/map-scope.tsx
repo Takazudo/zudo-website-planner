@@ -14,7 +14,7 @@ export function MapScope(props: { store: PlannerStore; onClear(): void }) {
     <Show when={tree.narrowed}>
       {() => (
         <div class="zwp-map__float zwp-map__scope" role="group" aria-label="マップの絞り込み">
-          <span class="zwp-map__scope-text" title={computed(() => tree.root.value.title)}>
+          <span class="zwp-map__scope-text" data-zwp-tip={computed(() => tree.root.value.title)}>
             <span>「</span>
             <span class="zwp-ellipsis">{name}</span>
             <span>」だけを表示中</span>
@@ -23,7 +23,7 @@ export function MapScope(props: { store: PlannerStore; onClear(): void }) {
             type="button"
             class="zwp-icon-button"
             aria-label="絞り込みを解除"
-            title="絞り込みを解除"
+            data-zwp-tip="絞り込みを解除"
             on:click={() => {
               tree.setScope(null);
               props.onClear();

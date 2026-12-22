@@ -92,7 +92,8 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
           type="button"
           class="zwp-tree__entry"
           data-tree-entry={id}
-          title={title}
+          data-zwp-tip={title}
+          data-zwp-tip-slow
           aria-current={current}
           on:click={(event) => ctx.marks.pick(id, event)}
         >
@@ -109,7 +110,7 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
                 type="button"
                 class="zwp-tree__focus"
                 aria-label={focusLabel}
-                title={isScopeRoot ? "すでにここだけを表示しています" : "ここだけを表示"}
+                data-zwp-tip={isScopeRoot ? "すでにここだけを表示しています" : "ここだけを表示"}
                 aria-disabled={isScopeRoot ? "true" : null}
                 tabindex={isScopeRoot ? -1 : null}
                 on:click={() => {
@@ -123,6 +124,7 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
                 class="zwp-tree__fold"
                 tabindex={-1}
                 aria-label={foldLabel}
+                data-zwp-tip={computed(() => (expanded.value ? "下層を折りたたむ" : "下層を展開"))}
                 aria-expanded={expandedAttr}
                 on:click={() => tree.toggle(id)}
               >
@@ -180,7 +182,8 @@ function TreeCollectionItem(props: { ctx: TreeContext; item: ReadonlySignal<Plan
           type="button"
           class="zwp-tree__entry"
           data-tree-entry={id}
-          title={title}
+          data-zwp-tip={title}
+          data-zwp-tip-slow
           aria-label={label}
           aria-current={current}
           on:click={(event) => ctx.marks.pick(id, event)}
@@ -222,7 +225,8 @@ function TreeMemberRow(props: { ctx: TreeContext; member: ReadonlySignal<Collect
           type="button"
           class="zwp-tree__entry"
           data-tree-entry={id}
-          title={title}
+          data-zwp-tip={title}
+          data-zwp-tip-slow
           aria-current="page"
           on:click={(event) => ctx.marks.pick(id, event)}
         >
@@ -254,7 +258,8 @@ function CollectionSearchRow(props: { ctx: TreeContext; match: CollectionMatch; 
         type="button"
         class="zwp-tree__entry"
         data-tree-entry={collection.id}
-        title={computed(() => collection.title + "  コレクション · " + count + " ページ" + markNames.value)}
+        data-zwp-tip-slow
+        data-zwp-tip={computed(() => collection.title + "  コレクション · " + count + " ページ" + markNames.value)}
         aria-current={current}
         on:click={(event) => ctx.marks.pick(collection.id, event)}
       >
@@ -290,7 +295,8 @@ function SearchRow(props: { ctx: TreeContext; match: PageMatch; query: string })
         type="button"
         class="zwp-tree__entry"
         data-tree-entry={node.id}
-        title={computed(() => node.title + "  " + node.path + markNames.value)}
+        data-zwp-tip-slow
+        data-zwp-tip={computed(() => node.title + "  " + node.path + markNames.value)}
         aria-current={current}
         on:click={(event) => ctx.marks.pick(node.id, event)}
       >
@@ -525,7 +531,7 @@ export function TreePanel(props: { store: PlannerStore }) {
         <button
           type="button"
           class="zwp-icon-button zwp-tree__fold-all"
-          title={foldTitle}
+          data-zwp-tip={foldTitle}
           aria-label={foldTitle}
           disabled={foldDisabled}
           on:click={() => {
@@ -601,7 +607,7 @@ export function TreePanel(props: { store: PlannerStore }) {
           {() => (
             <>
               <span aria-hidden="true">·</span>
-              <span class="zwp-tree__foot-collections" title="コレクション">
+              <span class="zwp-tree__foot-collections" data-zwp-tip="コレクションの数">
                 <CollectionStackGlyph />
                 <span class="zwp-visually-hidden">コレクション </span>
                 {collectionCount}

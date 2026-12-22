@@ -89,7 +89,7 @@ export function ThemeMenu(props: { store: PlannerStore }) {
         type="button"
         class="zwp-icon-button zwp-theme-button"
         aria-label={label}
-        title={label}
+        data-zwp-tip={label}
         aria-haspopup="dialog"
         on:click={() => {
           session.value += 1;

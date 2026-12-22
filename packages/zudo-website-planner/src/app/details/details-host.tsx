@@ -402,7 +402,8 @@ export function DetailsHost(props: { store: PlannerStore }) {
         class={"zwp-icon-button zwp-details__dock zwp-details__dock--" + m}
         data-dock-mode={m}
         aria-label={DOCK_LABELS[m]}
-        title={DOCK_LABELS[m] + "（" + shortcut + "）"}
+        data-zwp-tip={DOCK_LABELS[m]}
+        data-zwp-tip-keys={shortcut}
         aria-pressed={pressed}
         aria-keyshortcuts={shortcut}
         on:click={() => setDock(m)}
@@ -461,7 +462,7 @@ export function DetailsHost(props: { store: PlannerStore }) {
               type="button"
               class="zwp-icon-button zwp-details__close"
               aria-label="詳細を閉じる"
-              title="詳細を閉じる"
+              data-zwp-tip="詳細を閉じる"
               aria-controls="zwp-details"
               on:click={() => {
                 store.rightOpen.value = false;
@@ -499,7 +500,7 @@ export function DetailsHost(props: { store: PlannerStore }) {
           data-side={recallSide}
           hidden={recallHidden}
           style={recallStyle}
-          title="ページ詳細を戻す（ドラッグで移動）"
+          data-zwp-tip="ページ詳細を画面内に戻す。ドラッグで移動"
           aria-label="ページ詳細を画面内に戻す"
           aria-controls="zwp-details"
           on:pointerdown={(event) => startMove(event, true)}

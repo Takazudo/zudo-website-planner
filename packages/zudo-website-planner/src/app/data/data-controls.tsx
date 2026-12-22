@@ -15,6 +15,7 @@ import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { localController, pendingChanges, rebaseProject } from "./persistence.js";
 import { draftEntries, projectFileName, reviewEntries, type ReviewEntry } from "./review.js";
+import { SHORTCUTS } from "../ui/shortcuts.js";
 
 type DialogRef = { current: HTMLDialogElement | null };
 
@@ -300,11 +301,24 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
 
   return (
     <>
-      <button type="button" class={stateClass} hidden={stateHidden} disabled={stateDisabled} title={stateTitle} on:click={openReview}>
+      <button
+        type="button"
+        class={stateClass}
+        hidden={stateHidden}
+        disabled={stateDisabled}
+        data-zwp-tip={stateTitle}
+        on:click={openReview}
+      >
         <span aria-live="polite">{stateText}</span>
       </button>
       {props.between}
-      <button type="button" class="zwp-outlined zwp-data-button" title="サイトマップのJSONデータ" on:click={openData}>
+      <button
+        type="button"
+        class="zwp-outlined zwp-data-button"
+        aria-label="データ"
+        data-zwp-tip="サイトマップのJSONデータを開く"
+        on:click={openData}
+      >
         <Glyph store={store} name="code" />
         <span class="zwp-data-button__label">データ</span>
       </button>
@@ -313,7 +327,14 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
         <div class="zwp-dialog__body">
           <div class="zwp-dialog__head">
             <h2 id="zwp-review-title">変更内容</h2>
-            <button type="button" class="zwp-icon-button" aria-label="閉じる" title="閉じる" on:click={() => reviewRef.current?.close()}>
+            <button
+              type="button"
+              class="zwp-icon-button"
+              aria-label="閉じる"
+              data-zwp-tip="閉じる"
+              data-zwp-tip-keys={SHORTCUTS.close}
+              on:click={() => reviewRef.current?.close()}
+            >
               <Glyph store={store} name="close" />
             </button>
           </div>
@@ -403,7 +424,14 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
         <div class="zwp-dialog__body">
           <div class="zwp-dialog__head">
             <h2 id="zwp-data-title">サイトマップデータ</h2>
-            <button type="button" class="zwp-icon-button" aria-label="閉じる" title="閉じる" on:click={() => dataRef.current?.close()}>
+            <button
+              type="button"
+              class="zwp-icon-button"
+              aria-label="閉じる"
+              data-zwp-tip="閉じる"
+              data-zwp-tip-keys={SHORTCUTS.close}
+              on:click={() => dataRef.current?.close()}
+            >
               <Glyph store={store} name="close" />
             </button>
           </div>

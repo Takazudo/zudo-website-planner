@@ -1,0 +1,32 @@
+@layer zwp-components {
+  /* Shown in the browser's top layer (popover), above an open dialog, so it needs no z-index. */
+  .zwp-tip {
+    position: fixed;
+    inset: auto;
+    width: max-content;
+    max-width: 320px;
+    margin: 0;
+    padding: var(--zwp-space-xs) var(--zwp-space-md);
+    overflow: visible;
+    border: 1px solid var(--zwp-color-tip);
+    background: var(--zwp-color-tip);
+    box-shadow: var(--zwp-shadow-pop);
+    color: var(--zwp-color-tip-fg);
+    font-size: var(--zwp-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .zwp-tip:popover-open {
+    display: flex;
+    align-items: start;
+    gap: var(--zwp-space-md);
+  }
+  .zwp-tip__keys {
+    flex: none;
+    padding: 0 var(--zwp-space-xs);
+    border: 1px solid var(--zwp-color-tip-line);
+    color: var(--zwp-color-tip-muted);
+    font: var(--zwp-text-2xs) / 16px var(--zwp-font-mono);
+    white-space: nowrap;
+  }
+}

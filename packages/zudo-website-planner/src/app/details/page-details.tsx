@@ -53,7 +53,7 @@ function TitleIcon(props: { store: PlannerStore; node: ReadonlySignal<PlannerNod
           type="button"
           class="zwp-details__icon-button"
           aria-label="ページのアイコンを変更"
-          title="ページのアイコンを変更"
+          data-zwp-tip="ページのアイコンを変更"
           aria-haspopup="dialog"
           on:click={() => openDialog(detailsState(store).iconPicker)}
         >
@@ -83,7 +83,7 @@ function PathRow(props: { store: PlannerStore; node: ReadonlySignal<PlannerNode>
         type="button"
         class="zwp-icon-button zwp-details__copy"
         aria-label={label}
-        title={label}
+        data-zwp-tip={label}
         data-copied={computed(() => (copied.value ? "true" : "false"))}
         on:click={async () => {
           const ok = await copyText(node.value.path);
@@ -112,7 +112,7 @@ function UnknownIconNote(props: { store: PlannerStore; node: ReadonlySignal<Plan
   return (
     <div class="zwp-details__meta" hidden={hiddenUnknown}>
       <span>アイコン</span>
-      <span class="zwp-details__unknown-icon" title="インストール済みのアイコンにない ID です。値はそのまま保持されます。">
+      <span class="zwp-details__unknown-icon" data-zwp-tip="インストール済みのアイコンにない ID です。値はそのまま保持されます。">
         <code>{id}</code>（未登録）
       </span>
     </div>
@@ -217,7 +217,7 @@ function CollectionContext(props: { store: PlannerStore; pageId: string }) {
         type="button"
         class="zwp-details__parent zwp-details__collection-back"
         aria-label={backLabel}
-        title={backLabel}
+        data-zwp-tip={backLabel}
         on:click={() => {
           const c = collection.value;
           if (!c) return;

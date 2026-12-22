@@ -26,5 +26,6 @@ Details: `apps/docs/src/content/docs/development/testing.mdx`.
 - No raw color, font size, weight, spacing, shadow or `z-index`: use a `--zwp-*` token from `styles/tokens.css`.
 - Components never use `--zwp-palette-*` and have no dark-theme rules of their own.
 - Every dialog uses the one `.zwp-dialog` frame.
+- Explain a control with `data-zwp-tip`, never with `title`. An icon without text also needs an `aria-label`.
 - Run `npm run lint:css`, and look at the change in light and dark, at 1440px and 390px.
 - Before you change CSS or UI, load the skill `l-design-system` (`.claude/skills/l-design-system/SKILL.md`).
