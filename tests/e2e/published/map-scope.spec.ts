@@ -1,13 +1,27 @@
 import type { Page } from "@playwright/test";
 import { applyProjectJson, findNode, readProjectJson } from "../support/editing.js";
-import { camera, details, detailsTitle, expect, mapNode, nodeBoxes, openPlanner, setMode, test, treeEntry } from "../support/fixtures.js";
+import {
+  camera,
+  details,
+  detailsTitle,
+  expect,
+  layoutButton,
+  mapNode,
+  mapNodes,
+  mapSurface,
+  nodeBoxes,
+  openPlanner,
+  projectSelect,
+  setMode,
+  test,
+  treeEntry,
+} from "../support/fixtures.js";
 import { addExampleMarks, bulkBar, legendButton, legendDialog } from "../support/marks.js";
 
 const focusButton = (page: Page, id: string) => page.locator(`.zwp-tree__row[data-tree-id="${id}"] .zwp-tree__focus`);
 const broadenButton = (page: Page) => page.getByRole("button", { name: "ツリーを広げる" });
 const chip = (page: Page) => page.locator(".zwp-map__scope");
-const mapIds = (page: Page) =>
-  page.locator(".zwp-map [data-node-id]").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.nodeId!));
+const mapIds = (page: Page) => mapNodes(page).evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.nodeId!));
 const treeIds = (page: Page) =>
   page.locator(".zwp-tree__entry").evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.treeEntry!));
 const GUIDES = ["guides", "leqa-guide-ep1", "mordax-data-guide-ep1", "oxi-coral-guide-ep1"];
@@ -24,21 +38,21 @@ async function expectFitted(page: Page) {
   }
 }
 
-for (const layout of ["横型レイアウト", "縦型レイアウト"]) {
+for (const layout of ["横型", "縦型"] as const) {
   test(`the map follows the narrowed sidebar and comes back with its folds (${layout})`, async ({ page }) => {
     await openPlanner(page);
-    await page.getByTitle(layout).click();
+    await layoutButton(page, layout).click();
     await mapNode(page, "support").locator(".zwp-node__toggle").click();
     const whole = await mapIds(page);
     const json = await readProjectJson(page);
     // Pan, so that narrowing has to refit.
-    await page.locator(".zwp-map__surface").focus();
+    await mapSurface(page).focus();
     await page.keyboard.press("ArrowLeft");
 
     await focusButton(page, "guides").click();
-    await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(4);
-    expect(await mapIds(page)).toEqual(GUIDES);
-    expect(await treeIds(page)).toEqual(GUIDES);
+    await expect(mapNodes(page)).toHaveCount(4);
+    await expect.poll(() => mapIds(page)).toEqual(GUIDES);
+    await expect.poll(() => treeIds(page)).toEqual(GUIDES);
     await expect(mapNode(page, "guides")).toHaveClass(/zwp-node--root/);
     await expect(detailsTitle(page)).toHaveText("商品一覧");
     await expect(chip(page)).toHaveText("「ガイド」だけを表示中");
@@ -47,7 +61,7 @@ for (const layout of ["横型レイアウト", "縦型レイアウト"]) {
 
     await broadenButton(page).click();
     await expect(chip(page)).toHaveCount(0);
-    expect(await mapIds(page)).toEqual(whole);
+    await expect.poll(() => mapIds(page)).toEqual(whole);
   });
 }
 
@@ -56,13 +70,13 @@ test("folds of a branch are its own, and fold-all stays inside it", async ({ pag
   const whole = await mapIds(page);
   await focusButton(page, "guides").click();
   await mapNode(page, "guides").locator(".zwp-node__toggle").click();
-  expect(await mapIds(page)).toEqual(["guides"]);
+  await expect.poll(() => mapIds(page)).toEqual(["guides"]);
   await page.getByRole("button", { name: "マップをすべて展開" }).click();
-  expect(await mapIds(page)).toEqual(GUIDES);
+  await expect.poll(() => mapIds(page)).toEqual(GUIDES);
   await page.getByRole("button", { name: "マップを折りたたむ" }).click();
-  expect(await mapIds(page)).toEqual(["guides"]);
+  await expect.poll(() => mapIds(page)).toEqual(["guides"]);
   await broadenButton(page).click();
-  expect(await mapIds(page)).toEqual(whole);
+  await expect.poll(() => mapIds(page)).toEqual(whole);
 });
 
 test("the chip returns to the whole tree, also with the sidebar hidden, and Esc does not", async ({ page }) => {
@@ -74,13 +88,13 @@ test("the chip returns to the whole tree, also with the sidebar hidden, and Esc 
   const minimap = (await page.locator(".zwp-minimap").boundingBox())!;
   const box = (await chip(page).boundingBox())!;
   expect(box.y + box.height).toBeLessThan(minimap.y);
-  await page.locator(".zwp-map__surface").focus();
+  await mapSurface(page).focus();
   await page.keyboard.press("Escape");
   await expect(chip(page)).toBeVisible();
   await page.getByRole("button", { name: "絞り込みを解除" }).click();
   await expect(chip(page)).toHaveCount(0);
-  await expect(page.locator(".zwp-map__surface")).toBeFocused();
-  expect(await mapIds(page)).toEqual(whole);
+  await expect(mapSurface(page)).toBeFocused();
+  await expect.poll(() => mapIds(page)).toEqual(whole);
 });
 
 test("the chip follows the page name setting", async ({ page }) => {
@@ -133,7 +147,7 @@ test("highlighting and the bulk bar tell what is outside the branch", async ({ p
   await addExampleMarks(page);
   await treeEntry(page, "about").click();
   await treeEntry(page, "leqa-guide-ep1").click({ modifiers: ["Shift"] });
-  await page.locator(".zwp-map__surface").focus();
+  await mapSurface(page).focus();
   await page.keyboard.press("1");
   await focusButton(page, "guides").click();
   await expect(bulkBar(page)).toContainText("2 ページ");
@@ -156,7 +170,7 @@ test("a mark key does nothing while the selected page is outside the branch", as
   await addExampleMarks(page);
   const before = await readProjectJson(page);
   await focusButton(page, "guides").click();
-  await page.locator(".zwp-map__surface").focus();
+  await mapSurface(page).focus();
   await page.keyboard.press("1");
   expect(await readProjectJson(page)).toEqual(before);
   await mapNode(page, "leqa-guide-ep1").locator(".zwp-node__card").click();
@@ -167,12 +181,12 @@ test("a mark key does nothing while the selected page is outside the branch", as
 test("the branch is kept per project", async ({ page }) => {
   await openPlanner(page);
   await focusButton(page, "guides").click();
-  await page.locator(".zwp-project__select").selectOption("planner/guides.json");
+  await projectSelect(page).selectOption("planner/guides.json");
   await expect(chip(page)).toHaveCount(0);
-  await page.locator(".zwp-project__select").selectOption("planner/sitemap.json");
+  await projectSelect(page).selectOption("planner/sitemap.json");
   await expect(chip(page)).toBeVisible();
-  expect(await mapIds(page)).toEqual(GUIDES);
-  expect(await treeIds(page)).toEqual(GUIDES);
+  await expect.poll(() => mapIds(page)).toEqual(GUIDES);
+  await expect.poll(() => treeIds(page)).toEqual(GUIDES);
 });
 
 test.describe("on a phone", () => {
@@ -194,7 +208,7 @@ test.describe("on a phone", () => {
     const before = await camera(page);
     await page.getByRole("button", { name: "絞り込みを解除" }).click();
     await expect(chip(page)).toHaveCount(0);
-    expect(await camera(page)).not.toBe(before);
+    await expect.poll(() => camera(page)).not.toBe(before);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 });

@@ -1,5 +1,19 @@
 import type { Page } from "@playwright/test";
-import { details, detailsTitle, expect, mapNode, openPlanner, saveState, setMode, test, treeEntry } from "../support/fixtures.js";
+import {
+  details,
+  detailsTitle,
+  expect,
+  mapNode,
+  mapNodes,
+  openPlanner,
+  projectSelect,
+  saveState,
+  setMode,
+  test,
+  treeEntry,
+  treeQuery,
+  treeResults,
+} from "../support/fixtures.js";
 import { appendToNote, readProjectJson } from "../support/editing.js";
 
 const FIELD_NOTES = "planner/field-notes.json";
@@ -7,7 +21,7 @@ const ARTICLES = "field-notes-articles";
 
 async function openFieldNotes(page: Page) {
   await openPlanner(page);
-  await page.locator(".zwp-project__select").selectOption(FIELD_NOTES);
+  await projectSelect(page).selectOption(FIELD_NOTES);
   await expect(mapNode(page, ARTICLES)).toBeVisible();
 }
 
@@ -25,7 +39,7 @@ test.describe("page collections", () => {
     await expect(node.locator(".zwp-node__layer")).toHaveCount(2);
     await expect(mapNode(page, "field-notes-about").locator(".zwp-node__layer")).toHaveCount(0);
     // Pages, the three collection nodes, and no member cards.
-    await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(8);
+    await expect(mapNodes(page)).toHaveCount(8);
     await expect(page.locator('.zwp-map [data-node-id^="fn-"]')).toHaveCount(0);
     await expect(mapNode(page, "travel-notes-drafts").locator(".zwp-node__count")).toHaveText("0 ページ");
     // The connector to a collection is drawn as a grouping, not a page link.
@@ -88,8 +102,8 @@ test.describe("page collections", () => {
 
   test("returning to a far member mounts only its block of the list", async ({ page }) => {
     await openFieldNotes(page);
-    await page.locator(".zwp-tree__query").fill("Field Note 1490");
-    await page.locator(".zwp-tree__query").press("Enter");
+    await treeQuery(page).fill("Field Note 1490");
+    await treeQuery(page).press("Enter");
     await expect(detailsTitle(page)).toHaveText("Field Note 1490: Notes from the Canyon");
     await details(page).locator(".zwp-details__collection-back").click();
     await expect(page.locator('[data-member-id="fn-1490"]')).toBeFocused();
@@ -101,14 +115,14 @@ test.describe("page collections", () => {
 
   test("finds collection pages from the planner search with their collection context", async ({ page }) => {
     await openFieldNotes(page);
-    const query = page.locator(".zwp-tree__query");
+    const query = treeQuery(page);
     await query.fill("1497");
     const result = page.locator('.zwp-tree__row--result[data-tree-id="fn-1497"]');
     await expect(result).toBeVisible();
     await expect(result.locator(".zwp-tree__sub--context")).toHaveText("Field Notes › Articles");
     // A short query over every member mounts a bounded number of rows.
     await query.fill("field note");
-    await expect(page.locator(".zwp-tree__row--result")).toHaveCount(200);
+    await expect(treeResults(page)).toHaveCount(200);
     await expect(page.locator(".zwp-tree__more")).toContainText("ほかに 1,302 件");
     await query.fill("articles");
     await page.locator(`.zwp-tree__row--result[data-tree-id="${ARTICLES}"] .zwp-tree__entry`).click();

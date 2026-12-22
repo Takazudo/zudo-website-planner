@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { details, expect, openPlanner, test } from "../support/fixtures.js";
+import { details, expect, mapSurface, openPlanner, test } from "../support/fixtures.js";
 
 const VIEW = { width: 1440, height: 900 };
 const BALLOON_THRESHOLD = 32;
@@ -40,6 +40,22 @@ const mapSnapshot = (page: Page) =>
       camera: world.dataset.zwpCamera,
       zoom: document.querySelector(".zwp-zoom__scale")!.textContent,
     };
+  });
+
+/**
+ * Resolves once the window or panel change has reached the map: the stage keeps its size over two
+ * frames, so its ResizeObserver has run and any refit it wanted would show in the camera.
+ */
+const stageSettled = (page: Page) =>
+  page.evaluate(async () => {
+    const stage = document.querySelector(".zwp-stage")!;
+    const size = () => stage.clientWidth + "x" + stage.clientHeight;
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    for (let last = "", stable = 0; stable < 2;) {
+      await frame();
+      stable = size() === last ? stable + 1 : 0;
+      last = size();
+    }
   });
 
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, steps = 15) {
@@ -234,21 +250,24 @@ test("stage resizes refit an auto-fitted map and keep a moved one", async ({ pag
   const cam = async () => (await mapSnapshot(page)).camera;
   const initial = await cam();
   await page.keyboard.press("Alt+1");
-  await page.waitForTimeout(150);
+  await expect(details(page)).toHaveAttribute("data-zwp-dock", "float");
+  await stageSettled(page);
   expect(await cam(), "undocking keeps the camera").toBe(initial);
   await page.keyboard.press("Alt+3");
   await expect.poll(cam, { message: "docking at the bottom refits" }).not.toBe(initial);
   await page.keyboard.press("Alt+2");
   await expect.poll(cam, { message: "docking right refits back" }).toBe(initial);
 
-  const surface = (await page.locator(".zwp-map__surface").boundingBox())!;
+  const surface = (await mapSurface(page).boundingBox())!;
   await drag(page, { x: surface.x + 200, y: surface.y + 300 }, { x: surface.x + 260, y: surface.y + 340 }, 6);
   const panned = await cam();
   expect(panned).not.toBe(initial);
   await page.keyboard.press("Alt+3");
-  await page.waitForTimeout(150);
+  await expect(details(page)).toHaveAttribute("data-zwp-dock", "bottom");
+  await stageSettled(page);
   expect(await cam(), "a panned camera survives docking").toBe(panned);
   await page.getByRole("button", { name: "サイトツリーの表示切替" }).click();
-  await page.waitForTimeout(150);
+  await expect(page.locator("#zwp-left")).toBeHidden();
+  await stageSettled(page);
   expect(await cam(), "and panel toggles").toBe(panned);
 });

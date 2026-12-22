@@ -1,9 +1,9 @@
-import { details, detailsTitle, expect, openPlanner, saveState, test } from "../support/fixtures.js";
+import { details, detailsTitle, expect, modeButton, openPlanner, saveState, test } from "../support/fixtures.js";
 
 // State 2: the local dev server opens in edit mode with typed properties and Markdown editable.
 test("local mode shows typed properties and Markdown with edit controls", async ({ page }) => {
   await openPlanner(page);
-  await expect(page.locator(".zwp-mode button[title='編集モード']")).toHaveAttribute("aria-pressed", "true");
+  await expect(modeButton(page, "edit")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("data-zwp-mode", "edit");
   await expect(saveState(page)).toHaveText("ローカル保存済み");
   await expect(detailsTitle(page)).toHaveText("商品一覧");

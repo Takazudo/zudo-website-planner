@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 
 /** Opens the Markdown note editor of the selected page and waits until CodeMirror has focus. */
@@ -31,12 +31,15 @@ export async function editSelectProperty(page: Page, label: string, value: strin
   await expect(form).toBeHidden();
 }
 
+/** One icon of the picker by its zudo-icons id; the visible label is not unique across subjects. */
+export const iconChoice = (picker: Locator, id: string) => picker.locator(`button[data-icon-id="${id}"]`);
+
 export async function chooseIcon(page: Page, search: string, id: string): Promise<void> {
   await page.getByRole("button", { name: "ページのアイコンを変更" }).click();
   const picker = page.locator("dialog.zwp-icon-picker");
   await expect(picker).toBeVisible();
   await picker.getByRole("searchbox", { name: "アイコンを検索" }).fill(search);
-  await picker.locator(`.zwp-icon-picker__grid button[title$="/ ${id}"]`).click();
+  await iconChoice(picker, id).click();
   await expect(picker).toBeHidden();
 }
 

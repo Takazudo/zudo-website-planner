@@ -1,10 +1,25 @@
 import type { Page } from "@playwright/test";
-import { camera, expect, mapNode, mapWorld, nodeBoxes, openPlanner, test } from "../support/fixtures.js";
+import {
+  camera,
+  displaySettingsButton,
+  expect,
+  layoutButton,
+  mapNode,
+  mapNodes,
+  mapSurface,
+  mapWorld,
+  nodeBoxes,
+  openPlanner,
+  projectSelect,
+  test,
+  treeQuery,
+  treeResults,
+} from "../support/fixtures.js";
 
 const scaleOf = async (page: Page) => Number((await camera(page)).split(",")[2]);
 
 async function openDisplaySettings(page: Page) {
-  const toggle = page.locator(".zwp-map__prefs");
+  const toggle = displaySettingsButton(page);
   if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
   const panel = page.getByRole("dialog", { name: "表示設定" });
   await expect(panel).toBeVisible();
@@ -26,12 +41,12 @@ function overlaps(boxes: { id: string; x: number; y: number; w: number; h: numbe
 // State 3: the guides project (long titles) never overlaps node boxes in any sizing mode or orientation.
 test("guides project has no overlapping node boxes in fixed, max and auto sizing", async ({ page }) => {
   await openPlanner(page);
-  await page.locator(".zwp-project__select").selectOption("planner/guides.json");
-  await expect(page.locator(".zwp-project__select")).toHaveValue("planner/guides.json");
-  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(10);
+  await projectSelect(page).selectOption("planner/guides.json");
+  await expect(projectSelect(page)).toHaveValue("planner/guides.json");
+  await expect(mapNodes(page)).toHaveCount(10);
 
-  for (const orientation of ["横型レイアウト", "縦型レイアウト"]) {
-    await page.getByTitle(orientation).click();
+  for (const orientation of ["横型", "縦型"] as const) {
+    await layoutButton(page, orientation).click();
     for (const [label, mode] of [
       ["固定", "fixed"],
       ["上限あり", "max"],
@@ -40,7 +55,7 @@ test("guides project has no overlapping node boxes in fixed, max and auto sizing
       const panel = await openDisplaySettings(page);
       await panel.getByRole("button", { name: label, exact: true }).click();
       await expect(mapWorld(page)).toHaveClass(new RegExp(`zwp-map__world--width-${mode}`));
-      await page.locator(".zwp-map__prefs").click();
+      await displaySettingsButton(page).click();
       await page.getByRole("button", { name: "全体を表示" }).click();
       const boxes = await nodeBoxes(page);
       expect(boxes).toHaveLength(10);
@@ -54,8 +69,8 @@ test("guides project has no overlapping node boxes in fixed, max and auto sizing
 test.describe("map controls", () => {
   test("switches between horizontal and vertical layouts", async ({ page }) => {
     await openPlanner(page);
-    const horizontal = page.getByTitle("横型レイアウト");
-    const vertical = page.getByTitle("縦型レイアウト");
+    const horizontal = layoutButton(page, "横型");
+    const vertical = layoutButton(page, "縦型");
     await expect(horizontal).toHaveAttribute("aria-pressed", "true");
     await expect(mapWorld(page)).toHaveClass(/zwp-map__world--horizontal/);
     let root = (await mapNode(page, "home").boundingBox())!;
@@ -87,7 +102,7 @@ test.describe("map controls", () => {
 
     await page.getByRole("button", { name: "マップを折りたたむ" }).click();
     // Collapsing keeps the root and its direct children (7) visible.
-    await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(8);
+    await expect(mapNodes(page)).toHaveCount(8);
     await expect(mapNode(page, "products").locator(".zwp-node__toggle")).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByRole("button", { name: "マップをすべて展開" })).toBeVisible();
   });
@@ -108,7 +123,7 @@ test.describe("map controls", () => {
     await page.getByRole("button", { name: "マップをすべて展開" }).click();
     for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "拡大" }).click();
     await page.getByRole("button", { name: "全体を表示" }).click();
-    const surface = (await page.locator(".zwp-map__surface").boundingBox())!;
+    const surface = (await mapSurface(page).boundingBox())!;
     const boxes = await nodeBoxes(page);
     expect(boxes).toHaveLength(25);
     for (const box of boxes) {
@@ -121,9 +136,9 @@ test.describe("map controls", () => {
 
   test("tree search highlights matches, selects with Enter and reports empty results", async ({ page }) => {
     await openPlanner(page);
-    const query = page.getByRole("searchbox", { name: "名前・URLで検索" }).or(page.locator(".zwp-tree__query"));
+    const query = treeQuery(page);
     await query.fill("ガイド");
-    const results = page.locator(".zwp-tree__row--result");
+    const results = treeResults(page);
     await expect(results.first()).toBeVisible();
     const ids = await results.evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.treeId));
     expect(ids).toContain("guides");
@@ -154,5 +169,5 @@ test("a Safari trackpad pinch (GestureEvent) zooms around the pointer", async ({
     if (!fire("gesturestart", 1) || !fire("gesturechange", 1.25) || !fire("gesturechange", 1.5)) throw new Error("not prevented");
     fire("gestureend", 1.5);
   });
-  expect(await scaleOf(page)).toBeCloseTo(Math.min(2.5, before * 1.5), 3);
+  await expect.poll(() => scaleOf(page)).toBeCloseTo(Math.min(2.5, before * 1.5), 3);
 });

@@ -1,4 +1,4 @@
-import { details, detailsTitle, expect, mapNode, openPlanner, test, treeEntry } from "../support/fixtures.js";
+import { details, detailsTitle, expect, mapNode, mapNodes, modeButton, openPlanner, test, treeEntry } from "../support/fixtures.js";
 
 // State 1: the published build opens in read mode with the whole tree and no edit affordances.
 test.describe("published read mode", () => {
@@ -9,13 +9,13 @@ test.describe("published read mode", () => {
     });
     await openPlanner(page);
 
-    await expect(page.locator(".zwp-mode button[title='閲覧モード']")).toHaveAttribute("aria-pressed", "true");
+    await expect(modeButton(page, "read")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveAttribute("data-zwp-mode", "read");
 
     // Full tree: every page of the zzmod sample is listed and drawn on the map.
     await expect(page.locator(".zwp-tree__entry")).toHaveCount(25);
     await page.getByRole("button", { name: "マップをすべて展開" }).click();
-    await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(25);
+    await expect(mapNodes(page)).toHaveCount(25);
     await expect(treeEntry(page, "products")).toHaveAttribute("aria-current", "page");
     await expect(mapNode(page, "products").locator(".zwp-node__card")).toHaveAttribute("aria-pressed", "true");
 

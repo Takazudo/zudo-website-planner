@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, openPlanner, setMode, test } from "../support/fixtures.js";
+import { displaySettingsButton, expect, mapSurface, openPlanner, setMode, test } from "../support/fixtures.js";
 
 type Region = "header" | "tree" | "map" | "details" | "other";
 
@@ -51,7 +51,7 @@ test("tree, map surface and dock buttons show a focus ring when focused by keybo
   await openPlanner(page);
   for (const target of [
     page.locator('.zwp-tree__entry[data-tree-entry="products"]'),
-    page.locator(".zwp-map__surface"),
+    mapSurface(page),
     page.locator(".zwp-details__dock--float"),
     page.locator(".zwp-zoom__scale"),
   ]) {
@@ -87,7 +87,7 @@ test("Escape closes each modal and returns focus to its opener", async ({ page }
   await expectEscapeRestoresFocus(page, page.getByRole("button", { name: "プロパティ設定" }), page.locator("dialog.zwp-fields"));
 
   // The display settings popover closes on Escape and returns focus to its toggle.
-  const prefs = page.locator(".zwp-map__prefs");
+  const prefs = displaySettingsButton(page);
   await prefs.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "表示設定" })).toBeVisible();

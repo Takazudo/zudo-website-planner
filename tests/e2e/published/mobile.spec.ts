@@ -1,5 +1,5 @@
 import type { CDPSession, Page } from "@playwright/test";
-import { camera, details, detailsTitle, expect, mapNode, openPlanner, test, treeEntry } from "../support/fixtures.js";
+import { camera, details, detailsTitle, expect, mapNode, mapSurface, openPlanner, test, treeEntry } from "../support/fixtures.js";
 
 // State 16: phone layout uses drawers for the tree and the details.
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -49,7 +49,7 @@ async function smallControls(page: Page, selectors: string[]): Promise<string[]>
     for (const control of await page.locator(selector).all()) {
       const box = await control.boundingBox();
       if (!box || (box.width >= 32 && box.height >= 32)) continue;
-      const name = (await control.getAttribute("aria-label")) ?? (await control.getAttribute("title")) ?? (await control.innerText());
+      const name = (await control.getAttribute("aria-label")) ?? (await control.innerText());
       small.push(`${name}: ${Math.round(box.width)}x${Math.round(box.height)}`);
     }
   }
@@ -91,7 +91,7 @@ async function readCamera(page: Page) {
 }
 
 async function surfaceOrigin(page: Page) {
-  const box = (await page.locator(".zwp-map__surface").boundingBox())!;
+  const box = (await mapSurface(page).boundingBox())!;
   return { x: box.x, y: box.y };
 }
 

@@ -1,4 +1,4 @@
-import { details, expect, openPlanner, saveState, setMode, test } from "../support/fixtures.js";
+import { details, expect, openPlanner, projectSelect, saveState, setMode, test } from "../support/fixtures.js";
 import { openNoteEditor, readProjectJson } from "../support/editing.js";
 import { closeProjectNote, editProjectNote, openProjectNote, projectNote, projectNoteButton } from "../support/project-note.js";
 
@@ -64,12 +64,12 @@ test("each project has its own note, and read mode only shows it", async ({ page
   await expect(projectNote(page).locator(".zwp-note__view")).toHaveText("最初のプロジェクト");
   await closeProjectNote(page);
 
-  await page.locator(".zwp-project__select").selectOption("planner/guides.json");
+  await projectSelect(page).selectOption("planner/guides.json");
   await expect(projectNoteButton(page)).toHaveAccessibleName("プロジェクトノート");
   await openProjectNote(page);
   await expect(projectNote(page).locator(".zwp-note__empty")).toBeVisible();
   await closeProjectNote(page);
-  await page.locator(".zwp-project__select").selectOption("planner/sitemap.json");
+  await projectSelect(page).selectOption("planner/sitemap.json");
   await expect(projectNoteButton(page)).toHaveAccessibleName("プロジェクトノート（記入あり）");
 });
 

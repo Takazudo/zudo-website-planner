@@ -57,7 +57,7 @@ function PickerContent(props: { store: PlannerStore; close: () => void }) {
             const { id, label } = item.value;
             const pressed = computed(() => (current.value === id ? "true" : "false"));
             return (
-              <button type="button" aria-pressed={pressed} title={label + " / " + id} on:click={() => assign(id)}>
+              <button type="button" data-icon-id={id} aria-pressed={pressed} title={label + " / " + id} on:click={() => assign(id)}>
                 <span class="zwp-icon-picker__art" aria-hidden="true" rawHtml={store.icons.icons[id].svg} />
                 <span class="zwp-icon-picker__label">{label}</span>
               </button>

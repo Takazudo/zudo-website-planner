@@ -1,9 +1,11 @@
 import type { Page } from "@playwright/test";
 import { SITEMAP_FILE, readJson, writeJson } from "../support/planner-files.js";
-import { details, expect, openPlanner, saveState, setMode, test } from "../support/fixtures.js";
+import { details, expect, httpError, openPlanner, saveState, setMode, test } from "../support/fixtures.js";
 import { editSelectProperty, findNode, openNoteEditor, type ProjectJson } from "../support/editing.js";
 
 const diskPageType = () => findNode(readJson<ProjectJson>(SITEMAP_FILE), "products").props?.find((p) => p.key === "pageType")?.value;
+
+const projectApi = (baseURL: string) => new URL("/__zwp/api/project?file=planner%2Fsitemap.json", baseURL);
 
 /** Records every text the save indicator shows, so short-lived states are not missed. */
 async function recordSaveStates(page: Page) {
@@ -33,7 +35,8 @@ test.describe("local saving", () => {
     await expect(details(page).locator(".zwp-prop").first()).toContainText("ガイド記事");
   });
 
-  test("a failed save is reported and the edit stays recoverable", async ({ page }) => {
+  test("a failed save is reported and the edit stays recoverable", async ({ page, baseURL, expectConsoleError }) => {
+    expectConsoleError(httpError(500, "Internal Server Error", projectApi(baseURL!)));
     await openPlanner(page);
     await page.route("**/__zwp/api/project**", (route) =>
       route.request().method() === "PATCH"
@@ -68,7 +71,8 @@ test.describe("local saving", () => {
     await expect.poll(diskPageType).toBe("ガイド記事");
   });
 
-  test("a stale revision shows a conflict instead of overwriting the file", async ({ page }) => {
+  test("a stale revision shows a conflict instead of overwriting the file", async ({ page, baseURL, expectConsoleError }) => {
+    expectConsoleError(httpError(412, "Precondition Failed", projectApi(baseURL!)));
     await openPlanner(page);
     const disk = readJson<ProjectJson>(SITEMAP_FILE);
     disk.name = "Takazudo Modular (disk edit)";

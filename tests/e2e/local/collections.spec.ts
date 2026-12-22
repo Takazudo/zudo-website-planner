@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { SITE_ROOT, readJson } from "../support/planner-files.js";
-import { details, detailsTitle, expect, mapNode, openPlanner, saveState, test, treeEntry } from "../support/fixtures.js";
+import { details, detailsTitle, expect, mapNode, openPlanner, projectSelect, saveState, test, treeEntry } from "../support/fixtures.js";
 import { appendToNote } from "../support/editing.js";
 
 interface Member {
@@ -16,7 +16,7 @@ const articles = () => readJson<FieldNotes>(FILE).root.children.find((n) => n.id
 
 test("a collection page edit saves to the file and keeps the collection intact", async ({ page }) => {
   await openPlanner(page);
-  await page.locator(".zwp-project__select").selectOption("planner/field-notes.json");
+  await projectSelect(page).selectOption("planner/field-notes.json");
   await expect(mapNode(page, "field-notes-articles")).toBeVisible();
   await treeEntry(page, "field-notes-articles").click();
   await page.locator('[data-member-id="fn-0003"]').click();

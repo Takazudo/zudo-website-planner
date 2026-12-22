@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { detailsTitle, expect, mapNode, openPlanner, test } from "../support/fixtures.js";
+import { detailsTitle, displaySettingsButton, expect, mapNode, openPlanner, projectSelect, test } from "../support/fixtures.js";
 
 const FIELD_NOTES = "planner/field-notes.json";
 const ARTICLES = "field-notes-articles";
@@ -8,7 +8,7 @@ const DRAFTS = "travel-notes-drafts";
 
 async function openFieldNotes(page: Page) {
   await openPlanner(page);
-  await page.locator(".zwp-project__select").selectOption(FIELD_NOTES);
+  await projectSelect(page).selectOption(FIELD_NOTES);
   await expect(mapNode(page, ARTICLES)).toBeVisible();
 }
 
@@ -84,7 +84,7 @@ test.describe("collection spread", () => {
 
   test("the display settings spread and gather every collection", async ({ page }) => {
     await openFieldNotes(page);
-    await page.locator(".zwp-map__prefs").click();
+    await displaySettingsButton(page).click();
     const panel = page.getByRole("dialog", { name: "表示設定" });
     const spreadGroup = panel.locator(".zwp-map-settings__spread");
     await expect(spreadGroup).toContainText("コレクションのページ");
@@ -92,7 +92,7 @@ test.describe("collection spread", () => {
     await expect(panel).toBeHidden();
     await expect(spreadNodes(page)).toHaveCount(2);
 
-    await page.locator(".zwp-map__prefs").click();
+    await displaySettingsButton(page).click();
     await spreadGroup.getByRole("button", { name: "すべてまとめる" }).click();
     await expect(spreadNodes(page)).toHaveCount(0);
   });
@@ -100,7 +100,7 @@ test.describe("collection spread", () => {
   test("projects without collections show no spread controls", async ({ page }) => {
     await openPlanner(page);
     await expect(page.locator(".zwp-map__spread-all")).toBeHidden();
-    await page.locator(".zwp-map__prefs").click();
+    await displaySettingsButton(page).click();
     await expect(page.getByRole("dialog", { name: "表示設定" }).locator(".zwp-map-settings__spread")).toBeHidden();
   });
 });

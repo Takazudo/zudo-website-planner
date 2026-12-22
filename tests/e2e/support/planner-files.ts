@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { expect } from "@playwright/test";
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 /**
@@ -31,20 +32,32 @@ export function backupPlannerFiles(): void {
 }
 
 /** Restores files only when their content differs, so the dev server sees no needless change events. */
-/** Returns true when a file was rewritten, so callers can let the dev server settle. */
-export function restorePlannerFiles(): boolean {
-  let changed = false;
+export function restorePlannerFiles(): void {
   for (const file of plannerFiles()) {
     const backup = join(BACKUP_DIR, file);
     if (!existsSync(backup)) continue;
     const saved = readFileSync(backup);
     const target = join(REPO_ROOT, file);
-    if (!readFileSync(target).equals(saved)) {
-      writeFileSync(target, saved);
-      changed = true;
-    }
+    if (!readFileSync(target).equals(saved)) writeFileSync(target, saved);
   }
-  return changed;
+}
+
+/**
+ * Waits until the dev server serves the project files as they are on disk. No reload can follow: the
+ * dev server watches planner.config.json only, and no test in the shared local project writes that file.
+ */
+export async function waitUntilServed(baseURL: string): Promise<void> {
+  const { projects } = readJson<{ projects: { file: string }[] }>(CONFIG_FILE);
+  const onDisk = projects.map(({ file }) => ({ file, project: readJson(join(SITE_ROOT, file)) }));
+  await expect
+    .poll(
+      async () => {
+        const response = await fetch(new URL("/__zwp/api/session", baseURL));
+        return ((await response.json()) as { projects: unknown }).projects;
+      },
+      { message: "the dev server serves the restored planner files" },
+    )
+    .toEqual(onDisk);
 }
 
 export function gitDirtyPlannerFiles(): string {

@@ -10,3 +10,12 @@ Keep matching paths, ordering and links. Put newest changes first, cite the issu
 Follow `docs/release.md` for maintainer-approved publication. Manifest versions and schema numbers are not releases. Check both scoped packages with `npm view` and compare GitHub release records. To release, use `/l-make-release` (`.claude/skills/l-make-release/SKILL.md`): its release PR moves the Unreleased notes to matching `changelog/v<version>.mdx` pages and updates each package's `CHANGELOG.md` before publication. Keep Unreleased first and version pages newest first via sidebar_position.
 
 Use the Node version from mise.toml. Run `npm ci`, `npm ci --prefix apps/docs`, `npm run build:package`, `npm run check:docs-examples`, `npm --prefix apps/docs run check` and `npm run docs:build` (includes check:dist). Check both home links and locale switching in the built site.
+
+# Tests
+
+- Pure logic: Vitest. Markup, focus, pointer, CSS or layout: Playwright `published`. Saving: Playwright `local`. Specs live in `tests/e2e/{published,local,demo}/`; anywhere else they would not run.
+- Select by role and accessible name, through the helpers in `tests/e2e/support/`. Never by `title`.
+- No fixed waits without a written reason. Load the page once per test unless the reload is the subject.
+- Never weaken, skip or retry a test to get green. When you remove one, name what still covers its behavior.
+
+Details: `apps/docs/src/content/docs/development/testing.mdx`.
