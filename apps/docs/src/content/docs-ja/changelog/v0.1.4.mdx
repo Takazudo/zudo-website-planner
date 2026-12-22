@@ -1,0 +1,15 @@
+---
+title: v0.1.4
+description: 色のマークと凡例でページを分類し、多くのページをまとめて選択できます。タッチ画面ではピンチでズームできます。
+sidebar_position: 2
+---
+
+2026-12-22 に [`@takazudo/zudo-website-planner@0.1.4`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.1.4) と [`@takazudo/create-zudo-website-planner@0.1.4`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.1.4) をコミット `d536c60` から `Release` ワークフローで公開しました（[GitHub リリース v0.1.4](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.4)）。
+
+- 色のマークを追加しました。新しい「凡例」ダイアログで、自由な意味を付けた色を 8 個まで定義し、ページとコレクションに付けられます。範囲選択で多くのページを選んで一度にマークを付け、マークごとにページを強調し、マークと凡例の変更を元に戻せます。マークは `sitemap.json` に保存され、変更 JSON にも含まれます（[#50](https://github.com/Takazudo/zudo-website-planner/issues/50)、[色のマークと凡例](../guides/color-marks.mdx)）。
+- ページやコレクションに `marks` があるファイルには、このリリースが必要です。0.1.3 以前のバージョンはこのファイルを拒否します。マークのないファイルには影響しません（[#50](https://github.com/Takazudo/zudo-website-planner/issues/50)、[ページノードのフィールド](../reference/page-node-fields.mdx#marks-色のマーク)）。
+- マップで選択中のページは、オレンジ色の塗りつぶしではなくオレンジ色の枠で示すようになりました（[#50](https://github.com/Takazudo/zudo-website-planner/issues/50)、[検索、ナビゲーション、マップの操作](../guides/search-navigation-map-controls.mdx)）。
+- `npm run format` と `npm run format:check` は、`.md` と `.mdx` を `@takazudo/mdx-formatter@1.3.2` で整形します。それ以外のソースは引き続き Prettier が整形します（[#49](https://github.com/Takazudo/zudo-website-planner/pull/49)、[テストと検証](../development/testing.mdx)）。
+- ランタイムパッケージは TypeScript 7.1.2 で型チェックとビルドを行います（[#49](https://github.com/Takazudo/zudo-website-planner/pull/49)、[ローカル開発](../development/local-development.mdx)）。
+- `apps/docs` のドキュメントサイトは `@takazudo/zudo-doc@19.1.1` と `@takazudo/zudo-doc-history-server@19.1.1` を使います（[#48](https://github.com/Takazudo/zudo-website-planner/pull/48)、[ローカル開発](../development/local-development.mdx)）。
+- タッチ画面では、マップ上で 2 本指でピンチすると指の位置を中心にズームできるようになりました。2 本指を動かすとパンし、1 本を離してもそのままパンを続けられます。ピンチ中にページ全体が拡大されることはありません（[#47](https://github.com/Takazudo/zudo-website-planner/pull/47)、[検索、ナビゲーション、マップの操作](../guides/search-navigation-map-controls.mdx)）。
