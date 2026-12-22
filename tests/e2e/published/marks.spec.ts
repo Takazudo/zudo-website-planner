@@ -288,6 +288,34 @@ test.describe("color marks", () => {
     await expect(selectedNodes(page)).toHaveCount(1);
   });
 
+  test("the eye in the legend takes a color off the map and brings it back", async ({ page }) => {
+    await openForMarks(page);
+    await boxTool(page).click();
+    await boxAround(page, "about", "products");
+    await page.keyboard.press("1");
+    await page.keyboard.press("3");
+    await setMode(page, "read");
+    const about = mapNode(page, "about");
+    await expect(about.locator(".zwp-mark-bar i")).toHaveCount(2);
+
+    const eye = (label: string) => legendDialog(page).getByRole("button", { name: "「" + label + "」の色をマップに表示" });
+    await legendButton(page).click();
+    await expect(eye("詳細を確認")).toHaveAttribute("aria-pressed", "true");
+    await eye("詳細を確認").click();
+    await expect(eye("詳細を確認")).toHaveAttribute("aria-pressed", "false");
+    await expect(legendRow(page, "詳細を確認")).toHaveAttribute("aria-pressed", "false");
+    await expect(about.locator(".zwp-mark-bar i")).toHaveCount(1);
+    await eye("コンテンツ不足").click();
+    await expect(page.locator(".zwp-map .zwp-node--marked")).toHaveCount(0);
+    await expect(legendButton(page).locator(".zwp-mark-dots i")).toHaveCount(2);
+    await page.keyboard.press("Escape");
+    await expect(details(page).locator(".zwp-mark-chip--static")).toHaveCount(2);
+
+    await legendButton(page).click();
+    await eye("コンテンツ不足").click();
+    await expect(page.locator(".zwp-map .zwp-node--marked")).toHaveCount(2);
+  });
+
   test("a spread collection is marked by its header and tiles, and listed in the changes", async ({ page }) => {
     await openPlanner(page);
     await page.locator(".zwp-project__select").selectOption("planner/field-notes.json");

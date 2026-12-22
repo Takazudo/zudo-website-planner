@@ -98,6 +98,28 @@ test("opens with a legend and highlights the pages without an English version", 
   await expect(legendDialog(page).locator(".zwp-legend__row")).toHaveCount(5);
 });
 
+test("remembers which legend colors are off the map, per project", async ({ page }) => {
+  await openPlanner(page);
+  const marked = page.locator(".zwp-map .zwp-node--marked");
+  const eyes = legendDialog(page).locator(".zwp-legend__eye");
+  await expect(marked).not.toHaveCount(0);
+  await legendButton(page).click();
+  await expect(eyes).toHaveCount(6);
+  for (const eye of await eyes.all()) await eye.click();
+  await expect(marked).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".zwp-map [data-node-id]").first()).toBeVisible();
+  await expect(marked).toHaveCount(0);
+  await project(page).selectOption("planner/sitemap-en.json");
+  await expect(marked).not.toHaveCount(0);
+  await project(page).selectOption("planner/sitemap.json");
+  await expect(marked).toHaveCount(0);
+  await legendButton(page).click();
+  await eyes.first().click();
+  await expect(eyes.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(legendButton(page).locator(".zwp-mark-dots i")).toHaveCount(1);
+});
+
 test("switches to the independently derived English site", async ({ page }) => {
   await openPlanner(page);
   await project(page).selectOption("planner/sitemap-en.json");

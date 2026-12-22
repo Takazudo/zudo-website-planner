@@ -8,7 +8,7 @@ import { EXAMPLE_MARKS, MARK_COLOR_LABELS, markColorStyle } from "./mark-colors.
 import { MarkSwatch } from "./mark-parts.js";
 import { marksState } from "./marks-state.js";
 
-/** The legend: what each mark means, how many nodes have it, and a highlight toggle per mark. */
+/** The legend: what each mark means, how many nodes have it, and per mark a highlight toggle and an eye that sets whether the map shows its color. */
 function LegendList(props: { store: PlannerStore; close: () => void }) {
   const { store, close } = props;
   const state = marksState(store);
@@ -57,21 +57,40 @@ function LegendList(props: { store: PlannerStore; close: () => void }) {
           {(mark) => {
             const on = computed(() => state.highlight.value.has(mark.value.id));
             const count = computed(() => formatCount(state.countOf(mark.value.id)));
+            const offMap = computed(() => state.hiddenOnMap.value.has(mark.value.id));
+            const onMap = computed(() => !offMap.value);
             return (
-              <button
-                type="button"
-                class="zwp-legend__row"
-                data-mark-id={mark.value.id}
-                style={computed(() => markColorStyle(mark.value.color))}
-                aria-pressed={computed(() => (on.value ? "true" : "false"))}
-                aria-label={computed(() => mark.value.label + "、" + count.value + " ページ")}
-                title="クリックでこのマークを強調"
-                on:click={() => state.toggleHighlight(mark.value.id)}
-              >
-                <i class="zwp-mark-swatch" aria-hidden="true" />
-                <span class="zwp-legend__label">{computed(() => mark.value.label)}</span>
-                <span class="zwp-legend__count">{count}</span>
-              </button>
+              <div class="zwp-legend__item">
+                <button
+                  type="button"
+                  class="zwp-legend__row"
+                  data-mark-id={mark.value.id}
+                  style={computed(() => markColorStyle(mark.value.color))}
+                  aria-pressed={computed(() => (on.value ? "true" : "false"))}
+                  aria-label={computed(() => mark.value.label + "、" + count.value + " ページ")}
+                  title="クリックでこのマークを強調"
+                  on:click={() => state.toggleHighlight(mark.value.id)}
+                >
+                  <i class="zwp-mark-swatch" aria-hidden="true" />
+                  <span class="zwp-legend__label">{computed(() => mark.value.label)}</span>
+                  <span class="zwp-legend__count">{count}</span>
+                </button>
+                <button
+                  type="button"
+                  class="zwp-icon-button zwp-legend__eye"
+                  aria-pressed={computed(() => (onMap.value ? "true" : "false"))}
+                  aria-label={computed(() => "「" + mark.value.label + "」の色をマップに表示")}
+                  title={computed(() => (onMap.value ? "マップの色を非表示にする" : "マップに色を表示する"))}
+                  on:click={() => state.toggleOnMap(mark.value.id)}
+                >
+                  <span hidden={offMap}>
+                    <Glyph store={store} name="eye" />
+                  </span>
+                  <span hidden={onMap}>
+                    <Glyph store={store} name="eye-off" />
+                  </span>
+                </button>
+              </div>
             );
           }}
         </For>

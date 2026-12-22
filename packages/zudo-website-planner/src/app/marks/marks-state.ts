@@ -12,6 +12,7 @@ import {
 import { formatCount } from "../collections/collection-glyph.js";
 import { openDialog } from "../details/details-state.js";
 import { mapState, SPREAD_MEMBER_LIMIT } from "../map/map-state.js";
+import { readStored, writeStored } from "../state/storage.js";
 import type { CommitResult, PlannerStore, ProjectRecord } from "../state/store.js";
 import { treeState } from "../tree/tree-state.js";
 import { markedNodes, MarkHistory, restorePatch, takeSnapshot } from "./mark-history.js";
@@ -35,7 +36,12 @@ export interface MarksState {
   marked: ReadonlySignal<ReadonlyMap<string, readonly string[]>>;
   countOf(markId: string): number;
   marksOf(id: string): MarkDefinition[];
-  /** Marks on the nodes below a folded page or inside a gathered collection, with the number of marked nodes. */
+  /** Marks whose color the map leaves out. A display preference of this browser, kept per project and never saved to it. */
+  hiddenOnMap: ReadonlySignal<ReadonlySet<string>>;
+  toggleOnMap(markId: string): void;
+  /** The marks of a node that the map colors. */
+  mapMarksOf(id: string): MarkDefinition[];
+  /** Marks the map colors on the nodes below a folded page or inside a gathered collection, with the number of those nodes. */
   hiddenMarks(node: PlannerNode | PlannerCollection, shown?: number): { marks: MarkDefinition[]; count: number };
 
   /** Highlighted marks. Session state, never saved. */
@@ -85,6 +91,19 @@ export interface MarksState {
   openLegend(view?: LegendView): void;
 }
 
+export const HIDDEN_MARKS_KEY = "hidden-marks:v1";
+
+/** Accepts stored data of any shape and keeps only lists of mark ids by project file. */
+function readHiddenMarks(): ReadonlyMap<string, readonly string[]> {
+  const raw = readStored(HIDDEN_MARKS_KEY);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return new Map();
+  return new Map(
+    Object.entries(raw).flatMap(([file, ids]) =>
+      Array.isArray(ids) ? [[file, ids.filter((id): id is string => typeof id === "string")] as const] : [],
+    ),
+  );
+}
+
 const NO_MARKS: readonly MarkDefinition[] = [];
 const states = new WeakMap<PlannerStore, MarksState>();
 
@@ -102,6 +121,12 @@ export function marksState(store: PlannerStore): MarksState {
     return out;
   });
   const entryOf = (id: string) => store.index.value.get(id) ?? store.collections.value.get(id);
+
+  const hiddenByFile = signal(readHiddenMarks());
+  const hiddenOnMap = computed<ReadonlySet<string>>(() => {
+    const ids = hiddenByFile.value.get(store.activeFile.value) ?? [];
+    return new Set(legend.value.filter(({ id }) => ids.includes(id)).map(({ id }) => id));
+  });
 
   // Mark ids mean something only in their own project, so the highlight is kept with its file.
   const highlighted = signal<{ file: string; ids: ReadonlySet<string> }>({ file: "", ids: new Set() });
@@ -181,13 +206,25 @@ export function marksState(store: PlannerStore): MarksState {
       const ids = marked.value.get(id);
       return ids ? legend.value.filter((mark) => ids.includes(mark.id)) : [];
     },
+    hiddenOnMap,
+    toggleOnMap(markId) {
+      const ids = new Set(hiddenOnMap.value);
+      if (!ids.delete(markId)) ids.add(markId);
+      const next = new Map(hiddenByFile.value);
+      if (ids.size) next.set(store.activeFile.value, [...ids]);
+      else next.delete(store.activeFile.value);
+      hiddenByFile.value = next;
+      writeStored(HIDDEN_MARKS_KEY, next.size ? Object.fromEntries(next) : undefined);
+    },
+    mapMarksOf: (id) => state.marksOf(id).filter((mark) => !hiddenOnMap.value.has(mark.id)),
     hiddenMarks(node, shown = 0) {
       const inside =
         "pages" in node
           ? node.pages.slice(shown)
           : [...flattenTree(node).map((entry) => entry.node), ...flattenCollections(node).map((entry) => entry.collection)];
-      const used = inside.filter((other) => other !== node && other.marks?.length);
-      return { marks: legend.value.filter(({ id }) => used.some((other) => other.marks!.includes(id))), count: used.length };
+      const colored = legend.value.filter(({ id }) => !hiddenOnMap.value.has(id));
+      const used = inside.filter((other) => other !== node && colored.some(({ id }) => other.marks?.includes(id)));
+      return { marks: colored.filter(({ id }) => used.some((other) => other.marks!.includes(id))), count: used.length };
     },
 
     highlight,
@@ -290,7 +327,12 @@ export function marksState(store: PlannerStore): MarksState {
       });
       const result = commit(
         { pages },
-        state.countText(targets) + (remove ? "から" : "に") + "「" + mark.label + "」を" + (remove ? "外しました" : "付けました"),
+        state.countText(targets) +
+          (remove ? "から" : "に") +
+          "「" +
+          mark.label +
+          "」を" +
+          (remove ? "外しました" : hiddenOnMap.value.has(markId) ? "付けました（マップでは色を非表示）" : "付けました"),
       );
       if (!result.ok) say(result.message);
     },

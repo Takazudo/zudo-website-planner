@@ -294,6 +294,25 @@ describe("selection and highlight", () => {
     expect(state.hiddenMarks(posts, 200).count).toBe(1);
   });
 
+  it("leaves hidden marks out of the map only, per project, without a write", () => {
+    const project = withLegend();
+    findNode(project.root, "a")!.marks = ["check", "video"];
+    findNode(project.root, "a1")!.marks = ["check"];
+    findNode(project.root, "a2")!.marks = ["check", "layout"];
+    const { state, writes } = makeStore(project, "read");
+    state.toggleOnMap("check");
+    expect(state.mapMarksOf("a").map(({ id }) => id)).toEqual(["video"]);
+    expect(state.marksOf("a").map(({ id }) => id)).toEqual(["check", "video"]);
+    const hidden = state.hiddenMarks(findNode(project.root, "a")!);
+    expect(hidden.marks.map(({ id }) => id)).toEqual(["layout"]);
+    expect(hidden.count).toBe(1);
+    state.toggleHighlight("check");
+    expect(state.matches.value).toHaveLength(3);
+    state.toggleOnMap("check");
+    expect(state.mapMarksOf("a")).toHaveLength(2);
+    expect(writes()).toBe(0);
+  });
+
   it("lights the nearest drawn node for a folded match", () => {
     const { state } = makeStore(withLegend());
     state.toggleMark("video", ["p1", "b"]);

@@ -155,7 +155,10 @@ function LegendButton(props: { store: PlannerStore }) {
   const on = computed(() => state.highlight.value.size > 0);
   const off = computed(() => !on.value);
   const empty = computed(() => state.legend.value.length === 0);
-  const shown = computed(() => (on.value ? state.legend.value.filter(({ id }) => state.highlight.value.has(id)) : state.legend.value));
+  const noDots = computed(() => shown.value.length === 0);
+  const shown = computed(() =>
+    state.legend.value.filter(({ id }) => (on.value ? state.highlight.value.has(id) : !state.hiddenOnMap.value.has(id))),
+  );
   const wrapRef: { current: HTMLButtonElement | null } = { current: null };
   return (
     <>
@@ -171,7 +174,7 @@ function LegendButton(props: { store: PlannerStore }) {
         on:click={() => state.openLegend()}
       >
         <MarkDots marks={shown} />
-        <span class="zwp-map__legend-icon" hidden={computed(() => !empty.value)}>
+        <span class="zwp-map__legend-icon" hidden={computed(() => !noDots.value)}>
           <Glyph store={store} name="list" />
         </span>
         <span class="zwp-map__legend-text">{computed(() => (on.value ? "強調中" : "凡例"))}</span>
