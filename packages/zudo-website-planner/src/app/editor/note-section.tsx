@@ -1,31 +1,76 @@
-import { computed, flush, getScope, Show, signal, type ReadonlySignal, type Signal } from "@takazudo/zfb/zudo-react";
+import { computed, flush, getScope, Show, signal, type Child, type ReadonlySignal, type Signal } from "@takazudo/zfb/zudo-react";
 import { renderMarkdown } from "../markdown/render.js";
-import { draftKey, type PlannerStore, type SaveState } from "../state/store.js";
+import { draftKey, type CommitResult, type PlannerStore, type SaveState } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { editorPreferences } from "./preferences.js";
 import { createMarkdownEditor, type MarkdownEditor } from "./zudo-editor.js";
 
-interface NoteArea {
-  /** draftKey of the page whose note editor is open, if any. Survives remounts of the details panel. */
+/** The Markdown note a section shows and edits: a page's or the project's. */
+export interface NoteTarget {
+  /** Second part of the draft key: the page id, or an empty string for the project. */
+  id: string;
+  /** Accessible name of the text field. */
+  editorLabel: string;
+  read(): string | undefined;
+  /** Confirms the text; null removes the note. */
+  commit(body: string | null, options: { immediate?: boolean; flush?: boolean }): CommitResult;
+}
+
+export function pageNote(store: PlannerStore, id: string): NoteTarget {
+  return {
+    id,
+    editorLabel: "Markdownノート",
+    read: () => store.index.value.get(id)?.node.body,
+    commit: (body, options) => store.commitPage({ id, body }, options),
+  };
+}
+
+export function projectNote(store: PlannerStore): NoteTarget {
+  return {
+    id: "",
+    editorLabel: "Markdownプロジェクトノート",
+    read: () => store.project.value.body,
+    commit: (body, options) => store.commitProjectNote(body, options),
+  };
+}
+
+/**
+ * One place that shows a note, with at most one open editor. Places that can be on
+ * screen together need separate areas, because each closes an editor that is not its own.
+ */
+export interface NoteArea {
+  /** draftKey of the note whose editor is open, if any. Survives remounts of the section. */
   editing: Signal<string | null>;
   /** Body each open editing session started from, for キャンセル. */
   origins: Map<string, string | undefined>;
 }
 
-const areas = new WeakMap<PlannerStore, NoteArea>();
+export const createNoteArea = (): NoteArea => ({ editing: signal<string | null>(null), origins: new Map() });
 
-function noteArea(store: PlannerStore): NoteArea {
-  let area = areas.get(store);
-  if (!area) {
-    area = { editing: signal<string | null>(null), origins: new Map() };
-    areas.set(store, area);
-  }
+const pageAreas = new WeakMap<PlannerStore, NoteArea>();
+
+/** The page notes' area, shared by every placement of the details panel. */
+export function pageNoteArea(store: PlannerStore): NoteArea {
+  let area = pageAreas.get(store);
+  if (!area) pageAreas.set(store, (area = createNoteArea()));
   return area;
 }
 
-/** Sets or clears the draft of a page in a specific project file. */
-function writeDraft(store: PlannerStore, file: string, pageId: string, text: string | null) {
-  const key = draftKey(file, pageId);
+export function openNoteEditor(store: PlannerStore, area: NoteArea, target: NoteTarget): void {
+  if (!store.canEdit.value) return;
+  const key = draftKey(store.activeFile.value, target.id);
+  area.origins.set(key, target.read());
+  area.editing.value = key;
+}
+
+export function closeNoteEditor(area: NoteArea): void {
+  if (area.editing.value === null) return;
+  area.origins.delete(area.editing.value);
+  area.editing.value = null;
+}
+
+/** Sets or clears a draft by its key, which names the project file as well. */
+function writeDraft(store: PlannerStore, key: string, text: string | null) {
   if (text === null ? !store.drafts.value.has(key) : store.drafts.value.get(key) === text) return;
   const next = new Map(store.drafts.value);
   if (text === null) next.delete(key);
@@ -36,16 +81,24 @@ function writeDraft(store: PlannerStore, file: string, pageId: string, text: str
 const DISCARD_MESSAGE = "編集中のノートを破棄しますか？";
 
 /**
- * The details panel's ノート section: the rendered Markdown note, and in edit
+ * A note section: the rendered Markdown note, and in edit
  * mode a zudo-editor with 完了 and キャンセル. Local mode autosaves after the
  * personal idle delay; published mode keeps unconfirmed text as a draft.
  */
-export function NoteSection(props: { store: PlannerStore; pageId: ReadonlySignal<string> }) {
-  const { store, pageId } = props;
+export function NoteSection(props: {
+  store: PlannerStore;
+  target: ReadonlySignal<NoteTarget>;
+  area: NoteArea;
+  /** Accessible name of the section. */
+  label: string;
+  heading: Child;
+  /** Shown under the empty message while the note can be edited. */
+  hint?: string;
+}) {
+  const { store, target, area, hint } = props;
   const scope = getScope();
-  const area = noteArea(store);
-  const key = computed(() => draftKey(store.activeFile.value, pageId.value));
-  const body = computed(() => store.index.value.get(pageId.value)?.node.body ?? "");
+  const key = computed(() => draftKey(store.activeFile.value, target.value.id));
+  const body = computed(() => target.value.read() ?? "");
   const html = computed(() => renderMarkdown(body.value));
   const empty = computed(() => body.value.trim() === "");
   const editing = computed(() => store.canEdit.value && area.editing.value === key.value);
@@ -54,31 +107,24 @@ export function NoteSection(props: { store: PlannerStore; pageId: ReadonlySignal
   const showEditButton = computed(() => store.canEdit.value && !editing.value);
   const editLabel = computed(() => (hasDraft.value ? "下書きを再開" : "編集"));
 
+  const showHint = computed(() => hint !== undefined && store.canEdit.value);
+
   // Changing the page or leaving edit mode closes the editor; drafts stay in the store.
   scope.effect(() => {
     const current = key.value;
     const open = area.editing.value;
-    if (open !== null && (open !== current || !store.canEdit.value)) {
-      area.origins.delete(open);
-      area.editing.value = null;
-    }
+    if (open !== null && (open !== current || !store.canEdit.value)) closeNoteEditor(area);
   });
 
-  const startEditing = () => {
-    if (!store.canEdit.value) return;
-    area.origins.set(key.value, store.index.value.get(pageId.value)?.node.body);
-    area.editing.value = key.value;
-  };
-
   return (
-    <section class="zwp-note" aria-label="ノート">
+    <section class="zwp-note" aria-label={props.label}>
       <div class="zwp-note__head">
-        <h3 class="zwp-note__title">ノート</h3>
+        <h3 class="zwp-note__title">{props.heading}</h3>
         <Show when={showDraftBadge}>{() => <span class="zwp-note__badge">未確定の下書き</span>}</Show>
         <div class="zwp-spacer" />
         <Show when={showEditButton}>
           {() => (
-            <button type="button" class="zwp-note__quiet" on:click={startEditing}>
+            <button type="button" class="zwp-note__quiet" on:click={() => openNoteEditor(store, area, target.value)}>
               <Glyph store={store} name="pen" />
               {editLabel}
             </button>
@@ -89,26 +135,31 @@ export function NoteSection(props: { store: PlannerStore; pageId: ReadonlySignal
         when={editing}
         fallback={() => (
           <Show when={empty} fallback={() => <div class="zwp-markdown zwp-note__view" rawHtml={html} />}>
-            {() => <p class="zwp-note__empty">ノートはまだありません</p>}
+            {() => (
+              <>
+                <p class="zwp-note__empty">ノートはまだありません</p>
+                <Show when={showHint}>{() => <p class="zwp-note__hint">{hint}</p>}</Show>
+              </>
+            )}
           </Show>
         )}
       >
-        {() => <NoteEditor store={store} pageId={pageId.value} area={area} />}
+        {() => <NoteEditor store={store} target={target.value} area={area} />}
       </Show>
     </section>
   );
 }
 
-function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea }) {
-  const { store, pageId: id, area } = props;
+function NoteEditor(props: { store: PlannerStore; target: NoteTarget; area: NoteArea }) {
+  const { store, target, area } = props;
   const scope = getScope();
   const prefs = editorPreferences(store);
   const file = store.activeFile.value;
-  const key = draftKey(file, id);
+  const key = draftKey(file, target.id);
   const local = store.environment === "local";
-  const origin = area.origins.has(key) ? area.origins.get(key) : store.index.value.get(id)?.node.body;
+  const origin = area.origins.has(key) ? area.origins.get(key) : target.read();
   area.origins.set(key, origin);
-  const initial = store.drafts.value.get(key) ?? store.index.value.get(id)?.node.body ?? "";
+  const initial = store.drafts.value.get(key) ?? target.read() ?? "";
 
   const host: { current: HTMLDivElement | null } = { current: null };
   const status: { current: HTMLDivElement | null } = { current: null };
@@ -125,7 +176,7 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
   let timer: ReturnType<typeof setTimeout> | undefined;
   let ownPending: SaveState | null = null;
 
-  const confirmedBody = () => store.index.value.get(id)?.node.body;
+  const confirmedBody = () => target.read();
   const textNow = () => handle?.editor.getText() ?? store.drafts.value.get(key) ?? initial;
   const epoch = store.rebases.value;
   const sameProject = () => store.activeFile.value === file && store.rebases.value === epoch;
@@ -139,19 +190,19 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
     timer = undefined;
   };
 
-  /** Confirms text as the page body. Empty text removes the body. */
+  /** Confirms text as the note. Empty text removes the note. */
   const commit = (text: string, immediate: boolean, flush = false): boolean => {
     if (!sameProject()) return false;
     const next = text.trim() === "" ? null : text;
     if ((confirmedBody() ?? null) !== next) {
-      const result = store.commitPage({ id, body: next }, { immediate, flush });
+      const result = target.commit(next, { immediate, flush });
       if (!result.ok) {
         error.value = result.message;
         return false;
       }
     }
     error.value = "";
-    if (textNow() === text) writeDraft(store, file, id, null);
+    if (textNow() === text) writeDraft(store, key, null);
     releasePending();
     return true;
   };
@@ -164,7 +215,7 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
 
   const onChange = (text: string) => {
     if (!sameProject()) return;
-    writeDraft(store, file, id, text === (confirmedBody() ?? "") ? null : text);
+    writeDraft(store, key, text === (confirmedBody() ?? "") ? null : text);
     if (!local) return;
     stopTimer();
     if (!store.drafts.value.has(key)) {
@@ -199,9 +250,9 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
     stopTimer();
     releasePending();
     if (!sameProject()) return close();
-    writeDraft(store, file, id, null);
+    writeDraft(store, key, null);
     if (local && (confirmedBody() ?? null) !== (origin ?? null)) {
-      const result = store.commitPage({ id, body: origin ?? null }, { immediate: true });
+      const result = target.commit(origin ?? null, { immediate: true });
       if (!result.ok) {
         error.value = result.message;
         return;
@@ -225,8 +276,8 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
 
   const onKeydown = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
-    // Vim uses Escape to leave insert mode.
-    if (prefs.current.value.vim && host.current?.contains(event.target as Node)) return;
+    // Vim uses Escape to leave insert mode. A browser would also close the dialog around the editor.
+    if (prefs.current.value.vim && host.current?.contains(event.target as Node)) return event.preventDefault();
     event.preventDefault();
     event.stopPropagation();
     cancelWithConfirm();
@@ -237,7 +288,7 @@ function NoteEditor(props: { store: PlannerStore; pageId: string; area: NoteArea
       {
         parent: host.current!,
         status: status.current!,
-        label: "Markdownノート",
+        label: target.editorLabel,
         text: initial,
         documentId: key,
         prefs: prefs.current.value,

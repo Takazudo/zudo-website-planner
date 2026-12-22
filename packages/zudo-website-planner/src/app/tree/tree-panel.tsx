@@ -1,6 +1,7 @@
 import { computed, flush, For, getScope, Show, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
 import { projectStats, type CollectionPage, type PlannerCollection, type PlannerNode } from "../../model/index.js";
 import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
+import { ProjectNoteButton } from "../editor/project-note.js";
 import { NodeIcon } from "../icons/node-icon.js";
 import { mapState, nodeName, type MapState } from "../map/map-state.js";
 import { ExtraGlyph } from "../map/map-glyphs.js";
@@ -519,6 +520,8 @@ export function TreePanel(props: { store: PlannerStore }) {
       <div class="zwp-tree__head">
         <ExtraGlyph name="layout-vertical" />
         <strong>サイトツリー</strong>
+        <div class="zwp-spacer" />
+        <ProjectNoteButton store={store} class="zwp-tree__note" />
         <button
           type="button"
           class="zwp-icon-button zwp-tree__fold-all"

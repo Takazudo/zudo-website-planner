@@ -20,7 +20,7 @@ export interface ReviewField {
 
 export interface ReviewEntry {
   key: string;
-  /** Page or collection id, or null for the project settings entry. */
+  /** Page or collection id, or null for the project entry. */
   id: string | null;
   title: string;
   path: string;
@@ -28,6 +28,7 @@ export interface ReviewEntry {
 }
 
 export interface DraftEntry {
+  /** Page id, or an empty string for the project note. */
   id: string;
   title: string;
   path: string;
@@ -35,6 +36,7 @@ export interface DraftEntry {
 }
 
 const NONE = "なし";
+const PROJECT_PATH = "プロジェクト全体";
 const LIMIT = 48;
 
 const clip = (text: string, limit = LIMIT) => (text.length > limit ? text.slice(0, limit - 1) + "…" : text);
@@ -75,27 +77,37 @@ function propsSummary(before: NodeProp[] | undefined, after: NodeProp[] | undefi
   return { before: lines.before.join(" / "), after: lines.after.join(" / ") };
 }
 
+/** Whether a change touches a field, which then appears in before, in after or in both. */
+const hasField = <T extends object>(change: { before: T; after: T }, key: keyof T) => key in change.before || key in change.after;
+
 /** Labels of the marks a node had and has, each read from the legend of its time. */
 type MarkNames = (change: PageChange | CollectionChange) => ReviewField[];
 
 function markNames(changes: ChangeSet, current: ProjectSettings | undefined): MarkNames {
   const labels = (settings: ProjectSettings | undefined) => new Map((settings?.marks ?? []).map((mark) => [mark.id, mark.label] as const));
-  const after = labels(changes.projectChanges ? changes.projectChanges.after.settings : current);
-  const before = changes.projectChanges ? labels(changes.projectChanges.before.settings) : after;
+  const project = changes.projectChanges;
+  const legendChanged = project !== undefined && hasField(project, "settings");
+  const after = labels(legendChanged ? project.after.settings : current);
+  const before = legendChanged ? labels(project.before.settings) : after;
   const names = (ids: string[] | undefined, legend: ReadonlyMap<string, string>) =>
     ids?.length ? ids.map((id) => legend.get(id) ?? id).join("、") : NONE;
   return (change) =>
-    "marks" in change.before || "marks" in change.after
+    hasField<{ marks?: string[] }>(change, "marks")
       ? [{ label: "マーク", before: names(change.before.marks, before), after: names(change.after.marks, after) }]
       : [];
 }
 
+const noteField = (change: { before: { body?: string }; after: { body?: string } }): ReviewField => ({
+  label: "ノート",
+  before: noteSummary(change.before.body),
+  after: noteSummary(change.after.body),
+});
+
 function pageFields(change: PageChange, marks: MarkNames): ReviewField[] {
   const fields: ReviewField[] = [];
-  const has = (key: "body" | "props" | "icon") => key in change.before || key in change.after;
-  if (has("body")) fields.push({ label: "ノート", before: noteSummary(change.before.body), after: noteSummary(change.after.body) });
-  if (has("props")) fields.push({ label: "プロパティ", ...propsSummary(change.before.props, change.after.props) });
-  if (has("icon")) fields.push({ label: "アイコン", before: change.before.icon ?? NONE, after: change.after.icon ?? NONE });
+  if (hasField(change, "body")) fields.push(noteField(change));
+  if (hasField(change, "props")) fields.push({ label: "プロパティ", ...propsSummary(change.before.props, change.after.props) });
+  if (hasField(change, "icon")) fields.push({ label: "アイコン", before: change.before.icon ?? NONE, after: change.after.icon ?? NONE });
   fields.push(...marks(change));
   return fields;
 }
@@ -125,7 +137,15 @@ function settingsFields(before: ProjectSettings | undefined, after: ProjectSetti
   return fields;
 }
 
-/** One review entry per affected page or collection (plus プロジェクト設定), with before/after summaries. */
+function projectEntry(change: NonNullable<ChangeSet["projectChanges"]>): ReviewEntry {
+  const fields: ReviewField[] = [];
+  if (hasField(change, "body")) fields.push(noteField(change));
+  const settings = hasField(change, "settings");
+  if (settings) fields.push(...settingsFields(change.before.settings, change.after.settings));
+  return { key: "\u0000project", id: null, title: settings ? "プロジェクト設定" : "プロジェクト", path: PROJECT_PATH, fields };
+}
+
+/** One review entry per affected page or collection, plus one for the project itself, with before/after summaries. */
 export function reviewEntries(
   changes: ChangeSet,
   index: ReadonlyMap<string, FlatNode>,
@@ -134,14 +154,7 @@ export function reviewEntries(
 ): ReviewEntry[] {
   const marks = markNames(changes, settings);
   const entries: ReviewEntry[] = [];
-  if (changes.projectChanges)
-    entries.push({
-      key: "\u0000settings",
-      id: null,
-      title: "プロジェクト設定",
-      path: "プロジェクト全体",
-      fields: settingsFields(changes.projectChanges.before.settings, changes.projectChanges.after.settings),
-    });
+  if (changes.projectChanges) entries.push(projectEntry(changes.projectChanges));
   for (const change of changes.pages) {
     const node = index.get(change.id)?.node;
     entries.push({ key: change.id, id: change.id, title: node?.title ?? change.id, path: change.path, fields: pageFields(change, marks) });
@@ -157,11 +170,13 @@ export function reviewEntries(
   return entries;
 }
 
-/** Unconfirmed Markdown drafts of the active project, in tree order. */
+/** Unconfirmed Markdown drafts of the active project: the project note first, then pages in tree order. */
 export function draftEntries(store: PlannerStore): DraftEntry[] {
   const drafts = store.drafts.value;
   const file = store.activeFile.value;
   const out: DraftEntry[] = [];
+  const own = drafts.get(draftKey(file, ""));
+  if (own !== undefined) out.push({ id: "", title: "プロジェクト", path: PROJECT_PATH, length: own.length });
   for (const [id, flat] of store.index.value) {
     const text = drafts.get(draftKey(file, id));
     if (text !== undefined) out.push({ id, title: flat.node.title, path: flat.node.path, length: text.length });

@@ -16,6 +16,7 @@ This file uses every field of the format. It passes `npm run validate`.
 {
   "version": 2,
   "name": "Example Shop",
+  "body": "## Purpose\n\nPlan the new shop site.\n\n## TODO\n\n- [ ] Agree on the product categories",
   "settings": {
     "allowUnknown": true,
     "properties": [
@@ -72,10 +73,11 @@ The smallest valid project has a version, a name and a root page with `id`, `tit
 | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `version`  | Yes      | The number `2`.                                                                                                                                                                                            |
 | `name`     | Yes      | A non-blank string. Shown as the project name, and used to match a [changes JSON](./changes-json.mdx) to its project.                                                                                      |
+| `body` | No | Markdown note about the project as a whole, shown as the [project note](../guides/markdown-notes.mdx#project-note). A string with the same [Markdown support](./markdown-support.mdx) as a page's `body`. The planner writes it right after `name` and removes the field when the note is cleared. |
 | `settings` | No       | Property definitions for this project (`allowUnknown` and `properties`) and its color marks (`marks`). Omitted or empty settings allow any property key. See [Property definitions and value types](./property-definitions.mdx) and [`marks`](./page-node-fields.mdx#marks-color-marks). |
 | `root`     | Yes      | The root page. A project has exactly one root. Every page, including the root, follows [Page node fields](./page-node-fields.mdx).                                                                         |
 
-Neither the validator nor the JSON Schema rejects other top-level keys, and the planner keeps them when it rewrites the file, but nothing in the planner reads them. Keep project information in `settings`, page `body` and page `props` instead.
+Neither the validator nor the JSON Schema rejects other top-level keys, and the planner keeps them when it rewrites the file, but nothing in the planner reads them. Keep project information in `settings`, the project `body`, page `body` and page `props` instead.
 
 ## How the tree works
 

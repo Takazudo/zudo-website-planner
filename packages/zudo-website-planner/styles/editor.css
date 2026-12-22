@@ -41,6 +41,11 @@
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-base);
   }
+  .zwp-note__hint {
+    margin: 6px 0 0;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
   .zwp-note__loading {
     margin: 0;
     padding: 10px 0;
@@ -221,6 +226,38 @@
   :is(.zwp-note__done, .zwp-prefs__save):hover {
     background: var(--zwp-color-accent);
     filter: brightness(0.92);
+  }
+
+  /* プロジェクトノート dialog and the buttons that open it. */
+  .zwp-project-note {
+    width: min(720px, 95vw);
+  }
+  .zwp-project-note .zwp-details-modal__body {
+    gap: 6px;
+  }
+  .zwp-project-note .zwp-note__title {
+    overflow: hidden;
+    color: var(--zwp-color-muted);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zwp-project-note .zwp-note__editor {
+    height: clamp(200px, 48dvh, 560px);
+  }
+  .zwp-note-button {
+    position: relative;
+  }
+  .zwp-note-button--filled::after {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--zwp-color-surface);
+    border-radius: 50%;
+    background: var(--zwp-color-accent);
+    content: "";
   }
 
   /* ユーザー設定 dialog. */

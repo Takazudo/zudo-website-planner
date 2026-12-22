@@ -10,6 +10,7 @@ import {
   type ChangeSet,
   type PlannerProject,
 } from "../../model/index.js";
+import { openProjectNoteEditor } from "../editor/project-note.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { localController, pendingChanges, rebaseProject } from "./persistence.js";
@@ -178,6 +179,7 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
   const openDraft = (id: string) => {
     reviewRef.current?.close();
     store.viewMode.value = "edit";
+    if (id === "") return openProjectNoteEditor(store);
     store.select(id);
     store.rightOpen.value = true;
   };

@@ -34,6 +34,7 @@ The validator stops at the first problem it finds and reports that one message. 
 | ---------------------------------------------------------- | --------------------------------------------- |
 | The file is an object with `version: 2`, a non-blank `name` and a `root` | `version: 2、name、root が必要です。` |
 | `settings` is an object                                    | `settings はオブジェクトにしてください。`        |
+| `body` is a string | `プロジェクトの body は文字列で指定してください。` |
 | Property definitions are valid                             | See [Property definitions](./property-definitions.mdx#definition-errors). |
 | `settings.marks` is an array of at most eight marks | `settings.marks は配列にしてください。` or `マークは8個までです。` |
 | A mark has a valid `id`, `color` and `label`, and no other field | `マーク <id> の color は … から選んでください。` |

@@ -2,6 +2,7 @@ import { computed, getScope, signal, type ReadonlySignal } from "@takazudo/zfb/z
 import { DataControls } from "../data/data-controls.js";
 import { DetailsHost } from "../details/details-host.js";
 import { SettingsButton } from "../editor/settings-dialog.js";
+import { ProjectNoteButton, ProjectNoteDialog } from "../editor/project-note.js";
 import { MapStage } from "../map/map-stage.js";
 import { deviceTheme, type PlannerStore } from "../state/store.js";
 import { ThemeMenu } from "./theme-menu.js";
@@ -179,6 +180,7 @@ export function AppShell(props: { store: PlannerStore }) {
         </div>
         <i class="zwp-sep zwp-sep--brand" />
         <ProjectSwitcher store={store} />
+        <ProjectNoteButton store={store} class="zwp-header__note" />
         <div class="zwp-spacer" />
         <DataControls
           store={store}
@@ -237,6 +239,7 @@ export function AppShell(props: { store: PlannerStore }) {
         <MarkToast store={store} />
       </main>
       <LegendDialog store={store} />
+      <ProjectNoteDialog store={store} />
     </div>
   );
 }

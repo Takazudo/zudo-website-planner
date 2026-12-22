@@ -161,6 +161,7 @@ export interface ValidationResult {
 export function validateProject(value: unknown): ValidationResult {
   if (!isRecord(value) || value.version !== 2 || !isText(value.name) || !value.root) fail("version: 2、name、root が必要です。");
   const project = value as unknown as PlannerProject;
+  if (project.body !== undefined && typeof project.body !== "string") fail("プロジェクトの body は文字列で指定してください。");
   const settings = (project.settings ?? {}) as ProjectSettings;
   const defs = propertyDefinitions(settings);
   const marks = markDefinitions(settings);

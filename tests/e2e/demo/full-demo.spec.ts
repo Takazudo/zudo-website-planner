@@ -1,4 +1,5 @@
 import { expect, mapNode, nodeBoxes, openPlanner, setMode, test, treeEntry } from "../support/fixtures.js";
+import { closeProjectNote, openProjectNote, projectNote } from "../support/project-note.js";
 import { boxTool, bulkBar, legendButton, legendDialog } from "../support/marks.js";
 
 // The full public demo: ~800 production pages over three projects (apps/demo).
@@ -130,4 +131,15 @@ test("a selection box over the whole open site toggles classes without rendering
   expect(await page.evaluate(() => (window as unknown as { __rendered: number }).__rendered)).toBe(0);
   await page.mouse.up();
   await expect(bulkBar(page)).toBeVisible();
+});
+
+test("the Japanese and English projects show their project notes in read mode", async ({ page }) => {
+  await openPlanner(page);
+  await openProjectNote(page);
+  await expect(projectNote(page).locator(".zwp-markdown h2")).toHaveText(["このプロジェクトについて", "TODO"]);
+  await closeProjectNote(page);
+  await project(page).selectOption("planner/sitemap-en.json");
+  await openProjectNote(page);
+  await expect(projectNote(page).locator(".zwp-markdown h2")).toHaveText(["About this project", "TODO"]);
+  await expect(projectNote(page).locator(".zwp-markdown input[type=checkbox]")).toHaveCount(4);
 });

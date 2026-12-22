@@ -7,6 +7,8 @@ export interface DetailsState {
   iconPicker: Signal<number>;
   /** Increments each time the property definition manager opens; 0 means closed. */
   fieldManager: Signal<number>;
+  /** Increments each time the project note opens; 0 means closed. */
+  projectNote: Signal<number>;
 }
 
 const states = new WeakMap<PlannerStore, DetailsState>();
@@ -14,7 +16,7 @@ const states = new WeakMap<PlannerStore, DetailsState>();
 export function detailsState(store: PlannerStore): DetailsState {
   let state = states.get(store);
   if (!state) {
-    state = { iconPicker: signal(0), fieldManager: signal(0) };
+    state = { iconPicker: signal(0), fieldManager: signal(0), projectNote: signal(0) };
     states.set(store, state);
   }
   return state;

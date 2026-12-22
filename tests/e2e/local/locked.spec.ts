@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { REPO_ROOT, SITE_DIR, SITE_ROOT, readJson, writeJson } from "../support/planner-files.js";
 import { details, expect, openPlanner, test } from "../support/fixtures.js";
+import { openProjectNote, projectNote } from "../support/project-note.js";
 
 const LOCKED_PORT = 4313;
 const LOCKED_URL = `http://127.0.0.1:${LOCKED_PORT}/`;
@@ -105,6 +106,11 @@ test("allowEdit=false offers no edit mode and the local API rejects writes", asy
     await page.locator(".zwp-map__legend").click();
     await expect(page.locator("dialog.zwp-legend")).toBeVisible();
     await expect(page.locator("dialog.zwp-legend").getByRole("button", { name: "マークを追加" })).toBeHidden();
+    await page.keyboard.press("Escape");
+    await openProjectNote(page);
+    await expect(projectNote(page).locator(".zwp-note__empty")).toHaveText("ノートはまだありません");
+    await expect(projectNote(page).locator(".zwp-note__hint")).toHaveCount(0);
+    await expect(projectNote(page).locator(".zwp-note__quiet")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "データ" }).click();
     await expect(page.locator(".zwp-data__source")).toHaveJSProperty("readOnly", true);

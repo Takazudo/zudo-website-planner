@@ -1,6 +1,6 @@
 ---
 title: Markdown specifications and notes
-description: "Writing each page's specification as a Markdown note, editing it in the planner, and how notes are rendered and saved."
+description: "Writing each page's specification and a note for the whole project in Markdown, editing them in the planner, and how notes are rendered and saved."
 sidebar_position: 5
 ---
 
@@ -37,6 +37,20 @@ The planner renders this in the 「ノート」 (Note) section of the page detai
 ![The Markdown note editor open in the page details, with a new Review notes heading and list typed at the top](/img/screenshots/markdown-editing.webp)
 
 Clearing all the text and confirming removes the note from the page.
+
+## Project note
+
+A project also has one note of its own, for things that belong to no single page: what the project is, its scope, a TODO list. Open it with the notebook button 「プロジェクトノート」 (Project note), directly to the right of the project name in the header. A small dot on the button means the project has a note.
+
+![The プロジェクトノート dialog over the map, showing a project's purpose and a TODO checklist](/img/screenshots/project-note.webp)
+
+In 「編集」 (Edit) mode the dialog has the same editor as a page's note, with the same preview, drafts and saving described on this page. In 「閲覧」 (Read) mode it only shows the note. Each project has its own note, so switching projects switches it.
+
+On a phone the header has no room for the button. Open the site tree with 「サイトツリーの表示切替」 (Toggle site tree) and use the same button in the heading of the tree.
+
+Closing the dialog while editing ends the edit. Under `npm run dev` text that autosave was waiting for is saved; in a static build the text stays as a draft, and the button reads 「下書きを再開」 (Resume draft).
+
+The note is stored as `body` at the top level of the project file. See [Sitemap JSON version 2](../reference/sitemap-json.mdx).
 
 ## Drafts and saving
 

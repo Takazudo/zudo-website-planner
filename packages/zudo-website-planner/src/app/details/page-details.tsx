@@ -3,7 +3,7 @@ import { displayLabel, type PlannerNode } from "../../model/index.js";
 import { CollectionBody } from "../collections/collection-details.js";
 import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
 import { collectionsState } from "../collections/collection-state.js";
-import { NoteSection } from "../editor/note-section.js";
+import { NoteSection, pageNote, pageNoteArea } from "../editor/note-section.js";
 import { hasNodeIcon, NodeIcon } from "../icons/node-icon.js";
 import { MarkBlock, NodeMarkDots } from "../marks/mark-parts.js";
 import { SelectionDetails } from "../marks/selection-details.js";
@@ -247,7 +247,7 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
   const noShortLabel = computed(() => !node.value.label || node.value.label === node.value.title);
   const noParent = computed(() => !parent.value);
   const parentLabel = computed(() => (parent.value ? displayLabel(parent.value) : ""));
-  const id = computed(() => pageId);
+  const note = computed(() => pageNote(store, pageId));
   return (
     <div class="zwp-details__cols">
       <div class="zwp-details__main">
@@ -280,7 +280,7 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
       </div>
       <div class="zwp-details__side">
         <div class="zwp-details__block zwp-details__note">
-          <NoteSection store={store} pageId={id} />
+          <NoteSection store={store} target={note} area={pageNoteArea(store)} label="ノート" heading="ノート" />
         </div>
         <Children store={store} node={node} />
         <Collections store={store} node={node} />

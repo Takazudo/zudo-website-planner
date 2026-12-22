@@ -69,7 +69,7 @@ How to read it:
 - Only changed fields appear. `props` is always the complete array, never a partial diff.
 - A field in `before` but not in `after` is a deletion: the reviewer removed the journal page's icon.
 - A field in `after` but not in `before` was unset before the edit.
-- `projectChanges`, when present, carries the full `settings` object before and after.
+- `projectChanges`, when present, carries what changed on the project itself: the full `settings` object, the project note `body`, or both. A field that did not change is absent from both `before` and `after`.
 
 The full format is in [Changes JSON format](../reference/changes-json.mdx).
 
