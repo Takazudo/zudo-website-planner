@@ -49,6 +49,10 @@ jobs:
             }
             console.log(`all manifests at ${want}`);
           '
+      - name: Check that the changelog page gives release notes
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/release-notes.mjs "$VERSION"
       - name: Check that main has not moved on
         run: |
           latest="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | cut -f1)"
@@ -143,6 +147,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5
       - name: Create v${{ inputs.version }} unless it exists
         env:
           GH_TOKEN: ${{ github.token }}
@@ -151,5 +159,9 @@ jobs:
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release v$VERSION already exists"; exit 0
           fi
+          {
+            node scripts/release-notes.mjs "$VERSION"
+            printf '\nPublished @takazudo/zudo-website-planner@%s and @takazudo/create-zudo-website-planner@%s from %s through npm trusted publishing.\n' "$VERSION" "$VERSION" "$GITHUB_SHA"
+          } > release-notes.md
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" \
-            --notes "Published @takazudo/zudo-website-planner@$VERSION and @takazudo/create-zudo-website-planner@$VERSION from $GITHUB_SHA through npm trusted publishing."
+            --notes-file release-notes.md

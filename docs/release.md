@@ -67,7 +67,7 @@ Claude Code や Codex では `/l-make-release` を実行します。バージョ
 
    - `verify`: 入力が両パッケージの `version` と `RUNTIME_VERSION` に一致し、`main` が起動時のコミットのままであることを確かめ、検証一式を実行して tarball を作ります。
    - `publish`: OIDC で本体、初期化パッケージの順に tarball を公開します。このジョブでは依存のインストールもライフサイクルスクリプトも実行しません。npm に既にあるバージョンは飛ばすので、途中で失敗しても同じバージョンで再実行できます。
-   - `github-release`: `v<version>` のタグと GitHub Release を作ります。
+   - `github-release`: `v<version>` のタグと GitHub Release を作ります。本文は `scripts/release-notes.mjs` が英語の `changelog/v<version>.mdx` から作ります。
 
 5. 空のディレクトリで `npm create @takazudo/zudo-website-planner@latest check-plan` を実行し、`npm install`、`npm run validate`、`npm run build` が通ることを確認します。
-6. GitHub Release の本文を、英語の `changelog/v<version>.mdx` の内容に置き換えます。
+6. GitHub Release の本文に変更履歴が入っていることを確認します。
