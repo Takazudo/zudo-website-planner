@@ -4,7 +4,7 @@ description: >-
   Release both npm packages (@takazudo/zudo-website-planner and
   @takazudo/create-zudo-website-planner) at one version: choose the version, write the English and
   Japanese changelog and both CHANGELOG.md files, merge the release PR, publish through the Release
-  workflow, set the GitHub release notes and test the published packages. Use when the user says
+  workflow, check the GitHub release notes and test the published packages. Use when the user says
   'make release', 'l-make-release', 'version bump', or asks to publish a new version.
 user-invocable: true
 argument-description: "Optional: a version (0.2.0) or major / minor / patch, and --confirm to ask before publishing to npm"
@@ -136,14 +136,9 @@ If it fails, read the job log first. If npm accepted the packages and only `Conf
 
 If the release is abandoned, move the notes back to Unreleased, since the merged page says it was released.
 
-## 7. Set the GitHub release notes
+## 7. Check the GitHub release notes
 
-The workflow writes only one generic line. Replace it with the body of the English `v<version>.mdx`, without the frontmatter and the `Released:` line, with relative links made absolute as in step 4. End with the generic line, which records the commit.
-
-```sh
-ID=$(gh api "repos/$REPO/releases/tags/v<version>" --jq .id)
-gh api -X PATCH "repos/$REPO/releases/$ID" -F body=@<notes file>
-```
+The workflow fills the GitHub release from the English `v<version>.mdx` through `scripts/release-notes.mjs`: without the `Released:` line, with links to the documentation site, and with a last line that records the commit. Preview it before the release PR with `node scripts/release-notes.mjs <version>`. After publication, check that `gh api "repos/$REPO/releases/tags/v<version>" --jq .body` shows the notes. Cloud sessions cannot edit releases, so report a wrong body instead of patching it.
 
 ## 8. Test what was published
 
