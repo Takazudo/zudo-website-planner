@@ -6,6 +6,8 @@ sidebar_position: 1
 
 Changes since [v0.1.6](./v0.1.6.mdx):
 
+- Dialogs, popovers, toolbars and input fields now have square corners. Only things you press stay round. For contributors, the design rules are written down and checked by `npm run lint:css` ([#72](https://github.com/Takazudo/zudo-website-planner/pull/72), [Design rules](../development/architecture.mdx#design-rules)).
+- **Changed for custom pages:** the zudo-wind radius `lg` and the CSS properties `--zwp-radius-lg` and `--zwp-float-radius` are gone, and the radius `round` is new. Use `rounded-md` in place of `rounded-lg` ([#72](https://github.com/Takazudo/zudo-website-planner/pull/72)).
 - For contributors: end-to-end tests now fail on a `console.error`, a spec that no Playwright project runs fails `npm test`, and the rules for writing tests are documented ([#71](https://github.com/Takazudo/zudo-website-planner/pull/71), [Which test a change needs](../development/testing.mdx#which-test-a-change-needs)).
 - Each mark in 「凡例」 (Legend) has an eye button that shows or hides its color on the map ([#65](https://github.com/Takazudo/zudo-website-planner/pull/65), [Choosing which colors the map shows](../guides/color-marks.mdx#choosing-which-colors-the-map-shows)).
 - GitHub releases now list the changes of the version, taken from this changelog, starting with the next release ([#64](https://github.com/Takazudo/zudo-website-planner/pull/64)).

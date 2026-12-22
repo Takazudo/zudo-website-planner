@@ -94,6 +94,12 @@ ZFB の開発用ミドルウェアはクライアントのアドレスを公開�
 | `editor/`, `markdown/` | zudo-editor、安全な Markdown の表示、ユーザー設定 | `editor.css` |
 | `data/` | 保存状態、変更一覧、「データ」ダイアログ、永続化 | `dialogs.css` |
 
+## デザインの決まり
+
 `styles/tokens.css` のデザイントークンは 3 層になっています。パレット（`--zwp-palette-*`、生の値で、コンポーネントからは使わない）、セマンティック（`--zwp-color-*` や余白など。ダークテーマは `:root[data-theme="dark"]` でこの層だけを上書きします）、コンポーネントのトークン（`--zwp-header-height`、`--zwp-node-width-default` など）です。カスケードレイヤーは `zwp-tokens`、`zwp-base`、`zwp-components`、`zwp-state` の順です。zudo-wind のユーティリティはこれらのレイヤーの外に出力されるため、ユーティリティクラスは適用した要素で優先されます。
+
+角は既定で直角です。押せるものだけを丸くし、角の丸みは `styles/shape.css` だけで宣言します。モーダルダイアログの枠は `.zwp-dialog` の 1 種類です。
+
+これらの決まりは `npm run lint:css` が検査し、CI でも実行します。`@takazudo/zudo-design-token-lint` が色と `z-index` の生の値を、stylelint が `shape.css` 以外での角の丸みと、文字、余白、影の生の値を見つけます。理由やトークンの選び方を含む決まりの全体は [`.claude/skills/l-design-system`](https://github.com/Takazudo/zudo-website-planner/tree/main/.claude/skills/l-design-system) にあります。コーディングエージェント向けの文書ですが、人が読んでも役立ちます。
 
 日本語のメンテナー向けノート [docs/architecture.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/architecture.md) も同じ内容を扱っています。

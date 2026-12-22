@@ -1,0 +1,75 @@
+/*
+ * Every corner radius of the planner. The default is 0: only something you press is round.
+ * No other file may declare a radius. Rules: .claude/skills/l-design-system/references/shape.md
+ */
+@layer zwp-base {
+  .zwp-root :where(button) {
+    border-radius: var(--zwp-radius-md);
+  }
+}
+
+@layer zwp-components {
+  /* Pressable controls that are not a plain button. */
+  .zwp-project__select,
+  select.zwp-input,
+  .zwp-prefs__row select,
+  .zwp-segmented:not(.zwp-mode-locked),
+  .zwp-map-settings__segments,
+  .zwp-theme-menu__choices,
+  .zwp-legend__colors .zwp-mark-swatch {
+    border-radius: var(--zwp-radius-md);
+  }
+
+  /* Pages on the map: each card is one button, drawn over its own frame. */
+  .zwp-node:not(.zwp-node--spread),
+  .zwp-node__layer {
+    border-radius: var(--zwp-radius-md);
+  }
+  .zwp-node__card {
+    border-radius: calc(var(--zwp-radius-md) - 1px);
+  }
+  .zwp-node--collection .zwp-node__card {
+    border-radius: var(--zwp-radius-md);
+  }
+  /* The bar of marks lies on the bottom edge, inside the border. */
+  .zwp-mark-bar {
+    border-radius: 0 0 calc(var(--zwp-radius-md) - 1px) calc(var(--zwp-radius-md) - 1px);
+  }
+
+  /* Small buttons inside a row or a track. */
+  .zwp-segmented button,
+  .zwp-map-settings__segments button,
+  .zwp-theme-menu__choice,
+  .zwp-details__route .zwp-icon-button,
+  .zwp-legend__color .zwp-mark-swatch,
+  .zwp-prop__edit,
+  .zwp-prop__plain,
+  .zwp-tree__focus {
+    border-radius: var(--zwp-radius-sm);
+  }
+
+  /* Circular buttons, and the dots that signal a status. */
+  .zwp-node__toggle:not(.zwp-node__toggle--spread),
+  .zwp-recall,
+  .zwp-note-button--filled::after,
+  .zwp-save-state--pending::before {
+    border-radius: var(--zwp-radius-round);
+  }
+
+  /* Rows of a list are pressable, but they fill the width of the list, so they stay square. */
+  .zwp-collection__member,
+  .zwp-details__child,
+  .zwp-legend__row,
+  .zwp-tree__entry,
+  .zwp-tree__fold {
+    border-radius: 0;
+  }
+
+  /* Parts of an icon: the filled half of a pressed panel toggle. */
+  .zwp-panel-toggle[aria-pressed="true"] .zwp-glyph::after {
+    border-radius: var(--zwp-radius-glyph) 0 0 var(--zwp-radius-glyph);
+  }
+  .zwp-panel-toggle[aria-controls="zwp-details"][aria-pressed="true"] .zwp-glyph::after {
+    border-radius: 0 var(--zwp-radius-glyph) var(--zwp-radius-glyph) 0;
+  }
+}

@@ -20,6 +20,7 @@
     "typecheck": "npm run typecheck -w @takazudo/zudo-website-planner && tsc -p tests/e2e/tsconfig.json",
     "format": "prettier --write . && mdx-formatter --write --config .mdx-formatter.json \"**/*.md\" \"**/*.mdx\"",
     "format:check": "prettier --check . && mdx-formatter --check --config .mdx-formatter.json \"**/*.md\" \"**/*.mdx\"",
+    "lint:css": "design-token-lint && stylelint \"packages/zudo-website-planner/styles/**/*.css\"",
     "build:public": "npm run build && node scripts/prepare-public.mjs",
     "check:docs-examples": "node scripts/check-docs-examples.mjs",
     "docs:dev": "npm --prefix apps/docs run dev",
@@ -32,7 +33,9 @@
     "@playwright/test": "1.66.1",
     "@takazudo/mdx-formatter": "1.3.3",
     "@takazudo/zfb": "10.0.1",
-    "prettier": "3.10.3"
+    "@takazudo/zudo-design-token-lint": "2.2.0",
+    "prettier": "3.10.3",
+    "stylelint": "18.2.0"
   },
   "overrides": {
     "glob": "15.0.9",

@@ -1,5 +1,5 @@
 import { signal } from "@takazudo/zfb/zudo-react";
-import { ModalDialog } from "../details/modal-dialog.js";
+import { ModalDialog } from "../ui/modal-dialog.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { BrandMark } from "./brand-mark.js";

@@ -1,0 +1,39 @@
+# Shared components
+
+## Dialog
+
+Use `ModalDialog` from `src/app/ui/modal-dialog.tsx`. It renders this frame, moves the focus back on close and labels the dialog:
+
+```html
+<dialog class="zwp-dialog zwp-example" aria-labelledby="…">
+  <div class="zwp-dialog__body">
+    <div class="zwp-dialog__head"><h2>…</h2> close button</div>
+    …
+    <div class="zwp-dialog__foot"><span class="zwp-spacer"></span> cancel, then the primary button</div>
+  </div>
+</dialog>
+```
+
+- The width is `--zwp-dialog-width` on the dialog's own class. The default is 750px, and a small screen limits it to 95vw.
+- The review, data and preferences dialogs open themselves, because they do work around it. They still use the frame classes.
+- A dialog styles its content only: no border, corner, shadow, backdrop, padding or heading size.
+
+## Buttons
+
+| Class | For |
+| --- | --- |
+| none | a quiet action in a toolbar or dialog foot |
+| `.zwp-outlined` | an action that must look like a button on its own |
+| `.zwp-primary` | the one action that completes the surface |
+| `.zwp-danger` | the confirming step of something destructive |
+| `.zwp-icon-button` | an icon without text. It needs an `aria-label` |
+
+Buttons get their height, corner, hover and focus ring from the base layer. Do not restyle those.
+
+## Segmented control
+
+Two to three exclusive choices: `.zwp-segmented` with `aria-pressed` buttons, or a `radiogroup` as in the theme dialog. The track is `--zwp-color-soft`, and the current choice is the surface color with `--zwp-shadow-pressed`. For four or more choices use a select.
+
+## Icons
+
+`<Glyph>` with a name from `UI_ICON_IDS`, which come from zudo-icons. Do not paste an SVG. The icon follows the text color.

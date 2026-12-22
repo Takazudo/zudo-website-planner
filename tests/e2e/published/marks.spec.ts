@@ -437,7 +437,7 @@ test.describe("color marks on a phone", () => {
     await legendButton(page).tap();
     await legendDialog(page).getByRole("button", { name: "凡例を編集" }).tap();
     await legendDialog(page).locator(".zwp-legend__edit").nth(2).getByRole("button", { name: "マークを削除" }).tap();
-    for (const selector of [".zwp-legend .zwp-details-modal__body", "html"])
+    for (const selector of [".zwp-legend .zwp-dialog__body", "html"])
       expect(await page.locator(selector).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   });
 

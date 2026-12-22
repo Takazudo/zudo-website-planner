@@ -3,7 +3,7 @@ import { PROPERTY_TYPES, type PropertyType } from "../../model/index.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { detailsState } from "./details-state.js";
-import { ModalDialog } from "./modal-dialog.js";
+import { ModalDialog } from "../ui/modal-dialog.js";
 import { draftsFromSettings, PROPERTY_TYPE_LABELS, settingsFromDrafts, strictConflicts, type FieldDraft } from "./property-format.js";
 import { commitSettingsWithRemoval } from "./settings-commit.js";
 
@@ -189,7 +189,7 @@ function ManagerContent(props: { store: PlannerStore; close: () => void }) {
       <div class="zwp-prop-form__error" role="alert" hidden={computed(() => !error.value)}>
         {error}
       </div>
-      <div class="zwp-details-modal__foot">
+      <div class="zwp-dialog__foot">
         <span class="zwp-spacer" />
         <button type="button" on:click={close}>
           キャンセル

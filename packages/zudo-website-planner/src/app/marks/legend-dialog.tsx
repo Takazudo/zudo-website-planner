@@ -1,7 +1,7 @@
 import { computed, flush, For, getScope, Show, signal, type Signal } from "@takazudo/zfb/zudo-react";
 import { MARK_COLORS, MAX_MARK_LABEL, MAX_MARKS, type MarkColor, type MarkDefinition } from "../../model/index.js";
 import { formatCount } from "../collections/collection-glyph.js";
-import { ModalDialog } from "../details/modal-dialog.js";
+import { ModalDialog } from "../ui/modal-dialog.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { EXAMPLE_MARKS, MARK_COLOR_LABELS, markColorStyle } from "./mark-colors.js";
@@ -123,7 +123,7 @@ function LegendList(props: { store: PlannerStore; close: () => void }) {
           </button>
         </div>
       </div>
-      <div class="zwp-details-modal__foot" hidden={computed(() => readOnly.value || empty.value)}>
+      <div class="zwp-dialog__foot" hidden={computed(() => readOnly.value || empty.value)}>
         <span class="zwp-spacer" />
         <button
           type="button"
@@ -363,7 +363,7 @@ function LegendEditor(props: { store: PlannerStore; close: () => void; add: bool
       <p class="zwp-legend__error" role="alert" hidden={computed(() => !error.value)}>
         {error}
       </p>
-      <div class="zwp-details-modal__foot">
+      <div class="zwp-dialog__foot">
         <span class="zwp-spacer" />
         <button type="button" on:click={close}>
           キャンセル

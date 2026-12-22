@@ -17,9 +17,9 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 9px;
+    gap: var(--zwp-space-md);
     height: 58px;
-    padding: 0 16px 0 20px;
+    padding: 0 var(--zwp-space-xl) 0 var(--zwp-space-2xl);
   }
   .zwp-tree__head strong {
     font-size: var(--zwp-text-lg);
@@ -36,12 +36,11 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--zwp-hsp-xs);
+    gap: var(--zwp-space-md);
     height: 37px;
-    margin: 0 var(--zwp-hsp-md) 15px;
-    padding: 0 10px;
+    margin: 0 var(--zwp-space-xl) var(--zwp-space-xl);
+    padding: 0 var(--zwp-space-lg);
     border: 1px solid var(--zwp-color-line);
-    border-radius: 8px;
     background: var(--zwp-color-paper);
     color: var(--zwp-color-muted);
   }
@@ -68,20 +67,19 @@
   .zwp-tree__kbd {
     min-width: 18px;
     border: 1px solid var(--zwp-color-line);
-    border-radius: var(--zwp-radius-sm);
     background: var(--zwp-color-surface);
-    font: 12px/18px var(--zwp-font-mono);
+    font: var(--zwp-text-xs) / 18px var(--zwp-font-mono);
     text-align: center;
   }
 
   .zwp-tree__broaden {
     flex: none;
-    padding: 0 var(--zwp-hsp-md) 10px;
+    padding: 0 var(--zwp-space-xl) var(--zwp-space-lg);
   }
   .zwp-tree__broaden-button {
     justify-content: start;
     width: 100%;
-    padding: 0 10px;
+    padding: 0 var(--zwp-space-lg);
     border: 1px solid var(--zwp-color-line);
     color: var(--zwp-color-fg);
     font-size: var(--zwp-text-sm);
@@ -102,7 +100,7 @@
 
     flex: 1;
     min-height: 0;
-    padding: 0 0 var(--zwp-vsp-md);
+    padding: 0 0 var(--zwp-space-xl);
     border-top: 1px solid var(--zwp-color-line);
     overflow: auto;
     overscroll-behavior: contain;
@@ -117,7 +115,7 @@
   .zwp-tree__branch > .zwp-tree__item::after {
     content: "";
     position: absolute;
-    z-index: 1;
+    z-index: var(--zwp-z-tree-guide);
     left: calc(var(--zwp-tree-pad) + (var(--zwp-tree-depth) - 1) * var(--zwp-tree-indent) + var(--zwp-tree-guide));
     pointer-events: none;
   }
@@ -140,9 +138,9 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--zwp-space-2xs);
     min-height: var(--zwp-tree-row);
-    padding: 0 8px 0 calc(var(--zwp-tree-pad) + var(--zwp-tree-depth, 0) * var(--zwp-tree-indent));
+    padding: 0 var(--zwp-space-md) 0 calc(var(--zwp-tree-pad) + var(--zwp-tree-depth, 0) * var(--zwp-tree-indent));
   }
   .zwp-tree__row:hover {
     background: var(--zwp-color-paper);
@@ -154,14 +152,13 @@
     flex: 1;
     align-self: stretch;
     justify-content: start;
-    gap: var(--zwp-hsp-xs);
+    gap: var(--zwp-space-md);
     min-width: 0;
     min-height: var(--zwp-tree-row);
     padding: 0;
-    border-radius: 0;
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-base);
-    font-weight: 400;
+    font-weight: var(--zwp-weight-regular);
     text-align: left;
   }
   .zwp-tree__row:hover .zwp-tree__entry,
@@ -169,7 +166,7 @@
     color: var(--zwp-color-fg);
   }
   .zwp-tree__row--branch .zwp-tree__entry {
-    font-weight: 600;
+    font-weight: var(--zwp-weight-semibold);
   }
   .zwp-tree__icon {
     display: inline-flex;
@@ -184,9 +181,7 @@
     flex: none;
     min-width: 18px;
     color: var(--zwp-color-muted);
-    font:
-      12px/18px Arial,
-      sans-serif;
+    font: var(--zwp-text-xs) / 18px var(--zwp-font-latin);
     text-align: center;
   }
   .zwp-tree__focus,
@@ -199,7 +194,6 @@
   .zwp-tree__focus {
     width: 28px;
     height: 28px;
-    border-radius: var(--zwp-radius-sm);
   }
   .zwp-tree__focus .zwp-glyph-svg {
     width: 17px;
@@ -223,9 +217,8 @@
   .zwp-tree__fold {
     width: 22px;
     height: 22px;
-    margin-left: 2px;
+    margin-left: var(--zwp-space-2xs);
     border: 1px solid var(--zwp-color-border);
-    border-radius: 0;
   }
   .zwp-tree__fold .zwp-glyph-svg {
     --zwp-glyph-stroke: 2;
@@ -242,7 +235,7 @@
   }
   .zwp-tree__row--active {
     background: var(--zwp-color-accent-pale);
-    box-shadow: inset 3px 0 0 var(--zwp-color-accent);
+    box-shadow: var(--zwp-shadow-active-bar);
   }
   .zwp-tree__row--active:hover {
     background: var(--zwp-color-accent-pale);
@@ -253,14 +246,14 @@
   }
   /* R07 renders active branch rows at the branch weight; only active leaves turn bold. */
   .zwp-tree__row--active:not(.zwp-tree__row--branch) .zwp-tree__entry {
-    font-weight: 650;
+    font-weight: var(--zwp-weight-strong);
   }
   .zwp-tree__row--active :is(.zwp-tree__icon, .zwp-tree__count, .zwp-tree__focus, .zwp-tree__fold) {
     color: var(--zwp-color-accent-strong);
   }
 
   .zwp-tree__row--result {
-    padding-block: 5px;
+    padding-block: var(--zwp-space-xs);
   }
   .zwp-tree__row--result:not(.zwp-tree__row--active) .zwp-tree__entry {
     color: var(--zwp-color-fg);
@@ -274,7 +267,7 @@
   .zwp-tree__sub {
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-xs);
-    font-weight: 400;
+    font-weight: var(--zwp-weight-regular);
   }
   .zwp-tree__sub--path {
     font-family: var(--zwp-font-mono);
@@ -283,14 +276,13 @@
     color: inherit;
   }
   .zwp-tree__mark {
-    border-radius: 2px;
     background: var(--zwp-color-accent-pale);
     color: var(--zwp-color-accent-strong);
-    font-weight: 700;
+    font-weight: var(--zwp-weight-heading);
   }
   .zwp-tree__empty {
     margin: 0;
-    padding: 10px;
+    padding: var(--zwp-space-lg);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
   }
@@ -298,9 +290,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: var(--zwp-space-sm) var(--zwp-space-md);
     margin: 0;
-    padding: 10px;
+    padding: var(--zwp-space-lg);
     border-bottom: 1px solid var(--zwp-color-line);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
@@ -313,9 +305,9 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 7px;
+    gap: var(--zwp-space-sm);
     height: 46px;
-    padding: 0 var(--zwp-hsp-lg);
+    padding: 0 var(--zwp-space-2xl);
     border-top: 1px solid var(--zwp-color-line);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
@@ -327,7 +319,7 @@
 
   @media (max-width: 1160px) {
     .zwp-tree__head {
-      padding: 0 12px 0 16px;
+      padding: 0 var(--zwp-space-lg) 0 var(--zwp-space-xl);
     }
     .zwp-tree__list {
       --zwp-tree-pad: 12px;
@@ -341,7 +333,7 @@
 
   @media (max-width: 960px) {
     .zwp-tree__head {
-      padding: 0 15px;
+      padding: 0 var(--zwp-space-xl);
     }
     .zwp-tree__list {
       --zwp-tree-pad: 14px;

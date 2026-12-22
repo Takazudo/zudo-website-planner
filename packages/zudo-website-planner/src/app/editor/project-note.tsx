@@ -1,6 +1,6 @@
 import { batch, computed, getScope } from "@takazudo/zfb/zudo-react";
 import { detailsState, openDialog } from "../details/details-state.js";
-import { ModalDialog } from "../details/modal-dialog.js";
+import { ModalDialog } from "../ui/modal-dialog.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { closeNoteEditor, createNoteArea, NoteSection, openNoteEditor, projectNote, type NoteArea } from "./note-section.js";

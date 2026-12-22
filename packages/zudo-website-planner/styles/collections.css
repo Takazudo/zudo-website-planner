@@ -17,14 +17,13 @@
   .zwp-node--collection .zwp-node__card,
   .zwp-node__layer {
     border: 1.4px dashed var(--zwp-color-edge);
-    border-radius: 10px;
     background: var(--zwp-color-surface);
   }
   .zwp-node--collection .zwp-node__card {
     position: relative;
     border-style: solid;
     border-color: var(--zwp-color-border);
-    box-shadow: var(--zwp-node-shadow);
+    box-shadow: var(--zwp-shadow-node);
   }
   .zwp-node--collection .zwp-node__card:hover {
     border-color: var(--zwp-color-edge);
@@ -38,11 +37,11 @@
     pointer-events: none;
   }
   .zwp-node__layer--mid {
-    z-index: -1;
+    z-index: var(--zwp-z-map-stack-mid);
     transform: translate(var(--zwp-collection-offset), var(--zwp-collection-offset));
   }
   .zwp-node__layer--back {
-    z-index: -2;
+    z-index: var(--zwp-z-map-stack-back);
     background: var(--zwp-color-paper);
     transform: translate(calc(var(--zwp-collection-offset) * 2), calc(var(--zwp-collection-offset) * 2));
   }
@@ -52,10 +51,10 @@
   }
   .zwp-node__count {
     display: block;
-    margin-top: 4px;
+    margin-top: var(--zwp-space-xs);
     color: var(--zwp-color-muted);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--zwp-text-xs);
+    font-weight: var(--zwp-weight-semibold);
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
   }
@@ -83,9 +82,8 @@
   .zwp-map__world .zwp-node.zwp-node--spread {
     width: max-content;
     max-width: none;
-    padding: 5px;
+    padding: var(--zwp-spread-pad);
     border: 1.4px dashed var(--zwp-color-edge);
-    border-radius: 14px;
     background: color-mix(in srgb, var(--zwp-color-soft) 60%, transparent);
   }
   .zwp-node--spread .zwp-node__layer {
@@ -96,14 +94,14 @@
     align-items: center;
     width: auto;
     min-height: 0;
-    padding: 6px 12px 6px 9px;
+    padding: var(--zwp-spread-head-pad);
     border-color: transparent;
     background: none;
     box-shadow: none;
   }
   .zwp-node--spread .zwp-node__count {
     display: inline;
-    margin: 0 0 0 8px;
+    margin: 0 0 0 var(--zwp-space-md);
   }
   .zwp-node--spread .zwp-node__label {
     display: inline;
@@ -124,17 +122,16 @@
   .zwp-spread {
     display: grid;
     grid-template-columns: repeat(var(--zwp-spread-columns, 4), 172px);
-    gap: 7px;
-    padding: 5px;
+    gap: var(--zwp-spread-gap);
+    padding: var(--zwp-spread-pad);
   }
   .zwp-spread__page {
     position: relative;
     display: block;
     min-width: 0;
     min-height: 0;
-    padding: 7px 10px 8px;
+    padding: var(--zwp-spread-page-pad);
     border: 1.2px solid var(--zwp-color-border);
-    border-radius: 8px;
     background: var(--zwp-color-surface);
     text-align: left;
   }
@@ -151,13 +148,13 @@
   }
   .zwp-spread__label {
     font-size: var(--zwp-text-sm);
-    font-weight: 650;
+    font-weight: var(--zwp-weight-strong);
     line-height: 1.4;
   }
   .zwp-spread__path {
-    margin-top: 2px;
+    margin-top: var(--zwp-space-2xs);
     color: var(--zwp-color-muted);
-    font: 11px/1.25 var(--zwp-font-mono);
+    font: var(--zwp-text-2xs) / 1.25 var(--zwp-font-mono);
   }
   .zwp-spread__path[hidden] {
     display: none;
@@ -169,7 +166,7 @@
   /* The selection ring takes the outline here, so keyboard focus is drawn inside it. */
   .zwp-node--collection.zwp-node--chosen .zwp-node__card:focus-visible,
   .zwp-spread__page--chosen:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--zwp-color-accent);
+    box-shadow: var(--zwp-shadow-focus-inset);
   }
   .zwp-spread__rest {
     border-style: dashed;
@@ -180,7 +177,6 @@
   .zwp-node__toggle--spread {
     width: 26px;
     height: 26px;
-    border-radius: 8px;
   }
   .zwp-node__toggle--spread .zwp-glyph-svg {
     --zwp-glyph-stroke: 2;
@@ -192,8 +188,8 @@
   }
   .zwp-map-settings__spread {
     display: grid;
-    gap: var(--zwp-hsp-xs);
-    margin-top: var(--zwp-hsp-sm);
+    gap: var(--zwp-space-md);
+    margin-top: var(--zwp-space-lg);
   }
   .zwp-map-settings__spread[hidden] {
     display: none;
@@ -201,7 +197,7 @@
   .zwp-map-settings__spread strong {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zwp-space-sm);
     font-size: var(--zwp-text-sm);
   }
   .zwp-map-settings__spread strong .zwp-glyph-svg {
@@ -220,9 +216,8 @@
   /* Tree */
   .zwp-tree__count--collection {
     min-width: 0;
-    padding: 0 6px;
+    padding: 0 var(--zwp-space-sm);
     border: 1px solid var(--zwp-color-line);
-    border-radius: 999px;
     background: var(--zwp-color-paper);
     font-variant-numeric: tabular-nums;
   }
@@ -232,7 +227,7 @@
   .zwp-tree__sub--context {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zwp-space-xs);
   }
   .zwp-tree__context-icon .zwp-glyph-svg {
     width: 12px;
@@ -244,10 +239,10 @@
   .zwp-tree__foot-collections {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--zwp-space-xs);
   }
   .zwp-tree__more {
-    margin: 8px var(--zwp-hsp-md);
+    margin: var(--zwp-space-md) var(--zwp-space-xl);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
   }
@@ -257,33 +252,31 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin: 6px 0 12px;
+    gap: var(--zwp-space-md);
+    margin: var(--zwp-space-sm) 0 var(--zwp-space-lg);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
     font-variant-numeric: tabular-nums;
   }
   .zwp-collection__badge {
-    padding: 1px 8px;
+    padding: 1px var(--zwp-space-md);
     border: 1px solid var(--zwp-color-border);
-    border-radius: 999px;
     color: var(--zwp-color-fg);
-    font-weight: 600;
+    font-weight: var(--zwp-weight-semibold);
   }
   .zwp-collection__hint {
-    margin-top: 14px;
+    margin-top: var(--zwp-space-lg);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
   }
   .zwp-collection__search {
     display: flex;
     align-items: center;
-    gap: var(--zwp-hsp-xs);
+    gap: var(--zwp-space-md);
     height: 37px;
-    margin-top: 8px;
-    padding: 0 10px;
+    margin-top: var(--zwp-space-md);
+    padding: 0 var(--zwp-space-lg);
     border: 1px solid var(--zwp-color-line);
-    border-radius: 8px;
     background: var(--zwp-color-paper);
     color: var(--zwp-color-muted);
   }
@@ -304,7 +297,7 @@
     outline: none;
   }
   .zwp-collection__status {
-    margin: 8px 0 4px;
+    margin: var(--zwp-space-md) 0 var(--zwp-space-xs);
     color: var(--zwp-color-muted);
     font-size: var(--zwp-text-sm);
     font-variant-numeric: tabular-nums;
@@ -316,11 +309,10 @@
   }
   .zwp-collection__member {
     justify-content: start;
-    gap: 9px;
+    gap: var(--zwp-space-md);
     width: 100%;
-    padding: 6px 4px;
-    border-radius: 6px;
-    font-weight: 450;
+    padding: var(--zwp-space-sm) var(--zwp-space-xs);
+    font-weight: var(--zwp-weight-book);
     text-align: left;
     white-space: normal;
   }
@@ -341,7 +333,7 @@
     display: block;
     overflow: hidden;
     color: var(--zwp-color-muted);
-    font: 12px/1.3 var(--zwp-font-mono);
+    font: var(--zwp-text-xs) / 1.3 var(--zwp-font-mono);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -351,24 +343,23 @@
   }
   .zwp-collection__more {
     width: 100%;
-    margin-top: 8px;
+    margin-top: var(--zwp-space-md);
     border: 1px solid var(--zwp-color-line);
-    border-radius: 8px;
     font-size: var(--zwp-text-sm);
   }
   .zwp-details__collection-back {
-    gap: 6px;
+    gap: var(--zwp-space-sm);
   }
   .zwp-details__collection-position {
     flex: none;
     color: var(--zwp-color-muted);
-    font-size: 12px;
+    font-size: var(--zwp-text-xs);
     font-variant-numeric: tabular-nums;
   }
   .zwp-details__child-count {
     flex: none;
     color: var(--zwp-color-muted);
-    font-size: 12px;
+    font-size: var(--zwp-text-xs);
     font-variant-numeric: tabular-nums;
   }
 
