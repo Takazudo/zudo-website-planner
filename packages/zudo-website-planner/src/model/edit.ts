@@ -12,11 +12,13 @@ export interface PagePatch extends PageFieldValues {
  */
 export type PagePatchInput = { id: string } & { [K in keyof PageFieldValues]?: PageFieldValues[K] | null };
 
-/** Page and collection patches and/or new settings that belong to one write. */
+/** Page and collection patches, new settings and/or a new project note that belong to one write. */
 export interface ProjectPatch {
   pages?: PagePatchInput[];
   /** null removes the settings object. */
   settings?: ProjectSettings | null;
+  /** The project note. null removes it. */
+  body?: string | null;
 }
 
 /** Applies patches in place, without validating the result. */
@@ -55,14 +57,24 @@ function withSettings(project: PlannerProject, settings: ProjectSettings | null)
   return out as unknown as PlannerProject;
 }
 
+/** Sets or removes the project note. A new note goes right after the name. */
+function withBody(project: PlannerProject, body: string | null): PlannerProject {
+  const { body: old, ...rest } = project;
+  if (body === null) return rest;
+  if (old !== undefined) return { ...project, body };
+  const entries = Object.entries(rest).flatMap((entry) => (entry[0] === "name" ? [entry, ["body", body]] : [entry]));
+  return Object.fromEntries(entries) as unknown as PlannerProject;
+}
+
 /**
- * Applies settings and node patches as one change and validates the whole
+ * Applies settings, the project note and node patches as one change and validates the whole
  * project once, so patches can rely on the new settings. The input is never
  * mutated, so a rejected edit leaves the previous valid data intact.
  */
 export function applyProjectPatch(project: PlannerProject, patch: ProjectPatch): PlannerProject {
   let next = structuredClone(project);
   if (patch.settings !== undefined) next = withSettings(next, patch.settings);
+  if (patch.body !== undefined) next = withBody(next, patch.body);
   patchNodes(next, patch.pages ?? []);
   validateProject(next);
   return next;

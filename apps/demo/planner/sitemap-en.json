@@ -1,6 +1,7 @@
 {
   "version": 2,
   "name": "Takazudo Modular / English",
+  "body": "## About this project\n\nA sitemap of the English [Takazudo Modular](https://takazudomodular.com/) site, with one entry for each public page. It is the live demo of zudo-website-planner.\n\n- The hierarchy follows the navigation, breadcrumbs and URLs.\n- The legend (凡例) on the map explains the colors.\n\n## TODO\n\n- [x] Include every public page\n- [x] Mark the pages\n- [ ] Write descriptions for the \"No description\" pages\n- [ ] Decide what to do with the \"No Japanese version\" pages",
   "settings": {
     "allowUnknown": true,
     "marks": [

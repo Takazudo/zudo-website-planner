@@ -38,16 +38,20 @@ interface FileState {
   message?: string;
 }
 
-interface FileQueue {
-  pages: Map<string, PagePatchInput>;
+/** Project fields waiting to be written. The wrapper keeps null (= remove) apart from a field with nothing to write. */
+interface ProjectFields {
   settings?: { value: ProjectSettings | null };
+  body?: { value: string | null };
+}
+
+interface FileQueue extends ProjectFields {
+  pages: Map<string, PagePatchInput>;
   timer?: ReturnType<typeof setTimeout>;
   inflight?: Promise<void>;
 }
 
-interface Batch {
+interface Batch extends ProjectFields {
   pages: PagePatchInput[];
-  settings?: { value: ProjectSettings | null };
 }
 
 /** Local mode controls that the data UI needs beyond the PersistenceAdapter contract. */
@@ -147,7 +151,7 @@ function createLocalPersistence(store: PlannerStore, options: PersistenceOptions
     if (!queue) queues.set(file, (queue = { pages: new Map() }));
     return queue;
   };
-  const hasWork = (queue: FileQueue) => queue.pages.size > 0 || queue.settings !== undefined;
+  const hasWork = (queue: FileQueue) => queue.pages.size > 0 || queue.settings !== undefined || queue.body !== undefined;
   const stateOf = (file: string): FileState => files.value.get(file) ?? { status: "idle" };
   const blocked = (file: string) => {
     const status = stateOf(file).status;
@@ -167,18 +171,20 @@ function createLocalPersistence(store: PlannerStore, options: PersistenceOptions
     refresh();
   }
 
-  function merge(queue: FileQueue, pages: readonly PagePatchInput[], settings?: { value: ProjectSettings | null }, older = false) {
-    for (const patch of pages) {
+  function merge(queue: FileQueue, batch: Batch, older = false) {
+    for (const patch of batch.pages) {
       const existing = queue.pages.get(patch.id);
       queue.pages.set(patch.id, older ? { ...patch, ...existing } : { ...existing, ...patch });
     }
-    if (settings && (!older || queue.settings === undefined)) queue.settings = settings;
+    if (batch.settings && (!older || !queue.settings)) queue.settings = batch.settings;
+    if (batch.body && (!older || !queue.body)) queue.body = batch.body;
   }
 
   function takeBatch(queue: FileQueue): Batch {
-    const taken: Batch = { pages: [...queue.pages.values()], settings: queue.settings };
+    const taken: Batch = { pages: [...queue.pages.values()], settings: queue.settings, body: queue.body };
     queue.pages = new Map();
     queue.settings = undefined;
+    queue.body = undefined;
     return taken;
   }
 
@@ -243,11 +249,12 @@ function createLocalPersistence(store: PlannerStore, options: PersistenceOptions
     const body: Record<string, unknown> = {};
     if (taken.pages.length) body.pages = taken.pages.map(wirePage);
     if (taken.settings) body.settings = taken.settings.value;
+    if (taken.body) body.body = taken.body.value;
     setState(file, "saving");
     try {
       const response = await request("PATCH", file, body);
       if (!response.ok) {
-        merge(queue, taken.pages, taken.settings, true);
+        merge(queue, taken, true);
         if (response.status === 412) setState(file, "conflict", SAVE_MESSAGES.conflict);
         else setState(file, "failed", response.status === 403 ? SAVE_MESSAGES.forbidden : await errorMessage(response));
         return;
@@ -260,7 +267,7 @@ function createLocalPersistence(store: PlannerStore, options: PersistenceOptions
       saved.value = next;
       setState(file, hasWork(queue) ? "pending" : "saved");
     } catch (error) {
-      merge(queue, taken.pages, taken.settings, true);
+      merge(queue, taken, true);
       setState(file, "failed", error instanceof TypeError ? SAVE_MESSAGES.failed : (error as Error).message || SAVE_MESSAGES.failed);
     }
   }
@@ -372,7 +379,11 @@ function createLocalPersistence(store: PlannerStore, options: PersistenceOptions
   return {
     enqueue(file, change, options) {
       const queue = queueFor(file);
-      merge(queue, change.pages ?? [], change.settings !== undefined ? { value: change.settings } : undefined);
+      merge(queue, {
+        pages: change.pages ?? [],
+        settings: change.settings !== undefined ? { value: change.settings } : undefined,
+        body: change.body !== undefined ? { value: change.body } : undefined,
+      });
       if (!blocked(file)) setState(file, queue.inflight ? "saving" : "pending");
       else refresh();
       schedule(file, Boolean(options?.immediate));

@@ -282,3 +282,33 @@ export function iconFor(kind, rel, title) {
   }
   return KIND_ICONS[kind] ?? "file-text";
 }
+
+// プロジェクトノート of the demo projects, the top-level body.
+export const PROJECT_NOTES = {
+  ja: `## このプロジェクトについて
+
+[Takazudo Modular](https://takazudomodular.com/) の日本語サイトの公開ページを、1ページずつ表したサイトマップです。zudo-website-planner の公開デモとして使っています。
+
+- 階層は、ナビゲーション、パンくず、URL をもとにしています。
+- 色の意味はマップの「凡例」で確認できます。
+
+## TODO
+
+- [x] 公開ページをすべて載せる
+- [x] ページにマークを付ける
+- [ ] 「説明文なし」のページに説明文を書く
+- [ ] 「英語版なし」のページを翻訳するか決める`,
+  en: `## About this project
+
+A sitemap of the English [Takazudo Modular](https://takazudomodular.com/) site, with one entry for each public page. It is the live demo of zudo-website-planner.
+
+- The hierarchy follows the navigation, breadcrumbs and URLs.
+- The legend (凡例) on the map explains the colors.
+
+## TODO
+
+- [x] Include every public page
+- [x] Mark the pages
+- [ ] Write descriptions for the "No description" pages
+- [ ] Decide what to do with the "No Japanese version" pages`,
+};

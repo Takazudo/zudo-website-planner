@@ -1,6 +1,7 @@
 {
   "version": 2,
   "name": "Takazudo Modular / 日本語",
+  "body": "## このプロジェクトについて\n\n[Takazudo Modular](https://takazudomodular.com/) の日本語サイトの公開ページを、1ページずつ表したサイトマップです。zudo-website-planner の公開デモとして使っています。\n\n- 階層は、ナビゲーション、パンくず、URL をもとにしています。\n- 色の意味はマップの「凡例」で確認できます。\n\n## TODO\n\n- [x] 公開ページをすべて載せる\n- [x] ページにマークを付ける\n- [ ] 「説明文なし」のページに説明文を書く\n- [ ] 「英語版なし」のページを翻訳するか決める",
   "settings": {
     "allowUnknown": true,
     "marks": [

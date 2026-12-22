@@ -136,9 +136,10 @@ function applyChanges(base, changes) {
   };
   if (changes.projectChanges) {
     const { before = {}, after = {} } = changes.projectChanges;
-    compareFields("projectChanges", base, before, ["settings"]);
-    if (Object.keys(before).some((k) => k !== "settings") || Object.keys(after).some((k) => k !== "settings"))
-      mismatches.push("projectChanges may only contain settings");
+    const fields = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+    compareFields("projectChanges", base, before, fields);
+    if (fields.some((field) => field !== "settings" && field !== "body"))
+      mismatches.push("projectChanges may only contain settings and body");
   }
   const patches = [];
   for (const page of changes.pages ?? []) {
@@ -157,16 +158,10 @@ function applyChanges(base, changes) {
     patches.push(patch);
   }
   if (mismatches.length) throw new Error("the change does not apply to its base:\n      " + mismatches.join("\n      "));
-  let next = structuredClone(base);
-  if (changes.projectChanges) {
-    const settings = changes.projectChanges.after?.settings;
-    if (settings) next = model.applySettingsChange(next, settings);
-    else {
-      delete next.settings;
-      model.validateProject(next);
-    }
-  }
-  return model.applyPagePatches(next, patches);
+  const { before = {}, after = {} } = changes.projectChanges ?? {};
+  const own = {};
+  for (const field of new Set([...Object.keys(before), ...Object.keys(after)])) own[field] = after[field] ?? null;
+  return model.applyProjectPatch(base, { ...own, pages: patches });
 }
 
 async function check(block, named) {

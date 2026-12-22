@@ -25,6 +25,7 @@ npm run demo:snapshot:check   # 生成結果がコミット済みのファイル
 - 生成 (`scripts/demo-snapshot/generate.mjs`) は決定的です。同じ inventory と既存ファイルからは常に同じ出力になります。
 - 既存ページは同じパスにある限り id、ノート (body)、ステータスや担当者などの編集用プロパティを引き継ぎます。生成側が持つのはタイトル、ラベル、アイコン、ページ種別、参照元などのプロパティです。
 - sitemap.xml の URL が 1 つでも表せない場合、生成は失敗します。
+- プロジェクトノート (トップレベルの body) は `scripts/demo-snapshot/rules.mjs` の `PROJECT_NOTES` に言語ごとに書きます。生成のたびに上書きされるので、デモの JSON を直接編集しないでください。
 
 ## 構成の決め方
 

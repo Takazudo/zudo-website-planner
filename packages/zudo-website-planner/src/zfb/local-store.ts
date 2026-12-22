@@ -32,7 +32,7 @@ const invalid = (message = "変更内容がスキーマに一致しません。"
 
 /** Checks the wire shape of a patch body before it reaches the model. */
 export function parsePatch(value: unknown): ProjectPatch {
-  if (!isRecord(value) || Object.keys(value).some((key) => key !== "pages" && key !== "settings")) throw invalid();
+  if (!isRecord(value) || Object.keys(value).some((key) => key !== "pages" && key !== "settings" && key !== "body")) throw invalid();
   const patch: ProjectPatch = {};
   if ("pages" in value) {
     if (!Array.isArray(value.pages)) throw invalid();
@@ -43,7 +43,11 @@ export function parsePatch(value: unknown): ProjectPatch {
     if (value.settings !== null && !isRecord(value.settings)) throw invalid();
     patch.settings = value.settings as ProjectSettings | null;
   }
-  if (!patch.pages?.length && !("settings" in patch)) throw invalid("変更内容がありません。");
+  if ("body" in value) {
+    if (value.body !== null && typeof value.body !== "string") throw invalid();
+    patch.body = value.body;
+  }
+  if (!patch.pages?.length && !("settings" in patch) && !("body" in patch)) throw invalid("変更内容がありません。");
   return patch;
 }
 

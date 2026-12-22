@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { ID_PATTERN, MAX_DEPTH, MAX_PAGES, validateProject } from "@takazudo/zudo-website-planner/model";
 import { subjects } from "@takazudo/zudo-icons/metadata";
 import { EMPTY_ROUTE_TEMPLATES, EXCLUDED_PREFIXES, ZZMOD_REVISION, excludedReason } from "./policy.mjs";
-import { iconFor, kindOf, MARKS, marksFor, PAGE_TYPES, ROOT_ORDER } from "./rules.mjs";
+import { iconFor, kindOf, MARKS, marksFor, PAGE_TYPES, PROJECT_NOTES, ROOT_ORDER } from "./rules.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const check = process.argv.includes("--check");
@@ -394,7 +394,7 @@ function buildProject(locale) {
       ...(key === "status" ? { options: config.status } : {}),
     })),
   };
-  const project = { version: 2, name: config.name, settings, root: tree };
+  const project = { version: 2, name: config.name, body: PROJECT_NOTES[locale], settings, root: tree };
   return { project, nodes, pages, parentOf };
 }
 

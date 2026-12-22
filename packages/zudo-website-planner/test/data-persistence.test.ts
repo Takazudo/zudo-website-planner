@@ -220,6 +220,52 @@ describe("local persistence against the local API", () => {
     expect(findNode(JSON.parse(await readFile(join(root, FILE), "utf8")).root, "products")!.body).toBe("y");
   });
 
+  it("saves the project note, and keeps the newest one when a failed save is retried", async () => {
+    const { store, adapter } = await localStore();
+    const disk = async () => JSON.parse(await readFile(join(root, FILE), "utf8")) as PlannerProject;
+    store.commitProjectNote("最初", { immediate: true });
+    expect(adapter.busy.value).toBe(true);
+    await adapter.flush();
+    expect(requests.map((r) => r.body)).toEqual([{ body: "最初" }]);
+    expect(Object.keys(await disk()).slice(0, 3)).toEqual(["version", "name", "body"]);
+    expect(pendingChanges(store)?.projectChanges).toBeUndefined();
+
+    const config = (allowEdit: boolean) =>
+      writeFile(join(root, "planner.config.json"), JSON.stringify({ allowEdit, projects: [{ file: FILE }] }));
+    await config(false);
+    store.commitProjectNote("失敗", { immediate: true });
+    await adapter.flush();
+    expect(store.saveState.value.status).toBe("failed");
+    expect(adapter.busy.value).toBe(true);
+    // Removing the note is a newer edit than the failed text, so the text must not come back.
+    store.commitProjectNote(null, { immediate: true });
+    store.commitPage({ id: "products", body: "y" }, { immediate: true });
+    await config(true);
+    await localController(store)!.retry();
+    expect(requests.at(-1)!.body).toEqual({ pages: [{ id: "products", body: "y" }], body: null });
+    expect(await disk()).not.toHaveProperty("body");
+    expect(store.saveState.value.status).toBe("saved");
+  });
+
+  it("puts a note from a failed save back in the queue behind newer edits", async () => {
+    const { store, adapter } = await localStore();
+    let release!: () => void;
+    gate = new Promise((resolve) => (release = resolve));
+    store.session.value = "wrong";
+    await writeFile(join(root, "planner.config.json"), JSON.stringify({ allowEdit: false, projects: [{ file: FILE }] }));
+    store.commitProjectNote("古い", { immediate: true });
+    await Promise.resolve();
+    store.commitProjectNote(null);
+    gate = null;
+    release();
+    await adapter.flush();
+    expect(store.saveState.value.status).toBe("failed");
+    await writeFile(join(root, "planner.config.json"), JSON.stringify({ projects: [{ file: FILE }] }));
+    store.session.value = "s1";
+    await localController(store)!.retry();
+    expect(requests.at(-1)!.body).toEqual({ body: null });
+  });
+
   it("sends settings with renamed pages in one request", async () => {
     const { store, adapter } = await localStore();
     const settings = structuredClone(store.project.value.settings ?? {});

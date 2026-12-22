@@ -348,7 +348,8 @@
       --zwp-project-caret: 0px;
       --zwp-project-text-max: 15vw;
     }
-    .zwp-project__caret {
+    .zwp-project__caret,
+    .zwp-header .zwp-header__note {
       display: none;
     }
     .zwp-header:has(.zwp-save-state--pending) .zwp-project,
@@ -370,6 +371,11 @@
 
   @media (max-width: 380px) {
     .zwp-brand {
+      display: none;
+    }
+    /* The save status needs this room, and a header wider than the screen would push dialogs off it. */
+    .zwp-header:has(.zwp-save-state--pending) .zwp-about-button,
+    .zwp-header:has(.zwp-save-state--pending) .zwp-theme-button {
       display: none;
     }
     .zwp-header {

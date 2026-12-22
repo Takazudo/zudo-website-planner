@@ -16,6 +16,7 @@ sidebar_position: 2
 {
   "version": 2,
   "name": "Example Shop",
+  "body": "## Purpose\n\nPlan the new shop site.\n\n## TODO\n\n- [ ] Agree on the product categories",
   "settings": {
     "allowUnknown": true,
     "properties": [
@@ -72,10 +73,11 @@ sidebar_position: 2
 | ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `version`  | はい   | 数値の `2`。                                                                                                                                                                              |
 | `name`     | はい   | 空白だけではない文字列。プロジェクト名として表示され、[変更 JSON](./changes-json.mdx) をそのプロジェクトに対応付けるためにも使われます。                                                       |
+| `body` | いいえ | プロジェクト全体についての Markdown のノートで、[プロジェクトノート](../guides/markdown-notes.mdx#プロジェクトノート)として表示されます。文字列で、使える [Markdown](./markdown-support.mdx) はページの `body` と同じです。プランナーは `name` の直後に書き込み、ノートを空にするとフィールドを削除します。 |
 | `settings` | いいえ | このプロジェクトのプロパティ定義（`allowUnknown` と `properties`）と、色のマークの定義（`marks`）です。省略するか空にすると、どのプロパティキーでも使えます。[プロパティ定義と値の型](./property-definitions.mdx)と [`marks`](./page-node-fields.mdx#marks-色のマーク)を参照してください。 |
 | `root`     | はい   | ルートページ。プロジェクトのルートはちょうど 1 つです。ルートを含むすべてのページは[ページノードのフィールド](./page-node-fields.mdx)に従います。                                                 |
 
-バリデーターも JSON Schema も、これ以外のトップレベルのキーを拒否しません。プランナーはファイルを書き直すときにもそれらを残しますが、プランナーのどこからも読まれません。プロジェクトの情報は `settings`、ページの `body`、ページの `props` に書いてください。
+バリデーターも JSON Schema も、これ以外のトップレベルのキーを拒否しません。プランナーはファイルを書き直すときにもそれらを残しますが、プランナーのどこからも読まれません。プロジェクトの情報は `settings`、プロジェクトの `body`、ページの `body`、ページの `props` に書いてください。
 
 ## ツリーの仕組み
 

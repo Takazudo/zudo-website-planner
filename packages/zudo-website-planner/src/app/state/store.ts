@@ -53,7 +53,7 @@ export type CommitResult = { ok: true } | { ok: false; message: string };
  * published mode keeps them in the tab, so its adapter does nothing.
  */
 export interface PersistenceAdapter {
-  /** Called after every accepted edit with the affected page patches and/or settings. */
+  /** Called after every accepted edit with the affected page patches, settings and/or project note. */
   enqueue(file: string, change: ProjectPatch, options?: { immediate?: boolean }): void;
   /** Sends pending work now (explicit 完了 or leaving). */
   flush(): Promise<void>;
@@ -106,7 +106,7 @@ export interface PlannerStore {
   saveState: Signal<SaveState>;
   /** Counts wholesale project replacements from disk or import; open editors started before one must not write. */
   rebases: Signal<number>;
-  /** Unconfirmed Markdown drafts keyed by "file\u0000pageId". */
+  /** Unconfirmed Markdown drafts keyed by "file\u0000pageId". The project note uses an empty page id. */
   drafts: Signal<ReadonlyMap<string, string>>;
   /** Published change set for the active project, against its immutable baseline. */
   changes: ReadonlySignal<ChangeSet>;
@@ -121,6 +121,8 @@ export interface PlannerStore {
   switchProject(file: string): void;
   /** flush lets an editor that is closing because the mode changed save text it already accepted. */
   commitPage(patch: PagePatchInput, options?: { immediate?: boolean; flush?: boolean }): CommitResult;
+  /** Replaces the project note; null removes it. flush works as in commitPage. */
+  commitProjectNote(body: string | null, options?: { immediate?: boolean; flush?: boolean }): CommitResult;
   /** Commits many page and collection changes, and optionally the settings, as one validated change and one write. */
   commitPatch(patch: ProjectPatch, options?: { immediate?: boolean }): CommitResult;
   commitSettings(settings: ProjectSettings, options?: SettingsChangeOptions): CommitResult;
@@ -283,6 +285,10 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
     commitPage(patch, { flush = false, ...options } = {}) {
       if (!init.config.allowEdit || (!canEdit.value && !flush)) return READ_ONLY;
       return commit({ pages: [patch] }, options);
+    },
+    commitProjectNote(body, { flush = false, ...options } = {}) {
+      if (!init.config.allowEdit || (!canEdit.value && !flush)) return READ_ONLY;
+      return commit({ body }, options);
     },
     commitPatch(patch, options) {
       return canEdit.value ? commit(patch, options) : READ_ONLY;

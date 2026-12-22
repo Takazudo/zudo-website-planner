@@ -72,9 +72,14 @@ export interface PlannerCollection {
 export interface PlannerProject {
   version: 2;
   name: string;
+  /** Markdown note about the project as a whole. */
+  body?: string;
   settings?: ProjectSettings;
   root: PlannerNode;
 }
+
+/** Top-level fields that the editor can change and that a change set reports. */
+export type ProjectFieldValues = Partial<Pick<PlannerProject, "body" | "settings">>;
 
 /** Fields of a page that the editor can change and that a change set reports. */
 export const EDITABLE_PAGE_FIELDS = ["props", "body", "icon", "marks"] as const;
@@ -102,7 +107,8 @@ export interface CollectionChange {
 export interface ChangeSet {
   format: "zudo-website-planner/changes-v1";
   project: string;
-  projectChanges?: { before: { settings?: ProjectSettings }; after: { settings?: ProjectSettings } };
+  /** Holds only the project fields that changed, so settings is absent when only the note did. */
+  projectChanges?: { before: ProjectFieldValues; after: ProjectFieldValues };
   pages: PageChange[];
   /** Changes to collections themselves. Present only when there is at least one. */
   collections?: CollectionChange[];

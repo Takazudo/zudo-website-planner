@@ -25,8 +25,8 @@
     font-size: var(--zwp-text-lg);
     letter-spacing: 0.015em;
   }
-  .zwp-tree__fold-all {
-    margin-left: auto;
+  .zwp-tree__note {
+    display: none;
   }
   .zwp-tree__fold-all-icon {
     display: inline-flex;
@@ -348,6 +348,13 @@
     }
     .zwp-tree__entry {
       font-size: var(--zwp-text-base);
+    }
+  }
+
+  /* The phone header has no room for the project note button, so it moves here (see .zwp-header__note). */
+  @media (max-width: 560px) {
+    .zwp-tree__note {
+      display: inline-flex;
     }
   }
 
