@@ -112,7 +112,7 @@ export function nodeTrail(root: PlannerNode, id: string): PlannerNode[] | null {
   return null;
 }
 
-/** The node the narrowed sidebar shows as its only root; the whole tree when the scope is unset or gone. */
+/** The node the narrowed sidebar and map show as their only root; the whole tree when the scope is unset or gone. */
 export function scopeRoot(root: PlannerNode, scope: string | null): PlannerNode {
   if (scope === null) return root;
   return nodeTrail(root, scope)?.at(-1) ?? root;
@@ -161,9 +161,15 @@ export interface TreeState {
   closed: ReadonlySignal<ReadonlySet<string>>;
   setClosed(closed: ReadonlySet<string>): void;
   toggle(id: string): void;
-  /** Id of the branch the sidebar is narrowed to, or null for the whole tree. */
+  /** Id of the branch the sidebar and the map are narrowed to, or null for the whole tree. */
   scope: ReadonlySignal<string | null>;
   setScope(scope: string | null): void;
+  /** Widens the scope until it holds a newly selected page or collection. */
+  follow(id: string): void;
+  /** The page the sidebar and the map show as their root. */
+  root: ReadonlySignal<PlannerNode>;
+  /** True while only one branch is shown. */
+  narrowed: ReadonlySignal<boolean>;
 }
 
 const states = new WeakMap<PlannerStore, TreeState>();
@@ -188,6 +194,7 @@ export function treeState(store: PlannerStore): TreeState {
   const closed = computed(() => byFile.value.get(store.activeFile.value) ?? initialFor(store.activeFile.value));
   const scopeByFile = signal<ReadonlyMap<string, string | null>>(new Map());
   const scope = computed(() => scopeByFile.value.get(store.activeFile.value) ?? null);
+  const root = computed(() => scopeRoot(store.project.value.root, scope.value));
   const state: TreeState = {
     closed,
     setClosed(next) {
@@ -207,6 +214,12 @@ export function treeState(store: PlannerStore): TreeState {
       map.set(store.activeFile.value, next);
       scopeByFile.value = map;
     },
+    follow(id) {
+      const wider = scopeForSelection(store.project.value.root, scope.value, id);
+      if (wider !== scope.value) state.setScope(wider);
+    },
+    root,
+    narrowed: computed(() => root.value !== store.project.value.root),
   };
   states.set(store, state);
   return state;

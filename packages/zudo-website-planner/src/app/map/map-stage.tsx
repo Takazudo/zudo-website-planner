@@ -25,8 +25,10 @@ import {
   type PinchPoint,
   type Point,
   type Size,
+  type Viewport,
 } from "./layout.js";
 import { ExtraGlyph } from "./map-glyphs.js";
+import { MapScope } from "./map-scope.js";
 import { MapToolbar } from "./map-toolbar.js";
 import {
   branchIds,
@@ -41,6 +43,7 @@ import {
   type VisiblePage,
 } from "./map-state.js";
 import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
+import { treeState } from "../tree/tree-state.js";
 
 const NARROW_SCREEN = 650;
 const COMPACT_SCREEN = "(max-width: 960px)";
@@ -52,6 +55,8 @@ const EDGE_ZONE = 30;
 const EDGE_SPEED = 14;
 /** Height the bulk bar takes below the toolbar on wide screens. */
 const BULK_BAR_ROW = 52;
+/** Height the chip that names the narrowed branch takes below the toolbar on narrow screens. */
+const SCOPE_ROW = 44;
 const KEY_PAN = 50;
 
 interface MapContext {
@@ -401,6 +406,7 @@ export function MapStage(props: { store: PlannerStore }) {
   const { store } = props;
   const scope = getScope();
   const map = mapState(store);
+  const branch = treeState(store);
   const rootRef: { current: HTMLDivElement | null } = { current: null };
   const surfaceRef: { current: HTMLDivElement | null } = { current: null };
   const worldRef: { current: HTMLDivElement | null } = { current: null };
@@ -427,7 +433,7 @@ export function MapStage(props: { store: PlannerStore }) {
   // Plain mirrors: read inside effects without subscribing to them.
   let current: MapGeometry | null = null;
   let selectedNow = store.index.value.get(store.selectedId.value)?.collectionId ?? store.selectedId.value;
-  let lastFile = "";
+  let lastView = "";
   let lastOrientation = "";
   let pendingReveal: string | null = null;
   let anchorId: string | null = null;
@@ -437,6 +443,8 @@ export function MapStage(props: { store: PlannerStore }) {
   let namesShown = false;
   // True while the selection tool is on: the bulk bar needs its row above the map.
   let boxRow = false;
+  // True while the map shows only one branch: narrow screens need a row for the chip that names it.
+  let scopeRow = false;
   // A selection made by clicking or boxing nodes on the map must not move the map under the pointer.
   let quietFocus: string | null = null;
   // Set while a selection box is drawn; keeps the box on its nodes when the camera moves.
@@ -446,10 +454,13 @@ export function MapStage(props: { store: PlannerStore }) {
     const el = rootRef.current;
     const w = el?.clientWidth || stageNow.w;
     const h = el?.clientHeight || stageNow.h;
-    const view = viewportFor(w, h, globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false);
-    if (!boxRow || window.innerWidth <= NARROW_SCREEN) return view;
-    return { ...view, top: view.top + BULK_BAR_ROW, cy: view.cy + BULK_BAR_ROW / 2 };
+    const isNarrow = window.innerWidth <= NARROW_SCREEN;
+    const row = isNarrow ? (scopeRow ? SCOPE_ROW : 0) : boxRow ? BULK_BAR_ROW : 0;
+    return viewportFor(w, h, globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false, row);
   };
+  /** The automatic view of the current layout. */
+  const settle = (geometry: MapGeometry, view: Viewport, narrowScreen: boolean) =>
+    writeCamera(autoCamera(geometry, view, selectedNow, { narrowScreen, readable: scopeRow }));
   const setCamera = (next: Camera, byUser = true) => {
     if (byUser) map.autoFit = false;
     writeCamera(next);
@@ -516,7 +527,7 @@ export function MapStage(props: { store: PlannerStore }) {
     if (ancestry.slice(0, -1).some((a) => closed.has(a))) store.select(id);
   };
   const foldAll = (open: boolean) => {
-    const root = store.project.value.root;
+    const root = branch.root.value;
     let closed = new Set(open ? [] : branchIds(root));
     if (!open && closed.size === 0 && (root.children?.length || root.collections?.length)) closed = new Set([root.id]);
     map.setClosed(closed);
@@ -533,10 +544,17 @@ export function MapStage(props: { store: PlannerStore }) {
     spreadAnchor = id;
     map.setSpread(next);
   };
-  const allCollections = computed(() => collectionIds(store.project.value.root));
+  const allCollections = computed(() => collectionIds(branch.root.value));
   const anyGathered = computed(() => allCollections.value.some((id) => !map.spread.value.has(id)));
   const noCollections = computed(() => allCollections.value.length === 0);
-  const spreadAll = (open: boolean) => map.setSpread(new Set(open ? allCollections.value : []));
+  const spreadAll = (open: boolean) => {
+    const next = new Set(map.spread.value);
+    for (const id of allCollections.value) {
+      if (open) next.add(id);
+      else next.delete(id);
+    }
+    map.setSpread(next);
+  };
   const keepCamera = (change: () => void) => {
     const before = focus.value;
     change();
@@ -550,9 +568,7 @@ export function MapStage(props: { store: PlannerStore }) {
   };
   const ctx: MapContext = { store, map, marks, pick, geometry, hot, focus, fold, spread, narrow };
 
-  scope.effect(() => {
-    map.ensure(store.activeFile.value);
-  });
+  scope.effect(() => map.ensure());
 
   let lastDock = store.dock.value;
   scope.effect(() => {
@@ -566,24 +582,30 @@ export function MapStage(props: { store: PlannerStore }) {
     requestAnimationFrame(() => requestAnimationFrame(() => (undocking = false)));
   });
 
-  // Selection from anywhere: open the map path to it, then reveal it if it is off screen.
+  // Selection from anywhere: open the map path to it, then reveal it if it is off screen. Each view has its
+  // own folds, so the path is also opened when the map narrows, widens or changes project.
   let firstSelection = true;
+  let selectionView = map.viewKey.value;
   let wasSeveral = false;
   scope.effect(() => {
     const id = focus.value;
+    const view = map.viewKey.value;
+    const moved = view !== selectionView;
+    selectionView = view;
     const several = store.selection.value.size > 1;
     const quiet = quietFocus === id;
     quietFocus = null;
     // Folding leaves a group selected. If one of its folded pages is then chosen alone, it must show.
     const alone = wasSeveral && !several;
     wasSeveral = several;
-    if (id === selectedNow && !firstSelection && !(alone && isFolded(id))) return;
+    if (id === selectedNow && !firstSelection && !moved && !(alone && isFolded(id))) return;
+    const chosen = id !== selectedNow;
     selectedNow = id;
     if (firstSelection) {
       firstSelection = false;
       return;
     }
-    if (several || quiet) return;
+    if ((several || quiet) && !moved) return;
     const entry = store.index.value.get(id) ?? store.collections.value.get(id);
     if (!entry) return;
     const closed = map.closed.value;
@@ -591,10 +613,11 @@ export function MapStage(props: { store: PlannerStore }) {
     if (blocked.length) {
       const next = new Set(closed);
       blocked.forEach((a) => next.delete(a));
-      pendingReveal = id;
+      if (chosen || !moved) pendingReveal = id;
       anchorId = id;
       map.setClosed(next);
-    } else reveal(id);
+    } else if (!moved) reveal(id);
+    else if (chosen) pendingReveal = id;
   });
 
   // Layout: measure the rendered nodes, place them, then settle the camera.
@@ -603,7 +626,8 @@ export function MapStage(props: { store: PlannerStore }) {
     const view = map.view.value;
     const orientation = map.orientation.value;
     const isNarrow = narrow.value;
-    const file = store.activeFile.value;
+    const viewKey = map.viewKey.value;
+    scopeRow = branch.narrowed.value;
     void fontEpoch.value;
     void spreadEpoch.value;
     void view;
@@ -615,8 +639,8 @@ export function MapStage(props: { store: PlannerStore }) {
     }
     const next = computeLayout(tree, sizes, { orientation, narrow: isNarrow, wide: map.spread.value });
     const previous = current;
-    const reset = file !== lastFile || orientation !== lastOrientation;
-    lastFile = file;
+    const reset = viewKey !== lastView || orientation !== lastOrientation;
+    lastView = viewKey;
     lastOrientation = orientation;
     current = next;
     const v = viewport();
@@ -624,7 +648,7 @@ export function MapStage(props: { store: PlannerStore }) {
     stage.value = stageNow;
     if (reset || map.autoFit || !previous) {
       map.autoFit = true;
-      writeCamera(autoCamera(next, v, selectedNow, isNarrow));
+      settle(next, v, isNarrow);
     } else {
       const id = anchorId && previous.nodes.has(anchorId) && next.nodes.has(anchorId) ? anchorId : selectedNow;
       const before = previous.nodes.get(id) ?? previous.nodes.get(next.order[0]);
@@ -668,7 +692,7 @@ export function MapStage(props: { store: PlannerStore }) {
   // The fitted view leaves a row for the bulk bar while the tool is on.
   scope.effect(() => {
     boxRow = marks.boxTool.value;
-    if (map.autoFit && current) writeCamera(autoCamera(current, viewport(), selectedNow, narrow.value));
+    if (map.autoFit && current) settle(current, viewport(), narrow.value);
   });
 
   scope.onActivate(() => {
@@ -699,7 +723,7 @@ export function MapStage(props: { store: PlannerStore }) {
       map.autoFit = action.autoFit;
       const isNarrow = window.innerWidth <= NARROW_SCREEN;
       if (isNarrow !== narrow.value) narrow.value = isNarrow;
-      if (action.refit && current) writeCamera(autoCamera(current, viewport(), selectedNow, isNarrow));
+      if (action.refit && current) settle(current, viewport(), isNarrow);
     });
     observer.observe(root);
 
@@ -1075,7 +1099,7 @@ export function MapStage(props: { store: PlannerStore }) {
   });
   const scaleText = computed(() => (camera.value.scale < 0.01 ? "<1" : Math.round(camera.value.scale * 100)) + "%");
   const anyClosed = computed(() => map.closed.value.size > 0);
-  const noBranches = computed(() => !store.project.value.root.children?.length && !store.project.value.root.collections?.length);
+  const noBranches = computed(() => !branch.root.value.children?.length && !branch.root.value.collections?.length);
 
   return (
     <div class={mapClass} ref={rootRef}>
@@ -1133,6 +1157,7 @@ export function MapStage(props: { store: PlannerStore }) {
         }}
       />
       <BulkBar store={store} />
+      <MapScope store={store} onClear={() => surfaceRef.current?.focus({ preventScroll: true })} />
       <Minimap ctx={ctx} camera={camera} stage={stage} onJump={(point) => setCamera(centerOn(cam, point, viewport()))} />
       <div class="zwp-map__float zwp-zoom" role="group" aria-label="拡大縮小">
         <button type="button" class="zwp-icon-button" title="縮小" aria-label="縮小" on:click={() => zoomBy(1 / 1.2)}>

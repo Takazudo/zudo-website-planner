@@ -44,6 +44,26 @@ test("a scoped search points to matches outside the branch", async ({ page }) =>
   await expect(page.locator(".zwp-tree__outside")).toHaveCount(0);
 });
 
+test("the map shows only the brand list, and a 140-page branch opens at a readable size", async ({ page }) => {
+  await openPlanner(page);
+  const focus = (id: string) => page.locator(`.zwp-tree__row[data-tree-id="${id}"] .zwp-tree__focus`);
+  await focus("products").click();
+  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(141);
+  await expect(mapNode(page, "products")).toBeInViewport();
+  const card = (await mapNode(page, "products").boundingBox())!;
+  expect(card.width).toBeGreaterThan(100);
+  await page.getByRole("button", { name: "全体を表示" }).click();
+  await expect.poll(async () => (await mapNode(page, "products").boundingBox())!.width).toBeLessThan(40);
+
+  await project(page).selectOption("planner/sitemap-en.json");
+  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(12);
+  await focus("en-brands").click();
+  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(16);
+  await expect(page.locator(".zwp-map__scope")).toContainText("Brand List");
+  await page.getByRole("button", { name: "ツリーを広げる" }).click();
+  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(12);
+});
+
 test("expands a 140-page branch on the map without overlapping cards", async ({ page }) => {
   await openPlanner(page);
   await mapNode(page, "products").locator(".zwp-node__toggle").click();

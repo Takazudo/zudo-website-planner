@@ -13,6 +13,7 @@ import { formatCount } from "../collections/collection-glyph.js";
 import { openDialog } from "../details/details-state.js";
 import { mapState, SPREAD_MEMBER_LIMIT } from "../map/map-state.js";
 import type { CommitResult, PlannerStore, ProjectRecord } from "../state/store.js";
+import { treeState } from "../tree/tree-state.js";
 import { markedNodes, MarkHistory, restorePatch, takeSnapshot } from "./mark-history.js";
 
 /** Whether all, some or none of the given nodes have a mark. Values of aria-checked. */
@@ -41,8 +42,10 @@ export interface MarksState {
   highlight: ReadonlySignal<ReadonlySet<string>>;
   toggleHighlight(markId: string): void;
   clearHighlight(): void;
-  /** Nodes with a highlighted mark, folded away or not. */
+  /** Nodes with a highlighted mark, folded away or not. Only those in the branch while the map is narrowed. */
   matches: ReadonlySignal<readonly string[]>;
+  /** How many more nodes match outside the branch the map is narrowed to. */
+  outsideMatches: ReadonlySignal<number>;
   /** How many matches the map does not draw now. */
   hiddenMatches: ReadonlySignal<number>;
   /** Matches past the tile limit of their collection: the map never draws them. */
@@ -89,6 +92,7 @@ export function marksState(store: PlannerStore): MarksState {
   const existing = states.get(store);
   if (existing) return existing;
   const map = mapState(store);
+  const tree = treeState(store);
   const history = new MarkHistory();
   const legend = computed(() => store.project.value.settings?.marks ?? NO_MARKS);
   const marked = computed<ReadonlyMap<string, readonly string[]>>(() => markedNodes(store.project.value));
@@ -105,9 +109,14 @@ export function marksState(store: PlannerStore): MarksState {
     const { file, ids } = highlighted.value;
     return new Set(file === store.activeFile.value ? legend.value.filter(({ id }) => ids.has(id)).map(({ id }) => id) : []);
   });
-  const matches = computed(() => {
+  const allMatches = computed(() => {
     const on = highlight.value;
     return on.size ? [...marked.value].filter(([, ids]) => ids.some((id) => on.has(id))).map(([id]) => id) : [];
+  });
+  const matches = computed(() => {
+    if (!tree.narrowed.value) return allMatches.value;
+    const branch = tree.root.value.id;
+    return allMatches.value.filter((id) => entryOf(id)?.ancestry.includes(branch));
   });
   const undrawable = computed(
     () =>
@@ -191,6 +200,7 @@ export function marksState(store: PlannerStore): MarksState {
       highlighted.value = { file: "", ids: new Set() };
     },
     matches,
+    outsideMatches: computed(() => allMatches.value.length - matches.value.length),
     hiddenMatches,
     undrawableMatches,
     lit,

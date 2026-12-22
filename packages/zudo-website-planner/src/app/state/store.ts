@@ -18,6 +18,7 @@ import {
   type SettingsChangeOptions,
 } from "../../model/index.js";
 import type { BootProject, IconCatalog, PlannerEnvironment } from "../boot.js";
+import { treeState } from "../tree/tree-state.js";
 import { readStored, writeStored } from "./storage.js";
 
 /** One loaded project: the immutable baseline it was loaded with and the working copy. */
@@ -198,6 +199,8 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
 
   const choose = (id: string, ids: readonly string[] | null) => {
     batch(() => {
+      // In the same step as the selection, so the map never shows a new selection in the old branch.
+      if (id !== selectedId.value) treeState(store).follow(id);
       selectedId.value = id;
       many.value = ids && ids.length > 1 ? { file: activeFile.value, primary: id, ids } : null;
     });
@@ -304,8 +307,12 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       }
     },
     replaceProject(file, next, rev) {
-      updateRecord(file, (r) => ({ ...r, current: next, rev: rev ?? r.rev, imported: next === r.current ? r.imported : Symbol() }));
-      if (file === activeFile.value && !hasSelectable(next.root, selectedId.value)) selectedId.value = next.root.id;
+      batch(() => {
+        updateRecord(file, (r) => ({ ...r, current: next, rev: rev ?? r.rev, imported: next === r.current ? r.imported : Symbol() }));
+        if (file !== activeFile.value || hasSelectable(next.root, selectedId.value)) return;
+        selectedId.value = next.root.id;
+        treeState(store).follow(next.root.id);
+      });
     },
     setDraft(pageId, text) {
       const key = draftKey(activeFile.value, pageId);

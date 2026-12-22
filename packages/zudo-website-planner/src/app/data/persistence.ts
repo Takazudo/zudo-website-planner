@@ -18,6 +18,7 @@ import {
   type PlannerStore,
   type SaveStatus,
 } from "../state/store.js";
+import { treeState } from "../tree/tree-state.js";
 
 export const LOCAL_API_BASE = "/__zwp/api";
 const SESSION_HEADER = "x-zwp-session";
@@ -87,7 +88,10 @@ export function rebaseProject(store: PlannerStore, file: string, project: Planne
           }
         : r,
     );
-    if (file === store.activeFile.value && !hasSelectable(project.root, store.selectedId.value)) store.selectedId.value = project.root.id;
+    if (file === store.activeFile.value && !hasSelectable(project.root, store.selectedId.value)) {
+      store.selectedId.value = project.root.id;
+      treeState(store).follow(project.root.id);
+    }
     // Drafts were written against the replaced content, so they are discarded with it.
     const prefix = draftKey(file, "");
     store.drafts.value = new Map([...store.drafts.value].filter(([key]) => !key.startsWith(prefix)));

@@ -524,6 +524,9 @@
       align-items: start;
       padding-top: 66px;
     }
+    .zwp-main:has(.zwp-bulk):has(.zwp-map__scope) .zwp-toast-area {
+      padding-top: 110px;
+    }
     .zwp-legend__used {
       display: none;
     }

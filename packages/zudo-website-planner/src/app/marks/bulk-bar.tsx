@@ -4,6 +4,7 @@ import { formatCount } from "../collections/collection-glyph.js";
 import { ExtraGlyph } from "../map/map-glyphs.js";
 import { mapState } from "../map/map-state.js";
 import type { PlannerStore } from "../state/store.js";
+import { treeState } from "../tree/tree-state.js";
 import { Glyph } from "../ui/glyph.js";
 import { MarkChips } from "./mark-parts.js";
 import { marksState } from "./marks-state.js";
@@ -17,7 +18,9 @@ export function BulkBar(props: { store: PlannerStore }) {
   const count = computed(() => state.countText(store.selection.value));
   const hidden = computed(() => [...store.selection.value].filter((id) => !map.drawn.value.has(id)).length);
   const noneHidden = computed(() => hidden.value === 0);
-  const hiddenText = computed(() => "うち " + formatCount(hidden.value) + " は折りたたみ中");
+  // Outside the branch the map shows, folding is not what hides a page.
+  const { narrowed } = treeState(store);
+  const hiddenText = computed(() => "うち " + formatCount(hidden.value) + (narrowed.value ? " は非表示" : " は折りたたみ中"));
   const noLegend = computed(() => state.legend.value.length === 0);
   const full = computed(() => state.legend.value.length >= MAX_MARKS);
   const nothingBelow = computed(() => state.below.value.length === 0);

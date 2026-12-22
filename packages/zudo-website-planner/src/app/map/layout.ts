@@ -253,15 +253,21 @@ export interface Viewport {
   cy: number;
   /** Narrow (drawer) screens use tighter fit margins. */
   compact: boolean;
+  /** Height reserved below the toolbar for a row of controls, included in top. */
+  row: number;
 }
 
 export const MIN_SCALE = 0.1;
 export const MAX_SCALE = 2.5;
 
-export function viewportFor(w: number, h: number, compact: boolean): Viewport {
-  const top = h <= 650 ? 66 : 82;
+/** Below this fitted scale a narrowed horizontal map opens at READABLE_SCALE instead. */
+const UNREADABLE_SCALE = 0.4;
+const READABLE_SCALE = 0.6;
+
+export function viewportFor(w: number, h: number, compact: boolean, row = 0): Viewport {
+  const top = (h <= 650 ? 66 : 82) + row;
   const bottom = h <= 650 ? 70 : compact ? 86 : 104;
-  return { w, h, top, bottom, cx: w / 2, cy: (h + top - bottom) / 2, compact };
+  return { w, h, top, bottom, cx: w / 2, cy: (h + top - bottom) / 2, compact, row };
 }
 
 export function fitCamera(box: Size, view: Viewport): Camera {
@@ -278,11 +284,22 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 /**
  * The automatic view after a layout change: fit, except that a wide vertical
  * map stays readable around the selection and a narrow single column fills
- * the width (R07 behaviour).
+ * the width (R07 behaviour). With readable, a horizontal map too tall to read
+ * when fitted starts at its root instead.
  */
-export function autoCamera(geometry: MapGeometry, view: Viewport, selectedId: string, narrowScreen: boolean): Camera {
+export function autoCamera(
+  geometry: MapGeometry,
+  view: Viewport,
+  selectedId: string,
+  options: { narrowScreen: boolean; readable?: boolean },
+): Camera {
+  const { narrowScreen, readable = false } = options;
   const fitted = fitCamera(geometry.box, view);
-  if (geometry.orientation !== "vertical") return fitted;
+  if (geometry.orientation !== "vertical") {
+    const root = geometry.nodes.get(geometry.order[0]);
+    if (!readable || !root || fitted.scale >= UNREADABLE_SCALE) return fitted;
+    return { scale: READABLE_SCALE, x: (view.compact ? 18 : 32) - root.x * READABLE_SCALE, y: view.cy - root.mid * READABLE_SCALE };
+  }
   const box = geometry.box;
   if (!geometry.single && fitted.scale < 0.56 && view.w >= 580) {
     const scale = 0.75;
@@ -295,7 +312,7 @@ export function autoCamera(geometry: MapGeometry, view: Viewport, selectedId: st
   }
   if (geometry.single && narrowScreen && fitted.scale < 0.78) {
     const scale = Math.min(1, (view.w - 40) / Math.max(box.w, 1));
-    return { scale, x: (view.w - box.w * scale) / 2, y: 78 };
+    return { scale, x: (view.w - box.w * scale) / 2, y: 78 + view.row };
   }
   return fitted;
 }

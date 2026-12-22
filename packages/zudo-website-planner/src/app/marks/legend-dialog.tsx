@@ -23,7 +23,8 @@ function LegendList(props: { store: PlannerStore; close: () => void }) {
       state.countText(state.matches.value) +
       "を強調中" +
       (noneHidden.value ? "" : "。" + formatCount(state.hiddenMatches.value) + " は折りたたみ中") +
-      (state.undrawableMatches.value ? "。" + formatCount(state.undrawableMatches.value) + " はコレクションの一覧にのみ表示" : ""),
+      (state.undrawableMatches.value ? "。" + formatCount(state.undrawableMatches.value) + " はコレクションの一覧にのみ表示" : "") +
+      (state.outsideMatches.value ? "。このブランチの外に " + formatCount(state.outsideMatches.value) + " 件" : ""),
   );
   return (
     <>

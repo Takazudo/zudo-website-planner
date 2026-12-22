@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { detailsTitle, expect, mapNode, openPlanner, test, treeEntry } from "../support/fixtures.js";
+import { details, detailsTitle, expect, mapNode, openPlanner, test, treeEntry } from "../support/fixtures.js";
 
 const treeRow = (page: Page, id: string) => page.locator(`.zwp-tree__row[data-tree-id="${id}"]`);
 const focusButton = (page: Page, id: string) => treeRow(page, id).locator(".zwp-tree__focus");
@@ -99,7 +99,7 @@ test.describe("focusing a branch", () => {
     await expect(focusButton(page, "home")).toHaveAttribute("aria-label", "すでに「トップページ」だけを表示しています");
 
     const guides = focusButton(page, "guides");
-    await expect(guides).toHaveAttribute("aria-label", "サイドバーに「ガイド」だけを表示");
+    await expect(guides).toHaveAttribute("aria-label", "「ガイド」だけを表示");
     await expect(guides).toHaveAttribute("title", "ここだけを表示");
     await guides.click();
     expect(await entryIds(page)).toEqual(["guides", "leqa-guide-ep1", "mordax-data-guide-ep1", "oxi-coral-guide-ep1"]);
@@ -116,14 +116,16 @@ test.describe("focusing a branch", () => {
     await expect(broadenButton(page)).toHaveCount(0);
   });
 
-  test("selecting a page outside the scope from the map broadens it", async ({ page }) => {
+  test("selecting a page outside the scope from the details broadens the tree and the map", async ({ page }) => {
     await openPlanner(page);
     await focusButton(page, "guides").click();
-    await expect(treeEntry(page, "about")).toHaveCount(0);
-    await mapNode(page, "about").locator(".zwp-node__card").click();
-    await expect(treeEntry(page, "about")).toHaveAttribute("aria-current", "page");
+    await expect(treeEntry(page, "oxi-one")).toHaveCount(0);
+    await expect(mapNode(page, "oxi-one")).toHaveCount(0);
+    await details(page).locator(".zwp-details__child").filter({ hasText: "OXI ONE" }).first().click();
+    await expect(treeEntry(page, "oxi-one")).toHaveAttribute("aria-current", "page");
     await expect(broadenButton(page)).toHaveCount(0);
-    await expect(treeEntry(page, "about")).toBeInViewport();
+    await expect(treeEntry(page, "oxi-one")).toBeInViewport();
+    await expect(mapNode(page, "oxi-one")).toBeInViewport();
   });
 
   test("search lists only pages inside the scope", async ({ page }) => {
