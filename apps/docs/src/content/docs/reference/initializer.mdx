@@ -69,7 +69,7 @@ The generated `package.json`:
     "icons": "zudo-website-planner icons"
   },
   "dependencies": {
-    "@takazudo/zudo-website-planner": "0.1.5",
+    "@takazudo/zudo-website-planner": "0.1.6",
     "@takazudo/zfb": "10.0.1",
     "@takazudo/zfb-runtime": "10.0.1"
   },
@@ -111,9 +111,9 @@ To try changes on `main` that are not on npm yet, follow the repository's end-to
 1. `npm ci`, then build the runtime package: `npm run build:package`.
 2. Pack both packages: `npm pack -w @takazudo/zudo-website-planner -w @takazudo/create-zudo-website-planner --pack-destination <dir>`.
 3. In an empty folder outside the repository, run the initializer from its tarball:
-   `npm exec --yes --package=<dir>/takazudo-create-zudo-website-planner-0.1.5.tgz -- create-zudo-website-planner my-plan`
+   `npm exec --yes --package=<dir>/takazudo-create-zudo-website-planner-0.1.6.tgz -- create-zudo-website-planner my-plan`
 4. `cd my-plan`, then install the runtime from its tarball, which also installs the other dependencies from npm:
-   `npm install <dir>/takazudo-zudo-website-planner-0.1.5.tgz`
+   `npm install <dir>/takazudo-zudo-website-planner-0.1.6.tgz`
    This rewrites the runtime dependency in `package.json` to the tarball path.
 5. `npm run validate`, `npm run dev` and `npm run build` then work as usual.
 
