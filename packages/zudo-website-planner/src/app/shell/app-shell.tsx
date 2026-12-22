@@ -14,6 +14,10 @@ import { MarkToast } from "../marks/mark-toast.js";
 import { Glyph } from "../ui/glyph.js";
 import { AboutButton } from "./about-dialog.js";
 import { BrandMark } from "./brand-mark.js";
+import { requestProjectSwitch } from "./switch-project.js";
+import { CommandPalette, PaletteButton } from "../commands/command-palette.js";
+import { commandState } from "../commands/command-state.js";
+import { plannerCommands } from "../commands/planner-commands.js";
 import { Tooltip } from "../ui/tooltip.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
@@ -34,14 +38,13 @@ function ProjectSwitcher(props: { store: PlannerStore }) {
     const names = new Map(store.projects.value.map((record) => [record.file, record.current.name]));
     for (const option of selectRef.current?.options ?? []) option.textContent = names.get(option.value) ?? option.textContent;
   });
+  getScope().effect(() => {
+    const file = store.activeFile.value;
+    if (selectRef.current) selectRef.current.value = file;
+  });
   const onChange = (event: Event & { currentTarget: HTMLSelectElement }) => {
     const select = event.currentTarget;
-    const next = select.value;
-    if (store.drafts.value.size > 0 && !globalThis.confirm("確定していないノートの下書きがあります。プロジェクトを切り替えますか？")) {
-      select.value = store.activeFile.value;
-      return;
-    }
-    store.switchProject(next);
+    if (!requestProjectSwitch(store, select.value)) select.value = store.activeFile.value;
   };
   return (
     <label class="zwp-project">
@@ -123,6 +126,7 @@ export function AppShell(props: { store: PlannerStore }) {
     document.documentElement.dataset.zwpMode = store.viewMode.value;
   });
   scope.onActivate(() => bindMarkKeys(store));
+  scope.onActivate(() => commandState(store).register(() => plannerCommands(store)));
   // Reading keeps only the primary selection, and coming back to editing starts from it.
   let editing = store.canEdit.value;
   scope.effect(() => {
@@ -187,6 +191,7 @@ export function AppShell(props: { store: PlannerStore }) {
           store={store}
           between={
             <>
+              <PaletteButton store={store} />
               <ModeSwitch store={store} />
               <SettingsButton store={store} />
             </>
@@ -241,6 +246,7 @@ export function AppShell(props: { store: PlannerStore }) {
       </main>
       <LegendDialog store={store} />
       <ProjectNoteDialog store={store} />
+      <CommandPalette store={store} />
       <Tooltip />
     </div>
   );

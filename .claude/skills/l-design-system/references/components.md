@@ -18,6 +18,8 @@ Use `ModalDialog` from `src/app/ui/modal-dialog.tsx`. It renders this frame, mov
 - The review, data and preferences dialogs open themselves, because they do work around it. They still use the frame classes.
 - A dialog styles its content only: no border, corner, shadow, backdrop, padding or heading size.
 
+- The command palette (`src/app/commands/command-palette.tsx`) uses the frame too, with a search field in place of the heading. Do not build a second searchable list of actions: register a command, as `AGENTS.md` describes.
+
 ## Buttons
 
 | Class | For |

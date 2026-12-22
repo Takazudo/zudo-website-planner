@@ -12,6 +12,7 @@ import {
 } from "../../model/index.js";
 import { openProjectNoteEditor } from "../editor/project-note.js";
 import type { PlannerStore } from "../state/store.js";
+import { commandState, type Command } from "../commands/command-state.js";
 import { Glyph } from "../ui/glyph.js";
 import { localController, pendingChanges, rebaseProject } from "./persistence.js";
 import { draftEntries, projectFileName, reviewEntries, type ReviewEntry } from "./review.js";
@@ -235,6 +236,24 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
     dataRef.current?.showModal();
     area.scrollTop = 0;
   };
+  scope.onActivate(() =>
+    commandState(store).register(() => {
+      const commands: Command[] = [
+        { id: "open.data", name: "データ（JSON）", icon: "code", keywords: "data json export import sitemap 読み込み", run: openData },
+      ];
+      // The dialog also explains a failed local save, so it is available whenever its header button is.
+      if (attention.value || (!local && store.config.allowEdit))
+        commands.push({
+          id: "open.changes",
+          name: "変更の一覧",
+          icon: "history",
+          keywords: "changes review diff ai copy save 変更内容",
+          disabledReason: attention.value ? undefined : "変更はまだありません",
+          run: openReview,
+        });
+      return commands;
+    }),
+  );
   const copyJson = async () => {
     setFeedback((await copyText(sourceRef.current?.value ?? "", dataRef.current)) ? "JSONをコピーしました。" : COPY_FAILED);
   };

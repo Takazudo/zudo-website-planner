@@ -80,6 +80,8 @@ export interface MarksState {
   toggleMark(markId: string, ids: Iterable<string>): void;
   /** Replaces the legend. A mark that is left out also leaves every node, in the same write. */
   saveLegend(legend: readonly MarkDefinition[], message: string): CommitResult;
+  /** Whether undo or redo has something to restore. Not reactive. */
+  canStep(direction: "undo" | "redo"): boolean;
   undo(): boolean;
   redo(): boolean;
   /** Text such as 「6 ページ」, or 「6 件」 when a collection is among them. */
@@ -351,6 +353,7 @@ export function marksState(store: PlannerStore): MarksState {
       if (!Object.keys(value).length && !store.record.value.baseline.settings) value = null;
       return commit({ settings: value, pages }, message);
     },
+    canStep: (direction) => history.peek(store.activeFile.value, originOf(store.record.value), direction) !== undefined,
     undo: () => step("undo", "元に戻しました"),
     redo: () => step("redo", "やり直しました"),
     countText(ids) {

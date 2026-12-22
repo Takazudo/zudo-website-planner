@@ -1,6 +1,7 @@
 import { SITEMAP_FILE, readJson } from "../support/planner-files.js";
 import { expect, openPlanner, saveState, test, treeEntry } from "../support/fixtures.js";
 import { findNode, type ProjectJson } from "../support/editing.js";
+import { paletteQuery, runCommand } from "../support/palette.js";
 import { addExampleMarks, boxAround, boxTool, legendButton, legendDialog } from "../support/marks.js";
 
 const disk = () => readJson<ProjectJson>(SITEMAP_FILE);
@@ -41,4 +42,15 @@ test("marks and the legend are saved to the file, one request per change", async
   await expect.poll(() => LEVEL.filter((id) => "marks" in findNode(disk(), id))).toEqual(LEVEL);
   await expect(page.locator(".zwp-map .zwp-node--marked")).toHaveCount(6);
   await expect(treeEntry(page, "about").locator("xpath=..").locator(".zwp-mark-dots i")).toHaveCount(1);
+});
+
+test("a mark set from the command palette is saved to the file", async ({ page }) => {
+  await openPlanner(page);
+  await addExampleMarks(page);
+  await runCommand(page, "mark", "マークを付ける");
+  await paletteQuery(page).fill("独自");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => diskMarks("products")).toEqual(["layout"]);
+  await runCommand(page, "undo", "元に戻す");
+  await expect.poll(() => diskMarks("products")).toBeUndefined();
 });

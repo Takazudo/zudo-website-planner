@@ -6,6 +6,7 @@ sidebar_position: 1
 
 [v0.1.6](./v0.1.6.mdx) 以降の変更:
 
+- <kbd>⌘</kbd>+<kbd>K</kbd> または <kbd>Ctrl</kbd>+<kbd>K</kbd> で開くコマンドパレットを追加しました。コマンドを名前で探して実行し、ページを開いたりプロジェクトを切り替えたりできます。ヘッダーにもボタンがあり、スマートフォンでは ⓘ ボタンの代わりに表示されます（[#74](https://github.com/Takazudo/zudo-website-planner/pull/74)、[コマンドパレット](../guides/command-palette.mdx)）。
 - ボタン、サイトツリーの行、マップのカードの説明を、プランナー独自のツールチップで表示するようにしました。キーボードでも表示でき、ショートカットもわかります。ブラウザー標準のツールチップは使わなくなりました（[#73](https://github.com/Takazudo/zudo-website-planner/pull/73)、[ボタンの説明](../guides/search-navigation-map-controls.mdx#ボタンの説明)）。
 - ダイアログ、ポップオーバー、ツールバー、入力欄の角を直角にしました。押せるものだけが丸いままです。コントリビューター向けに、デザインの決まりを文書にし、`npm run lint:css` で検査するようにしました（[#72](https://github.com/Takazudo/zudo-website-planner/pull/72)、[デザインの決まり](../development/architecture.mdx#デザインの決まり)）。
 - **独自のページを作っている場合の変更:** zudo-wind の角の丸み `lg` と、CSS プロパティ `--zwp-radius-lg`、`--zwp-float-radius` をなくし、`round` を加えました。`rounded-lg` の代わりに `rounded-md` を使ってください（[#72](https://github.com/Takazudo/zudo-website-planner/pull/72)）。

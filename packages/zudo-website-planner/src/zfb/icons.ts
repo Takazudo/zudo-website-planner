@@ -80,6 +80,7 @@ export const UI_ICON_IDS = [
   "type",
   "braces",
   "calculator",
+  "command",
 ] as const;
 
 export async function buildUiIcons(): Promise<Record<string, string>> {

@@ -1,6 +1,7 @@
 import { computed, For, getScope, signal } from "@takazudo/zfb/zudo-react";
 import type { EditorPreferences } from "../../config/index.js";
 import type { PlannerStore } from "../state/store.js";
+import { commandState } from "../commands/command-state.js";
 import { Glyph } from "../ui/glyph.js";
 import { editorPreferences, resolvePreferences, storageWritable } from "./preferences.js";
 import { createMarkdownEditor, type MarkdownEditor } from "./zudo-editor.js";
@@ -129,6 +130,18 @@ export function SettingsButton(props: { store: PlannerStore }) {
     preview();
   };
 
+  scope.onActivate(() =>
+    commandState(store).register(() => [
+      {
+        id: "open.preferences",
+        name: "ユーザー設定",
+        icon: "settings",
+        keywords: "preferences user settings editor vim font エディター",
+        run: open,
+      },
+    ]),
+  );
+
   const close = () => dialog.current?.close();
 
   const reset = () => {
@@ -167,7 +180,7 @@ export function SettingsButton(props: { store: PlannerStore }) {
     <>
       <button
         type="button"
-        class="zwp-icon-button"
+        class="zwp-icon-button zwp-prefs-button"
         aria-label="ユーザー設定"
         data-zwp-tip="ユーザー設定"
         aria-haspopup="dialog"

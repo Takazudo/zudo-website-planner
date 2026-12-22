@@ -1,7 +1,8 @@
-import { signal } from "@takazudo/zfb/zudo-react";
+import { getScope, signal } from "@takazudo/zfb/zudo-react";
 import { ModalDialog } from "../ui/modal-dialog.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
+import { commandState } from "../commands/command-state.js";
 import { BrandMark } from "./brand-mark.js";
 
 export const PROJECT_SITE_URL = "https://zudo-website-planner.zudolab.dev/";
@@ -10,6 +11,21 @@ export const PROJECT_SITE_URL = "https://zudo-website-planner.zudolab.dev/";
 export function AboutButton(props: { store: PlannerStore }) {
   const { store } = props;
   const session = signal(0);
+  const open = () => {
+    session.value += 1;
+  };
+  // Narrow screens hide the button, so the palette is the way to the dialog there.
+  getScope().onActivate(() =>
+    commandState(store).register(() => [
+      {
+        id: "open.about",
+        name: "このアプリについて",
+        icon: "about",
+        keywords: "about zudo-website-planner help documentation version",
+        run: open,
+      },
+    ]),
+  );
   return (
     <>
       <button
@@ -18,9 +34,7 @@ export function AboutButton(props: { store: PlannerStore }) {
         aria-label="zudo-website-planner について"
         data-zwp-tip="zudo-website-planner について"
         aria-haspopup="dialog"
-        on:click={() => {
-          session.value += 1;
-        }}
+        on:click={open}
       >
         <Glyph store={store} name="about" />
       </button>
