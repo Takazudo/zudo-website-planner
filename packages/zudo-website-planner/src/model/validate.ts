@@ -1,6 +1,6 @@
-import { MAX_COLLECTION_PAGES, MAX_DEPTH, MAX_PAGES } from "./limits.js";
-import type { NodeProp, PlannerProject, ProjectSettings, PropertyDefinition, PropertyType } from "./types.js";
-import { PROPERTY_TYPES } from "./types.js";
+import { MAX_COLLECTION_PAGES, MAX_DEPTH, MAX_MARK_LABEL, MAX_MARKS, MAX_PAGES } from "./limits.js";
+import type { MarkDefinition, NodeProp, PlannerProject, ProjectSettings, PropertyDefinition, PropertyType } from "./types.js";
+import { MARK_COLORS, PROPERTY_TYPES } from "./types.js";
 import { isSafeHttpUrl } from "./url.js";
 
 export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
@@ -12,8 +12,8 @@ export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   json: "JSON",
 };
 
-export const NODE_FIELDS = ["id", "title", "label", "icon", "path", "body", "props", "children", "collections"] as const;
-export const COLLECTION_FIELDS = ["id", "title", "label", "icon", "body", "pages"] as const;
+export const NODE_FIELDS = ["id", "title", "label", "icon", "path", "body", "props", "marks", "children", "collections"] as const;
+export const COLLECTION_FIELDS = ["id", "title", "label", "icon", "body", "marks", "pages"] as const;
 export const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 export const PATH_PATTERN = /^\/(?!\/)[^\s\\]*$/;
 export const ICON_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -50,6 +50,36 @@ export function propertyDefinitions(settings: unknown = {}): Map<string, Propert
     )
       fail(def.key + " に重複しない選択肢を指定してください。");
     map.set(def.key, def);
+  }
+  return map;
+}
+
+/** Validates the project's marks and returns them keyed by mark id, in legend order. */
+export function markDefinitions(settings: unknown = {}): Map<string, MarkDefinition> {
+  const map = new Map<string, MarkDefinition>();
+  const marks = isRecord(settings) ? settings.marks : undefined;
+  if (marks === undefined) return map;
+  if (!Array.isArray(marks)) fail("settings.marks は配列にしてください。");
+  const list = marks as unknown[];
+  if (list.length > MAX_MARKS) fail(`マークは${MAX_MARKS}個までです。`);
+  const colors = new Set<string>();
+  const labels = new Set<string>();
+  for (const item of list) {
+    if (!isRecord(item) || !isText(item.id) || !ID_PATTERN.test(item.id))
+      fail("settings.marks の id は半角英数字・ハイフン・_ で指定してください。");
+    const mark = item as unknown as MarkDefinition;
+    for (const key of Object.keys(mark))
+      if (key !== "id" && key !== "color" && key !== "label") fail("マーク " + mark.id + " の " + key + " は使えません。");
+    if (map.has(mark.id)) fail("マークの id が重複しています → " + mark.id);
+    if (!(MARK_COLORS as readonly unknown[]).includes(mark.color))
+      fail("マーク " + mark.id + " の color は " + MARK_COLORS.join("、") + " から選んでください。");
+    if (colors.has(mark.color)) fail("マークの色が重複しています → " + mark.color);
+    if (!isKey(mark.label) || [...mark.label].length > MAX_MARK_LABEL)
+      fail("マーク " + mark.id + ` の label は前後に空白のない${MAX_MARK_LABEL}文字以内の文字列にしてください。`);
+    if (labels.has(mark.label)) fail("マークの名前が重複しています → " + mark.label);
+    colors.add(mark.color);
+    labels.add(mark.label);
+    map.set(mark.id, mark);
   }
   return map;
 }
@@ -133,6 +163,7 @@ export function validateProject(value: unknown): ValidationResult {
   const project = value as unknown as PlannerProject;
   const settings = (project.settings ?? {}) as ProjectSettings;
   const defs = propertyDefinitions(settings);
+  const marks = markDefinitions(settings);
   // Pages, collection members and collections share one id namespace; pages and members share paths.
   const ids = new Set<string>();
   const paths = new Set<string>();
@@ -151,6 +182,13 @@ export function validateProject(value: unknown): ValidationResult {
       if (key in n && typeof n[key] !== "string") fail(n.id + " の " + key + " は文字列で指定してください。");
     if ("icon" in n && !ICON_ID_PATTERN.test(n.icon as string))
       fail(n.id + " の icon には zudo-icons の ID を指定するか、項目を省略してください。");
+    if ("marks" in n) {
+      const where = n.title + " (" + n.id + ") の marks";
+      if (!Array.isArray(n.marks) || !n.marks.every((id) => typeof id === "string")) fail(where + " はマークの id の配列にしてください。");
+      const used = n.marks as string[];
+      if (new Set(used).size !== used.length) fail(where + " に同じ id が重複しています。");
+      for (const id of used) if (!marks.has(id)) fail(where + " にある " + id + " は settings.marks に定義されていません。");
+    }
     return n;
   };
   const checkPage = (n: Record<string, unknown> & { id: string }, member: boolean) => {

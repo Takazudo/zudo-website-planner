@@ -1,4 +1,4 @@
-import { computed, For, getScope, type Child, type Signal } from "@takazudo/zfb/zudo-react";
+import { computed, For, getScope, type Child, type ReadonlySignal, type Signal } from "@takazudo/zfb/zudo-react";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 
@@ -9,7 +9,7 @@ import { Glyph } from "../ui/glyph.js";
 export function ModalDialog(props: {
   store: PlannerStore;
   session: Signal<number>;
-  title: string;
+  title: string | ReadonlySignal<string>;
   titleId: string;
   class: string;
   children: (close: () => void) => Child;

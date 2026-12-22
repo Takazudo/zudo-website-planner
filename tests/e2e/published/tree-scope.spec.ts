@@ -65,7 +65,7 @@ test.describe("dashed tree", () => {
     await openPlanner(page);
     const row = treeRow(page, "products");
     const classes = await row.evaluate((el) => [...el.children].map((child) => child.classList[0]));
-    expect(classes).toEqual(["zwp-tree__entry", "zwp-tree__count", "zwp-tree__focus", "zwp-tree__fold"]);
+    expect(classes).toEqual(["zwp-tree__entry", "zwp-mark-dots", "zwp-tree__count", "zwp-tree__focus", "zwp-tree__fold"]);
     expect(await treeRow(page, "about").locator(".zwp-tree__count, .zwp-tree__focus, .zwp-tree__fold").count()).toBe(0);
 
     const fold = row.locator(".zwp-tree__fold");

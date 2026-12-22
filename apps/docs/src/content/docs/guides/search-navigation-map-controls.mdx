@@ -33,13 +33,25 @@ When a tree row has focus:
 
 ## Selecting pages on the map
 
-Click a card on the canvas to select it. The page details show it, and the tree reveals it. Dragging that starts on a card pans the map and does not select the card. In the page details, the parent link 「親ページ」 (Parent page) and the 「下層ページ」 (Child pages) list let you walk the hierarchy without the map.
+Click a card on the canvas to select it. The selected card has an orange outline. The page details show it, and the tree reveals it. Dragging that starts on a card pans the map and does not select the card. In the page details, the parent link 「親ページ」 (Parent page) and the 「下層ページ」 (Child pages) list let you walk the hierarchy without the map.
+
+In 「編集」 (Edit) mode you can select several pages to [mark them with colors](./color-marks.mdx):
+
+| Input                                                             | Action                                                      |
+| ----------------------------------------------------------------- | ----------------------------------------------------------- |
+| <kbd>V</kbd>                                                      | Turn 「範囲選択」 (Select an area) on or off. While it is on, dragging draws a selection box instead of panning. |
+| <kbd>Shift</kbd> + drag                                           | Draw a selection box that adds to the selection.            |
+| <kbd>Shift</kbd> / <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + click          | Add or remove one page, on the map or in the tree.          |
+| <kbd>Space</kbd> + drag, middle-button drag                       | Pan while 「範囲選択」 is on.                                 |
+| <kbd>1</kbd> to <kbd>8</kbd>                                      | Add or remove the mark with that number.                    |
+| <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Z</kbd>, with <kbd>Shift</kbd> | Undo, redo a mark or legend change.                       |
+| <kbd>Esc</kbd>                                                    | Cancel the box being drawn. Otherwise clear the selection, then the tool, then highlighting. |
 
 ## Panning and zooming
 
 | Input                                          | Action                                         |
 | ---------------------------------------------- | ---------------------------------------------- |
-| Drag on the canvas                             | Pan.                                           |
+| Drag on the canvas                             | Pan. With 「範囲選択」 on, draw a selection box.  |
 | Mouse wheel or trackpad scroll                 | Pan (<kbd>Shift</kbd> + wheel pans sideways).  |
 | <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + wheel, trackpad pinch | Zoom around the pointer.               |
 | Two-finger pinch on a touch screen             | Zoom around the fingers; moving both fingers pans. |

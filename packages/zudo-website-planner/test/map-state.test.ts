@@ -43,7 +43,9 @@ describe("normalizeMapView", () => {
       width: 230,
       full: true,
       paths: false,
+      markNames: false,
     });
+    expect(normalizeMapView({ markNames: true }).markNames).toBe(true);
     expect(clampNodeWidth(10)).toBe(140);
     expect(clampNodeWidth(9999)).toBe(360);
     expect(clampNodeWidth(Number.NaN)).toBe(190);

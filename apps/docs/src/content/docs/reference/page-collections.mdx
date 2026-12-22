@@ -65,11 +65,12 @@ The category landing page stays a normal page. Its collection sits beneath it in
 | `label` | No       | string | A shorter name for the canvas and tree, like a page `label`.                                                    |
 | `icon`  | No       | string | Accepted and kept, like a page `icon`. The planner draws collections with its own stack mark.                   |
 | `body`  | No       | string | Markdown notes about the collection, shown read-only in its details.                                             |
+| `marks` | No       | array  | IDs of the color marks on the collection itself. See [`marks`](./page-node-fields.mdx#marks-color-marks).        |
 | `pages` | Yes      | array  | The collection's pages in display order. May be empty.                                                          |
 
 A collection has no `path` and is not a page: it never adds to the page count. Other fields are errors.
 
-Each entry in `pages` is a normal page record with the [page node fields](./page-node-fields.mdx) `id`, `title`, `path`, `label`, `icon`, `body` and `props`. A collection page cannot have `children` or `collections`; a page that needs its own subpages belongs in the tree instead.
+Each entry in `pages` is a normal page record with the [page node fields](./page-node-fields.mdx) `id`, `title`, `path`, `label`, `icon`, `body`, `props` and `marks`. A collection page cannot have `children` or `collections`; a page that needs its own subpages belongs in the tree instead.
 
 ## Rules
 
@@ -131,7 +132,8 @@ The CLI adds the JSON location of the failing entry, for example `root.collectio
 
 | Change                                              | Where                                                                                         |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Notes, properties and icon of a collection page     | In the planner, like any page. Local editing saves the file; published edits appear in the [changes JSON](./changes-json.mdx). |
+| Notes, properties, icon and marks of a collection page | In the planner, like any page. Local editing saves the file; published edits appear in the [changes JSON](./changes-json.mdx). |
+| Marks of the collection                             | In the planner. See [Color marks and the legend](../guides/color-marks.mdx).                  |
 | Collection name, label, notes                       | In the JSON file.                                                                             |
 | Adding, removing, reordering or moving pages        | In the JSON file. Keep each page's `id` when you move it so copied changes still match.        |
 

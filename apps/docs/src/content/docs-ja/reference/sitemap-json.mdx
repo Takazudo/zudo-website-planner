@@ -22,7 +22,8 @@ sidebar_position: 2
       { "key": "pageType", "label": "Page type", "type": "select", "options": ["Top", "List", "Detail", "Static"] },
       { "key": "status", "label": "Status", "type": "select", "options": ["Draft", "In review", "Final"] },
       { "key": "prototypeUrl", "label": "Prototype URL", "type": "url" }
-    ]
+    ],
+    "marks": [{ "id": "check", "color": "yellow", "label": "Check details" }]
   },
   "root": {
     "id": "home",
@@ -46,6 +47,7 @@ sidebar_position: 2
           { "key": "prototypeUrl", "value": "https://example.com/prototype/products/" },
           { "key": "teams", "value": ["Design", "Editorial"] }
         ],
+        "marks": ["check"],
         "children": [{ "id": "product-detail", "title": "Product detail", "path": "/products/item/" }]
       },
       { "id": "about", "title": "About us", "path": "/about/", "icon": "building" }
@@ -70,7 +72,7 @@ sidebar_position: 2
 | ---------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `version`  | はい   | 数値の `2`。                                                                                                                                                                              |
 | `name`     | はい   | 空白だけではない文字列。プロジェクト名として表示され、[変更 JSON](./changes-json.mdx) をそのプロジェクトに対応付けるためにも使われます。                                                       |
-| `settings` | いいえ | このプロジェクトのプロパティ定義で、`allowUnknown` と `properties` を持ちます。省略するか空にすると、どのプロパティキーでも使えます。[プロパティ定義と値の型](./property-definitions.mdx)を参照してください。 |
+| `settings` | いいえ | このプロジェクトのプロパティ定義（`allowUnknown` と `properties`）と、色のマークの定義（`marks`）です。省略するか空にすると、どのプロパティキーでも使えます。[プロパティ定義と値の型](./property-definitions.mdx)と [`marks`](./page-node-fields.mdx#marks-色のマーク)を参照してください。 |
 | `root`     | はい   | ルートページ。プロジェクトのルートはちょうど 1 つです。ルートを含むすべてのページは[ページノードのフィールド](./page-node-fields.mdx)に従います。                                                 |
 
 バリデーターも JSON Schema も、これ以外のトップレベルのキーを拒否しません。プランナーはファイルを書き直すときにもそれらを残しますが、プランナーのどこからも読まれません。プロジェクトの情報は `settings`、ページの `body`、ページの `props` に書いてください。

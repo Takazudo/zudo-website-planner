@@ -14,13 +14,21 @@ export interface MapView {
   /** Show the formal title instead of the compact label. */
   full: boolean;
   paths: boolean;
+  /** Print mark names on marked nodes. */
+  markNames: boolean;
 }
 
 export const MAP_VIEW_KEY = "map:v1";
 export const NODE_WIDTH_MIN = 140;
 export const NODE_WIDTH_MAX = 360;
 export const NODE_WIDTH_STEP = 10;
-export const MAP_VIEW_DEFAULTS: Readonly<MapView> = Object.freeze({ mode: "fixed", width: 190, full: false, paths: true });
+export const MAP_VIEW_DEFAULTS: Readonly<MapView> = Object.freeze({
+  mode: "fixed",
+  width: 190,
+  full: false,
+  paths: true,
+  markNames: false,
+});
 const MODES: readonly NodeWidthMode[] = ["fixed", "max", "auto"];
 
 export function clampNodeWidth(value: number): number {
@@ -38,6 +46,7 @@ export function normalizeMapView(raw: unknown): MapView {
   if (typeof record.width === "number" && Number.isFinite(record.width)) view.width = clampNodeWidth(record.width);
   if (typeof record.full === "boolean") view.full = record.full;
   if (typeof record.paths === "boolean") view.paths = record.paths;
+  if (typeof record.markNames === "boolean") view.markNames = record.markNames;
   return view;
 }
 
@@ -184,6 +193,10 @@ export interface MapState {
   /** Collections whose member pages are spread on the map; separate from the folds, so fold-all never touches it. */
   spread: ReadonlySignal<ReadonlySet<string>>;
   setSpread(spread: ReadonlySet<string>): void;
+  /** What the map draws for the current folds. */
+  visible: ReadonlySignal<{ entries: VisibleEntry[]; tree: LayoutTree }>;
+  /** Ids of the drawn nodes, including the member tiles of spread collections. */
+  drawn: ReadonlySignal<ReadonlySet<string>>;
   /** Pan and zoom. Changes only through map interaction, explicit fit and stage resizes while auto-fitting. */
   camera: Signal<Camera>;
   /** True until the user pans or zooms; the view then refits after layout and window size changes. */
@@ -221,11 +234,23 @@ export function mapState(store: PlannerStore): MapState {
     }
     return set;
   }
+  const visible = computed(() => visibleMap(store.project.value.root, closed.value, spread.value));
+  const drawn = computed<ReadonlySet<string>>(() => {
+    const ids = new Set<string>();
+    for (const entry of visible.value.entries) {
+      ids.add(entry.id);
+      if (entry.kind === "collection" && entry.open)
+        for (const page of entry.collection.pages.slice(0, SPREAD_MEMBER_LIMIT)) ids.add(page.id);
+    }
+    return ids;
+  });
   const state: MapState = {
     view,
     orientation,
     closed,
     spread,
+    visible,
+    drawn,
     setSpread(next) {
       const map = new Map(spreadByFile.value);
       map.set(store.activeFile.value, next);

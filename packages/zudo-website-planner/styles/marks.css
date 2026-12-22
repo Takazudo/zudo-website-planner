@@ -1,0 +1,545 @@
+/* Color marks: on nodes, in the legend, and for a selection of several nodes. */
+@layer zwp-components {
+  .zwp-mark-swatch {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: var(--zwp-mark);
+    color: var(--zwp-color-mark-ink);
+    forced-color-adjust: none;
+  }
+  /* White on the light theme's yellow is unreadable. */
+  .zwp-mark-swatch--yellow {
+    color: var(--zwp-palette-night-950);
+  }
+  .zwp-mark-swatch > span {
+    display: inline-flex;
+  }
+  .zwp-mark-swatch > [hidden] {
+    display: none;
+  }
+  .zwp-mark-swatch .zwp-glyph-svg {
+    width: 12px;
+    height: 12px;
+  }
+  .zwp-mark-dots {
+    display: inline-flex;
+    flex: none;
+    gap: 3px;
+  }
+  .zwp-mark-dots[hidden] {
+    display: none;
+  }
+  .zwp-mark-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--zwp-mark);
+    forced-color-adjust: none;
+  }
+  .zwp-mark-note {
+    margin: 0;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+
+  /* Map nodes: a tint of the first mark, and a bar with every mark. */
+  .zwp-node--marked:not(.zwp-node--collection),
+  .zwp-node--marked.zwp-node--collection:not(.zwp-node--spread) .zwp-node__card,
+  .zwp-node--marked.zwp-node--collection:not(.zwp-node--spread) .zwp-node__card:hover,
+  .zwp-spread__page--marked,
+  .zwp-spread__page--marked:hover {
+    border-color: var(--zwp-mark-edge);
+    background: var(--zwp-mark-fill);
+    color: var(--zwp-color-fg);
+  }
+  .zwp-map__world .zwp-node--marked.zwp-node--spread {
+    border-color: var(--zwp-mark-edge);
+  }
+  .zwp-node--marked :is(.zwp-node__icon, .zwp-node__path, .zwp-node__count),
+  .zwp-spread__page--marked .zwp-spread__path {
+    color: color-mix(in srgb, var(--zwp-color-fg) 72%, transparent);
+  }
+  .zwp-mark-bar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    height: 7px;
+    overflow: hidden;
+    border-radius: 0 0 9px 9px;
+    pointer-events: none;
+    forced-color-adjust: none;
+  }
+  .zwp-mark-bar i {
+    flex: 1;
+    background: var(--zwp-mark);
+  }
+  .zwp-spread__page .zwp-mark-bar {
+    height: 4px;
+    border-radius: 0 0 7px 7px;
+  }
+  .zwp-mark-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 7px;
+  }
+  .zwp-mark-names > span {
+    max-width: 100%;
+    padding: 1px 7px;
+    border: 1px solid color-mix(in srgb, var(--zwp-mark) 60%, transparent);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--zwp-mark) 16%, var(--zwp-color-surface));
+    color: var(--zwp-color-fg);
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .zwp-node__hidden-marks {
+    position: absolute;
+    right: 22px;
+    bottom: -11px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    border: 1.2px solid var(--zwp-color-border);
+    border-radius: 999px;
+    background: var(--zwp-color-surface);
+    color: var(--zwp-color-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .zwp-node__hidden-marks i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .zwp-node--dim,
+  .zwp-node:not(.zwp-node--dim) .zwp-spread__page--dim {
+    opacity: 0.22;
+  }
+  .zwp-map__link--dim {
+    opacity: 0.3;
+  }
+
+  /* Selection box */
+  .zwp-map--box .zwp-map__surface,
+  .zwp-map--box .zwp-node__card,
+  .zwp-map--box .zwp-spread__page {
+    cursor: crosshair;
+  }
+  .zwp-map--box .zwp-map__surface--pan,
+  .zwp-map--box .zwp-map__surface--pan :is(.zwp-node__card, .zwp-spread__page) {
+    cursor: grab;
+  }
+  .zwp-map__box {
+    position: absolute;
+    z-index: 2;
+    border: 1.5px solid var(--zwp-color-accent);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--zwp-color-accent) 10%, transparent);
+    pointer-events: none;
+  }
+  .zwp-map__tally {
+    position: absolute;
+    z-index: 4;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: var(--zwp-color-fg);
+    color: var(--zwp-color-surface);
+    font-size: var(--zwp-text-sm);
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  /* While a box is drawn the rings show what a release would select, not the current selection. */
+  .zwp-map .zwp-map__surface--boxing :is(.zwp-node, .zwp-node__card, .zwp-spread__page) {
+    outline: 0;
+  }
+  .zwp-map .zwp-map__surface--boxing .zwp-node.zwp-map__hit:is(:not(.zwp-node--collection), .zwp-node--spread),
+  .zwp-map .zwp-map__surface--boxing .zwp-node--collection.zwp-map__hit:not(.zwp-node--spread) .zwp-node__card,
+  .zwp-map .zwp-map__surface--boxing .zwp-spread__page.zwp-map__hit {
+    outline: var(--zwp-node-ring);
+    outline-offset: var(--zwp-node-ring-offset);
+  }
+
+  /* Toolbar */
+  .zwp-map__toolbar .zwp-map__box-tool[aria-pressed="true"],
+  .zwp-map__toolbar .zwp-map__legend--on {
+    background: var(--zwp-color-accent-pale);
+    color: var(--zwp-color-accent-strong);
+    font-weight: 650;
+  }
+  .zwp-map__legend-icon {
+    display: inline-flex;
+  }
+  .zwp-map__toolbar [hidden] {
+    display: none;
+  }
+
+  /* Mark checkboxes */
+  .zwp-mark-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 190px;
+    min-height: var(--zwp-control-height);
+    padding: 0 8px;
+    border: 1px solid var(--zwp-color-line);
+    border-radius: var(--zwp-radius-md);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-mark-chip__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zwp-mark-chip kbd {
+    color: var(--zwp-color-muted);
+    font: 12px var(--zwp-font-mono);
+  }
+  .zwp-mark-chip:is([aria-checked="true"], [aria-checked="mixed"]) {
+    border-color: var(--zwp-mark);
+    background: color-mix(in srgb, var(--zwp-mark) 14%, var(--zwp-color-surface));
+  }
+  .zwp-mark-chip[aria-checked="false"] .zwp-mark-swatch > span {
+    visibility: hidden;
+  }
+  .zwp-mark-block__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Marks for a selection, over the map */
+  .zwp-bulk {
+    position: absolute;
+    top: calc(var(--zwp-map-toolbar-top) + 53px);
+    left: 50%;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 6px;
+    border: 1px solid var(--zwp-color-line);
+    border-radius: var(--zwp-radius-lg);
+    background: var(--zwp-color-surface);
+    box-shadow: var(--zwp-shadow-pop);
+    transform: translateX(-50%);
+  }
+  .zwp-bulk__count {
+    padding: 0 8px;
+    font-size: var(--zwp-text-sm);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .zwp-bulk__count small {
+    display: block;
+    color: var(--zwp-color-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .zwp-bulk .zwp-mark-chip {
+    gap: 6px;
+  }
+  .zwp-bulk .zwp-icon-button {
+    width: 29px;
+  }
+  .zwp-bulk .zwp-sep {
+    margin: 0 2px;
+  }
+  .zwp-bulk [hidden] {
+    display: none;
+  }
+  .zwp-bulk .zwp-mark-chip kbd {
+    display: none;
+  }
+  .zwp-bulk__add {
+    font-size: var(--zwp-text-sm);
+  }
+
+  /* Messages about mark changes, over the map */
+  .zwp-toast-area {
+    position: relative;
+    z-index: var(--zwp-z-toast);
+    display: flex;
+    grid-area: stage;
+    align-items: end;
+    justify-content: center;
+    min-width: 0;
+    padding: 24px 12px;
+    pointer-events: none;
+  }
+  .zwp-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 8px 7px 16px;
+    border-radius: 10px;
+    background: var(--zwp-color-fg);
+    color: var(--zwp-color-surface);
+    box-shadow: var(--zwp-shadow-float);
+    font-size: var(--zwp-text-base);
+    pointer-events: auto;
+  }
+  .zwp-toast[hidden],
+  .zwp-toast [hidden] {
+    display: none;
+  }
+  .zwp-toast button {
+    color: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  .zwp-toast button:hover {
+    background: color-mix(in srgb, currentcolor 18%, transparent);
+  }
+
+  /* Legend dialog */
+  .zwp-details-modal.zwp-legend {
+    width: min(560px, 95vw);
+  }
+  .zwp-legend__empty p {
+    margin: 0 0 12px;
+    color: var(--zwp-color-muted);
+  }
+  .zwp-legend__empty > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .zwp-legend__rows {
+    display: grid;
+    margin: 0 -8px;
+  }
+  .zwp-legend .zwp-legend__row {
+    justify-content: start;
+    gap: 9px;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 8px;
+  }
+  .zwp-legend__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zwp-legend__count {
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .zwp-legend .zwp-legend__row[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--zwp-mark) 16%, var(--zwp-color-surface));
+    font-weight: 650;
+  }
+  .zwp-legend__matches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--zwp-color-line);
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-legend .zwp-legend__matches button {
+    min-height: 30px;
+    padding: 0 7px;
+    color: var(--zwp-color-accent-strong);
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-legend__editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .zwp-legend__edit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .zwp-legend__fields {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .zwp-legend .zwp-legend__color {
+    flex: none;
+    width: 36px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--zwp-color-border);
+  }
+  .zwp-legend__color .zwp-mark-swatch {
+    width: 20px;
+    height: 20px;
+  }
+  .zwp-legend__fields .zwp-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+  }
+  .zwp-legend__used {
+    min-width: 58px;
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .zwp-legend .zwp-legend__fields .zwp-icon-button {
+    flex: none;
+    width: 29px;
+  }
+  .zwp-legend__fields .zwp-icon-button .zwp-glyph-svg {
+    width: 15px;
+    height: 15px;
+  }
+  .zwp-legend__colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 7px;
+    border-radius: 9px;
+    background: var(--zwp-color-soft);
+  }
+  .zwp-legend .zwp-legend__colors button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+  .zwp-legend__colors .zwp-mark-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .zwp-legend__colors button[aria-pressed="true"] {
+    outline: 2px solid var(--zwp-color-fg);
+    outline-offset: -1px;
+  }
+  .zwp-legend__colors button:focus-visible {
+    outline: var(--zwp-focus-ring);
+  }
+  .zwp-legend__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--zwp-color-danger) 10%, var(--zwp-color-surface));
+    font-size: var(--zwp-text-sm);
+  }
+  .zwp-legend__confirm > span {
+    flex: 1 1 170px;
+  }
+  .zwp-legend__add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .zwp-legend__error {
+    margin: 10px 0 0;
+    color: var(--zwp-color-danger);
+    font-size: var(--zwp-text-sm);
+  }
+
+  /* Rows in the tree and in lists */
+  .zwp-tree__row .zwp-mark-dots {
+    margin: 0 5px;
+  }
+  .zwp-details__child .zwp-mark-dots {
+    margin-left: auto;
+  }
+  .zwp-selection .zwp-mark-block {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .zwp-selection__below {
+    color: var(--zwp-color-muted);
+    font-size: var(--zwp-text-sm);
+  }
+
+  @media (max-width: 650px) {
+    .zwp-map__legend-text,
+    .zwp-map__toolbar .zwp-map__caret {
+      display: none;
+    }
+    .zwp-map__legend {
+      flex: none;
+    }
+    /* Two rows of dots keep the toolbar inside a 390px screen. */
+    .zwp-map__legend .zwp-mark-dots {
+      flex-wrap: wrap;
+      width: max-content;
+      max-width: 45px;
+    }
+    .zwp-bulk {
+      top: auto;
+      bottom: 80px;
+      width: calc(100% - 20px);
+      max-width: none;
+    }
+    .zwp-bulk .zwp-mark-chip {
+      flex: 1 1 40%;
+      justify-content: start;
+      max-width: none;
+      min-height: 40px;
+    }
+    .zwp-bulk__count {
+      flex: 1;
+    }
+    .zwp-toast-area {
+      grid-column: 1 / -1;
+      padding-bottom: 76px;
+    }
+    .zwp-main:has(.zwp-bulk) .zwp-toast-area {
+      align-items: start;
+      padding-top: 66px;
+    }
+    .zwp-legend__used {
+      display: none;
+    }
+    .zwp-legend__fields .zwp-input {
+      font-size: 16px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .zwp-map {
+      --zwp-node-ring: 3px solid Highlight;
+    }
+    .zwp-legend__row[aria-pressed="true"],
+    .zwp-mark-chip:is([aria-checked="true"], [aria-checked="mixed"]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { computed, For, getScope, Show, signal, type Child } from "@takazudo/zfb/zudo-react";
 import {
   changeSetInstructions,
+  countChanges,
   createChangeSet,
   parseProject,
   projectInstructions,
@@ -81,7 +82,7 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
   const unsaved = computed<ChangeSet | null>(() => (local ? pendingChanges(store) : store.changes.value));
   const count = computed(() => {
     const changes = unsaved.value;
-    return changes ? changes.pages.length + (changes.projectChanges ? 1 : 0) : 0;
+    return changes ? countChanges(changes) : 0;
   });
 
   const stateText = computed(() => {
@@ -126,7 +127,9 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
   let entryRevision = 0;
   const entryList = computed(() => {
     const changes = unsaved.value;
-    const entries: ReviewEntry[] = changes ? reviewEntries(changes, store.index.value) : [];
+    const entries: ReviewEntry[] = changes
+      ? reviewEntries(changes, store.index.value, store.collections.value, store.project.value.settings)
+      : [];
     return [{ rev: ++entryRevision, entries }];
   });
   const draftList = computed(() => [{ rev: ++entryRevision, drafts: drafts.value }]);

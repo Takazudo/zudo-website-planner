@@ -64,6 +64,30 @@
               "required": ["options"]
             }
           }
+        },
+        "marks": {
+          "type": "array",
+          "description": "The legend of color marks, in display order. Ids, colors and labels are each unique.",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["id", "color", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "color": {
+                "enum": ["red", "yellow", "green", "teal", "blue", "purple", "pink", "gray"]
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^\\S(?:.*\\S)?$"
+              }
+            }
+          }
         }
       }
     },
@@ -117,6 +141,14 @@
             }
           }
         },
+        "marks": {
+          "type": "array",
+          "description": "Ids of color marks defined in settings.marks.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
         "children": {
           "type": "array",
           "items": {
@@ -153,6 +185,9 @@
         "body": {
           "$ref": "#/$defs/page/properties/body"
         },
+        "marks": {
+          "$ref": "#/$defs/page/properties/marks"
+        },
         "pages": {
           "type": "array",
           "description": "Members in display order. May be empty.",
@@ -188,6 +223,9 @@
         },
         "props": {
           "$ref": "#/$defs/page/properties/props"
+        },
+        "marks": {
+          "$ref": "#/$defs/page/properties/marks"
         }
       }
     }

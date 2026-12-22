@@ -11,9 +11,22 @@ export interface PropertyDefinition {
   required?: boolean;
 }
 
+/** Colors a mark can have. Orange is left out because the planner uses it for the selection. */
+export const MARK_COLORS = ["red", "yellow", "green", "teal", "blue", "purple", "pink", "gray"] as const;
+export type MarkColor = (typeof MARK_COLORS)[number];
+
+/** A color mark: a color and the meaning the project gives it. */
+export interface MarkDefinition {
+  id: string;
+  color: MarkColor;
+  label: string;
+}
+
 export interface ProjectSettings {
   allowUnknown?: boolean;
   properties?: PropertyDefinition[];
+  /** The legend, in display order. */
+  marks?: MarkDefinition[];
 }
 
 export interface NodeProp {
@@ -29,6 +42,8 @@ export interface PlannerNode {
   icon?: string;
   body?: string;
   props?: NodeProp[];
+  /** Ids of the marks on this page, defined in settings.marks. */
+  marks?: string[];
   children?: PlannerNode[];
   /** Groups of real pages drawn as one stacked node below this page, after its child pages. */
   collections?: PlannerCollection[];
@@ -48,6 +63,8 @@ export interface PlannerCollection {
   label?: string;
   icon?: string;
   body?: string;
+  /** Ids of the marks on the collection itself, defined in settings.marks. */
+  marks?: string[];
   /** Members in display order. May be empty. */
   pages: CollectionPage[];
 }
@@ -60,9 +77,14 @@ export interface PlannerProject {
 }
 
 /** Fields of a page that the editor can change and that a change set reports. */
-export const EDITABLE_PAGE_FIELDS = ["props", "body", "icon"] as const;
+export const EDITABLE_PAGE_FIELDS = ["props", "body", "icon", "marks"] as const;
 export type EditablePageField = (typeof EDITABLE_PAGE_FIELDS)[number];
 export type PageFieldValues = Partial<Pick<PlannerNode, EditablePageField>>;
+
+/** Fields of a collection that the editor can change and that a change set reports. */
+export const EDITABLE_COLLECTION_FIELDS = ["marks"] as const;
+export type EditableCollectionField = (typeof EDITABLE_COLLECTION_FIELDS)[number];
+export type CollectionFieldValues = Partial<Pick<PlannerCollection, EditableCollectionField>>;
 
 export interface PageChange {
   id: string;
@@ -71,9 +93,17 @@ export interface PageChange {
   after: PageFieldValues;
 }
 
+export interface CollectionChange {
+  id: string;
+  before: CollectionFieldValues;
+  after: CollectionFieldValues;
+}
+
 export interface ChangeSet {
   format: "zudo-website-planner/changes-v1";
   project: string;
   projectChanges?: { before: { settings?: ProjectSettings }; after: { settings?: ProjectSettings } };
   pages: PageChange[];
+  /** Changes to collections themselves. Present only when there is at least one. */
+  collections?: CollectionChange[];
 }

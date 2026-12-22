@@ -2,6 +2,7 @@ import { computed, flush, For, getScope, Show } from "@takazudo/zfb/zudo-react";
 import { displayLabel, type PlannerCollection } from "../../model/index.js";
 import { renderMarkdown } from "../markdown/render.js";
 import { NodeIcon } from "../icons/node-icon.js";
+import { MarkBlock, NodeMarkDots } from "../marks/mark-parts.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { CollectionStackGlyph, formatCount } from "./collection-glyph.js";
@@ -130,6 +131,7 @@ export function CollectionBody(props: { store: PlannerStore; collectionId: strin
             <Glyph store={store} name="chevron-right" />
           </button>
         </div>
+        <MarkBlock store={store} ids={computed(() => [collectionId])} />
         <section class="zwp-details__block zwp-note" aria-label="ノート" hidden={noBody}>
           <div class="zwp-note__head">
             <h3 class="zwp-note__title">ノート</h3>
@@ -223,6 +225,7 @@ export function CollectionBody(props: { store: PlannerStore; collectionId: strin
                         <span class="zwp-collection__member-name">{name}</span>
                         <span class="zwp-collection__member-path">{path}</span>
                       </span>
+                      <NodeMarkDots store={store} id={page.value.id} />
                       <Glyph store={store} name="chevron-right" class="zwp-details__chevron" />
                     </button>
                   </li>

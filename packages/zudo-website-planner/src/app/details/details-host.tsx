@@ -1,4 +1,5 @@
 import { batch, computed, getScope, signal } from "@takazudo/zfb/zudo-react";
+import { marksState } from "../marks/marks-state.js";
 import type { DockMode, PlannerStore } from "../state/store.js";
 import { readStored, writeStored } from "../state/storage.js";
 import { Glyph } from "../ui/glyph.js";
@@ -134,11 +135,13 @@ export function DetailsHost(props: { store: PlannerStore }) {
   });
 
   const title = computed(() =>
-    mode.value === "minimized"
-      ? (store.index.value.get(store.selectedId.value)?.node.title ??
-        store.collections.value.get(store.selectedId.value)?.collection.title ??
-        "ページ詳細")
-      : "ページ詳細",
+    store.selection.value.size > 1
+      ? marksState(store).countText(store.selection.value) + "を選択中"
+      : mode.value === "minimized"
+        ? (store.index.value.get(store.selectedId.value)?.node.title ??
+          store.collections.value.get(store.selectedId.value)?.collection.title ??
+          "ページ詳細")
+        : "ページ詳細",
   );
   const hidden = computed(() => !store.rightOpen.value);
   const role = computed(() => (mode.value === "float" ? "dialog" : null));
@@ -336,6 +339,7 @@ export function DetailsHost(props: { store: PlannerStore }) {
       if (event.key === "Escape" && narrow.value && store.rightOpen.value && !document.querySelector("dialog[open]")) {
         const target = event.target as Element | null;
         if (target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
+        event.preventDefault();
         store.rightOpen.value = false;
         return;
       }
@@ -368,6 +372,8 @@ export function DetailsHost(props: { store: PlannerStore }) {
     if (id === lastSelection) return;
     lastSelection = id;
     queueMicrotask(() => {
+      // The drawer would cover the map and the bulk bar while nodes are being picked.
+      if (narrow.value && (store.selection.value.size > 1 || marksState(store).boxTool.value)) return;
       if (narrow.value) store.rightOpen.value = true;
       else if (store.dock.value === "minimized" && store.rightOpen.value) setDock(layout.value.last);
     });

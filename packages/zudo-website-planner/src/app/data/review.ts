@@ -1,15 +1,26 @@
-import type { ChangeSet, FlatNode, JsonValue, NodeProp, PageChange, ProjectSettings } from "../../model/index.js";
+import type {
+  ChangeSet,
+  CollectionChange,
+  FlatCollection,
+  FlatNode,
+  JsonValue,
+  MarkDefinition,
+  NodeProp,
+  PageChange,
+  ProjectSettings,
+} from "../../model/index.js";
+import { MARK_COLOR_LABELS } from "../marks/mark-colors.js";
 import { draftKey, type PlannerStore } from "../state/store.js";
 
 export interface ReviewField {
-  label: "ノート" | "プロパティ" | "アイコン" | "プロパティ定義" | "定義にないキー";
+  label: "ノート" | "プロパティ" | "アイコン" | "マーク" | "プロパティ定義" | "マーク定義" | "定義にないキー";
   before: string;
   after: string;
 }
 
 export interface ReviewEntry {
   key: string;
-  /** Page id, or null for the project settings entry. */
+  /** Page or collection id, or null for the project settings entry. */
   id: string | null;
   title: string;
   path: string;
@@ -64,12 +75,28 @@ function propsSummary(before: NodeProp[] | undefined, after: NodeProp[] | undefi
   return { before: lines.before.join(" / "), after: lines.after.join(" / ") };
 }
 
-function pageFields(change: PageChange): ReviewField[] {
+/** Labels of the marks a node had and has, each read from the legend of its time. */
+type MarkNames = (change: PageChange | CollectionChange) => ReviewField[];
+
+function markNames(changes: ChangeSet, current: ProjectSettings | undefined): MarkNames {
+  const labels = (settings: ProjectSettings | undefined) => new Map((settings?.marks ?? []).map((mark) => [mark.id, mark.label] as const));
+  const after = labels(changes.projectChanges ? changes.projectChanges.after.settings : current);
+  const before = changes.projectChanges ? labels(changes.projectChanges.before.settings) : after;
+  const names = (ids: string[] | undefined, legend: ReadonlyMap<string, string>) =>
+    ids?.length ? ids.map((id) => legend.get(id) ?? id).join("、") : NONE;
+  return (change) =>
+    "marks" in change.before || "marks" in change.after
+      ? [{ label: "マーク", before: names(change.before.marks, before), after: names(change.after.marks, after) }]
+      : [];
+}
+
+function pageFields(change: PageChange, marks: MarkNames): ReviewField[] {
   const fields: ReviewField[] = [];
   const has = (key: "body" | "props" | "icon") => key in change.before || key in change.after;
   if (has("body")) fields.push({ label: "ノート", before: noteSummary(change.before.body), after: noteSummary(change.after.body) });
   if (has("props")) fields.push({ label: "プロパティ", ...propsSummary(change.before.props, change.after.props) });
   if (has("icon")) fields.push({ label: "アイコン", before: change.before.icon ?? NONE, after: change.after.icon ?? NONE });
+  fields.push(...marks(change));
   return fields;
 }
 
@@ -85,6 +112,10 @@ function settingsFields(before: ProjectSettings | undefined, after: ProjectSetti
     });
   const unknown = (s: ProjectSettings | undefined) => (s?.allowUnknown === false ? "許可しない" : "許可する");
   if (unknown(before) !== unknown(after)) fields.push({ label: "定義にないキー", before: unknown(before), after: unknown(after) });
+  const legend = (s: ProjectSettings | undefined) =>
+    (s?.marks ?? []).map((mark: MarkDefinition) => mark.label + "（" + MARK_COLOR_LABELS[mark.color] + "）").join("、");
+  const legendText = (s: ProjectSettings | undefined) => (s?.marks?.length ? s.marks.length + " 件 · " + legend(s) : NONE);
+  if (legend(before) !== legend(after)) fields.push({ label: "マーク定義", before: legendText(before), after: legendText(after) });
   if (!fields.length)
     fields.push({
       label: "プロパティ定義",
@@ -94,8 +125,14 @@ function settingsFields(before: ProjectSettings | undefined, after: ProjectSetti
   return fields;
 }
 
-/** One review entry per affected page (plus プロジェクト設定), with before/after summaries. */
-export function reviewEntries(changes: ChangeSet, index: ReadonlyMap<string, FlatNode>): ReviewEntry[] {
+/** One review entry per affected page or collection (plus プロジェクト設定), with before/after summaries. */
+export function reviewEntries(
+  changes: ChangeSet,
+  index: ReadonlyMap<string, FlatNode>,
+  collections: ReadonlyMap<string, FlatCollection> = new Map(),
+  settings?: ProjectSettings,
+): ReviewEntry[] {
+  const marks = markNames(changes, settings);
   const entries: ReviewEntry[] = [];
   if (changes.projectChanges)
     entries.push({
@@ -107,8 +144,16 @@ export function reviewEntries(changes: ChangeSet, index: ReadonlyMap<string, Fla
     });
   for (const change of changes.pages) {
     const node = index.get(change.id)?.node;
-    entries.push({ key: change.id, id: change.id, title: node?.title ?? change.id, path: change.path, fields: pageFields(change) });
+    entries.push({ key: change.id, id: change.id, title: node?.title ?? change.id, path: change.path, fields: pageFields(change, marks) });
   }
+  for (const change of changes.collections ?? [])
+    entries.push({
+      key: change.id,
+      id: change.id,
+      title: collections.get(change.id)?.collection.title ?? change.id,
+      path: "コレクション",
+      fields: marks(change),
+    });
   return entries;
 }
 

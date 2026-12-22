@@ -35,6 +35,9 @@ sidebar_position: 7
 | ファイルが `version: 2`、空白だけではない `name`、`root` を持つオブジェクトである | `version: 2、name、root が必要です。` |
 | `settings` がオブジェクトである                             | `settings はオブジェクトにしてください。`        |
 | プロパティ定義が有効である                                  | [プロパティ定義](./property-definitions.mdx#定義のエラー)を参照してください。 |
+| `settings.marks` が 8 個以下の配列である | `settings.marks は配列にしてください。`、`マークは8個までです。` |
+| マークが有効な `id`、`color`、`label` だけを持つ | `マーク <id> の color は … から選んでください。` |
+| マークの id、色、名前がそれぞれ一意である | `マークの色が重複しています → <color>` |
 
 ### ページ
 
@@ -48,6 +51,7 @@ sidebar_position: 7
 | `label`、`icon`、`body` が文字列である                      | `<id> の label は文字列で指定してください。`（または `icon`、`body`）                 |
 | `icon` が有効な ID の形式である                             | `<id> の icon には zudo-icons の ID を指定するか、項目を省略してください。`             |
 | ページのフィールド以外のフィールドがない                      | `<id> の <field> は props に入れてください。`                                       |
+| `marks` が定義済みのマークの id を重複なく並べている | `<title> (<id>) の marks にある <mark> は settings.marks に定義されていません。` |
 | `children` が配列である                                    | `<id> の children は配列にしてください。`                                           |
 | `collections` が配列である                                 | `<id> の collections は配列にしてください。`                                        |
 | コレクションの規則                                         | [ページコレクション](./page-collections.mdx#規則)を参照してください。               |

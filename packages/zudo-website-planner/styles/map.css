@@ -135,15 +135,10 @@
   .zwp-node--root :is(.zwp-node__icon, .zwp-node__path) {
     color: color-mix(in srgb, var(--zwp-color-root-fg) 88%, var(--zwp-color-root));
   }
-  .zwp-node--chosen,
-  .zwp-node--chosen:hover {
-    border-color: var(--zwp-node-chosen-border);
-    background: var(--zwp-color-accent);
-    color: var(--zwp-color-accent-fg);
-    box-shadow: var(--zwp-node-chosen-shadow);
-  }
-  .zwp-node--chosen :is(.zwp-node__icon, .zwp-node__path) {
-    color: var(--zwp-color-accent-fg);
+  /* The selection is a ring, so the color of a mark stays readable. */
+  .zwp-node--chosen {
+    outline: var(--zwp-node-ring);
+    outline-offset: var(--zwp-node-ring-offset);
   }
 
   .zwp-node__toggle {
@@ -387,6 +382,7 @@
     }
     .zwp-map__toolbar button {
       padding: 0 7px;
+      min-width: 32px;
     }
   }
 

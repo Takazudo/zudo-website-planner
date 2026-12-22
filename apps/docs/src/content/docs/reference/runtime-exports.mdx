@@ -145,8 +145,9 @@ Commonly used model exports:
 | `parseProject(text)`                                | `JSON.parse`, then `upgradeProject`, then validation. What the planner and the build use to read files.   |
 | `upgradeProject(value)`                             | Converts version 1 data to version 2; returns other input unchanged. See [Version 1 migration](./v1-migration.mdx). |
 | `serializeProject(project)`                         | The canonical file text: two-space JSON with a trailing newline.                                          |
-| `applyPagePatches(project, patches)`                | Returns a new, validated project with `props`, `body` or `icon` replaced on the given pages. `null` removes `icon` or `body`. Never mutates the input. |
+| `applyPagePatches(project, patches)`                | Returns a new, validated project with `props`, `body`, `icon` or `marks` replaced on the given pages, or `marks` on collections. `null` removes `icon`, `body` or `marks`. Never mutates the input. |
 | `applySettingsChange(project, settings, options)`   | Returns a new, validated project with new `settings`, optionally renaming keys (`renames`) or removing values (`removeKeys`) on every page. |
+| `applyProjectPatch(project, { pages, settings })`   | Applies page patches and new `settings` together and validates the result once.                          |
 | `createChangeSet(base, project)`                    | Builds a [changes JSON](./changes-json.mdx). Both projects must have the same tree of page IDs.           |
 | `changeSetInstructions(changes)`                    | The Japanese agent instructions plus the JSON, as copied by the planner.                                  |
 | `projectInstructions(project)`                      | The Japanese prompt that 「生成用の指示をコピー」 (Copy generation instructions) copies, asking an agent for a new project with the same settings. |
