@@ -234,7 +234,7 @@ export function MapToolbar(props: {
       if (open.value && !wrapRef.current?.contains(event.target as Node)) close();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !open.value) return;
+      if (event.key !== "Escape" || !open.value || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       close();
       prefsRef.current?.focus();

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { REPO_ROOT, SITE_DIR, SITE_ROOT, readJson, writeJson } from "../support/planner-files.js";
 import { details, expect, httpError, openPlanner, test } from "../support/fixtures.js";
+import { openPalette } from "../support/palette.js";
 import { openProjectNote, projectNote } from "../support/project-note.js";
 
 const LOCKED_PORT = 4313;
@@ -106,6 +107,10 @@ test("allowEdit=false offers no edit mode and the local API rejects writes", asy
     await expect(page.locator(".zwp-map__box-tool")).toBeHidden();
     await page.keyboard.press("v");
     await expect(page.locator(".zwp-map--box")).toHaveCount(0);
+    await openPalette(page);
+    await expect(page.locator('[data-command="view.tree"]')).toBeVisible();
+    await expect(page.locator('[data-command^="edit."], [data-command="open.fields"]')).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await page.locator(".zwp-map__legend").click();
     await expect(page.locator("dialog.zwp-legend")).toBeVisible();
     await expect(page.locator("dialog.zwp-legend").getByRole("button", { name: "マークを追加" })).toBeHidden();

@@ -1,3 +1,4 @@
+import { commandState } from "../commands/command-state.js";
 import { batch, computed, getScope, signal } from "@takazudo/zfb/zudo-react";
 import { marksState } from "../marks/marks-state.js";
 import type { DockMode, PlannerStore } from "../state/store.js";
@@ -28,6 +29,7 @@ const NARROW_QUERY = "(max-width: 960px)";
 const RECALL_SIZE = 46;
 const RECALL_GAP = 12;
 const DOCK_GLYPHS: Record<DockMode, string> = { float: "copy", right: "panel-right", bottom: "panel-right", minimized: "minus" };
+const dockKeys = (index: number) => "Alt+" + (index + 1);
 const RESIZE_DIRS = ["n", "e", "s", "w", "ne", "nw", "sw", "se"] as const;
 
 interface Viewport {
@@ -358,6 +360,20 @@ export function DetailsHost(props: { store: PlannerStore }) {
     };
   });
 
+  scope.onActivate(() =>
+    commandState(store).register(() =>
+      DOCK_SHORTCUTS.map((dock, index) => ({
+        id: `view.dock-${dock}` as const,
+        name: "ページ詳細: " + DOCK_LABELS[dock],
+        icon: DOCK_GLYPHS[dock],
+        keywords: "details panel dock position 詳細の位置 " + dock,
+        keys: dockKeys(index),
+        disabledReason: narrow.value ? "画面が狭いときは使えません" : undefined,
+        run: () => setDock(dock),
+      })),
+    ),
+  );
+
   // Reopening a floating window always brings it back into view (R07 behavior).
   let wasOpen = store.rightOpen.value;
   scope.effect(() => {
@@ -395,7 +411,7 @@ export function DetailsHost(props: { store: PlannerStore }) {
 
   const dockButtons = DOCK_MODES.map((m) => {
     const pressed = computed(() => (store.dock.value === m ? "true" : "false"));
-    const shortcut = "Alt+" + (DOCK_SHORTCUTS.indexOf(m) + 1);
+    const shortcut = dockKeys(DOCK_SHORTCUTS.indexOf(m));
     return (
       <button
         type="button"

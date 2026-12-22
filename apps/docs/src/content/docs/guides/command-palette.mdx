@@ -1,0 +1,48 @@
+---
+title: Command palette
+description: "Find and run the planner's commands by name with ⌘K or Ctrl+K, open a page, switch the project and change the view without leaving the keyboard."
+sidebar_position: 3.5
+---
+
+The 「コマンドパレット」 (Command palette) lists what the planner can do. Type a few letters, press <kbd>Enter</kbd>, and the command runs.
+
+![The command palette over the live demo's map: a search field, the groups 移動 (Go) and マップ (Map) with their commands, icons and shortcuts, and a line of key hints](/img/screenshots/command-palette.webp)
+
+## Opening it
+
+- Press <kbd>⌘</kbd>+<kbd>K</kbd> on macOS and iPadOS, or <kbd>Ctrl</kbd>+<kbd>K</kbd> elsewhere. The same keys close it.
+- Or press the ⌘ icon in the header. On phones it takes the place of the ⓘ button.
+
+The shortcut also works while you type in a field or in the note editor. It does nothing while another dialog is open.
+
+## Finding a command
+
+An empty search field shows 「最近使ったコマンド」 (Recently used commands), up to five and kept in this browser, and then every command by group. As you type, the list shows the best match first. Each word must occur in the name, the group or a keyword. Commands also have English keywords, so `dark`, `fit` and `json` work.
+
+| Key                                  | Action                                                        |
+| ------------------------------------ | ------------------------------------------------------------- |
+| <kbd>↓</kbd> / <kbd>↑</kbd>          | Next / previous row. The list wraps around.                   |
+| <kbd>Home</kbd> / <kbd>End</kbd>     | First / last row.                                             |
+| <kbd>Enter</kbd>                     | Run the command, or open its list.                            |
+| <kbd>Esc</kbd>                       | Go back one level, or close the palette.                      |
+| <kbd>Backspace</kbd> in an empty field | Go back one level.                                          |
+
+A command that cannot run now is dimmed and says why, for example 「編集モードで使えます」 (Available in edit mode).
+
+## Commands
+
+| Group         | Commands                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| 移動 (Go)     | Go to a page, switch the project, search the site tree                                         |
+| マップ (Map)  | Horizontal or vertical layout, fit, zoom, fold and unfold, spread and gather collections, show only the selected page's branch, URL paths, short or full names |
+| 表示 (View)   | Site tree and page details, the four positions of the details, light, dark or system theme     |
+| 編集 (Edit)   | Read or edit mode, select an area, add or remove a mark on the selected pages, clear the selection, undo and redo mark and legend changes |
+| 開く (Open)   | Legend, project note, list of changes, JSON data, user settings, property settings, about this app |
+
+The palette leaves out what your planner does not have. With `allowEdit: false` the edit commands are gone, and the project list needs at least two projects.
+
+## Going to a page
+
+「ページへ移動…」 (Go to page) searches names and URL paths in the whole project, also while the map is [narrowed to one branch](./site-tree-and-canvas.mdx#sitemap-canvas-showing-one-branch-on-the-map). It lists 50 pages at a time and says how many more match. Choosing one selects it on the map and in the tree.
+
+For every other key, see [Search, navigation and map controls](./search-navigation-map-controls.mdx).

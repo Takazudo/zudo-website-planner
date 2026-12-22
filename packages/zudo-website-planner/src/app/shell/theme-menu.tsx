@@ -2,6 +2,8 @@ import { computed, getScope, signal } from "@takazudo/zfb/zudo-react";
 import { ModalDialog } from "../ui/modal-dialog.js";
 import { persistThemePreference, type PlannerStore, type ThemePreference } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
+import { commandState } from "../commands/command-state.js";
+import { CURRENT } from "../commands/planner-commands.js";
 
 const PREFERENCES: ThemePreference[] = ["light", "dark", "system"];
 const LABELS: Record<ThemePreference, string> = { light: "ライト", dark: "ダーク", system: "システム" };
@@ -82,6 +84,18 @@ function PreferenceChoices(props: { store: PlannerStore }) {
 export function ThemeMenu(props: { store: PlannerStore }) {
   const { store } = props;
   const session = signal(0);
+  getScope().onActivate(() =>
+    commandState(store).register(() =>
+      PREFERENCES.map((preference) => ({
+        id: `view.theme-${preference}` as const,
+        name: "テーマ: " + LABELS[preference],
+        icon: ICONS[preference],
+        keywords: "theme color scheme appearance mode カラースキーム " + preference,
+        disabledReason: store.themePreference.value === preference ? CURRENT : undefined,
+        run: () => selectPreference(store, preference),
+      })),
+    ),
+  );
   const label = computed(() => `表示テーマ: ${LABELS[store.themePreference.value]}`);
   return (
     <>

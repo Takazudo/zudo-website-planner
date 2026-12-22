@@ -12,6 +12,7 @@ import {
   treeResults,
 } from "../support/fixtures.js";
 import { closeProjectNote, openProjectNote, projectNote } from "../support/project-note.js";
+import { activeRow, openPalette, paletteQuery, paletteRows, runCommand } from "../support/palette.js";
 import { boxTool, bulkBar, legendButton, legendDialog } from "../support/marks.js";
 
 // The full public demo: ~800 production pages over three projects (apps/demo).
@@ -175,4 +176,17 @@ test("the Japanese and English projects show their project notes in read mode", 
   await openProjectNote(page);
   await expect(projectNote(page).locator(".zwp-markdown h2")).toHaveText(["About this project", "TODO"]);
   await expect(projectNote(page).locator(".zwp-markdown input[type=checkbox]")).toHaveCount(4);
+});
+
+test("the command palette opens a page anywhere in the 426-page site", async ({ page }) => {
+  await openPlanner(page);
+  await openPalette(page);
+  await page.keyboard.press("Escape");
+  await runCommand(page, "ページへ", "ページへ移動");
+  await expect(paletteRows(page)).toHaveCount(50);
+  await expect(page.locator(".zwp-palette__note")).toContainText("ほかに 376 件");
+  await paletteQuery(page).fill("10BOX 004");
+  await expect(activeRow(page)).toContainText("10BOX 004");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".zwp-details__title h1")).toHaveText("zudo-case 手作りケース: 10BOX 004");
 });

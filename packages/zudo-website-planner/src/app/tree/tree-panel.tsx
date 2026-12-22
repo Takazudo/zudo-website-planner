@@ -3,7 +3,9 @@ import { projectStats, type CollectionPage, type PlannerCollection, type Planner
 import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
 import { ProjectNoteButton } from "../editor/project-note.js";
 import { NodeIcon } from "../icons/node-icon.js";
-import { mapState, nodeName, type MapState } from "../map/map-state.js";
+import { commandState } from "../commands/command-state.js";
+import { SHORTCUTS } from "../ui/shortcuts.js";
+import { hasKids, mapState, nodeName, type MapState } from "../map/map-state.js";
 import { ExtraGlyph } from "../map/map-glyphs.js";
 import type { PlannerStore } from "../state/store.js";
 import { marksState, type MarksState } from "../marks/marks-state.js";
@@ -473,13 +475,45 @@ export function TreePanel(props: { store: PlannerStore }) {
     });
   });
 
+  const openSearch = () => {
+    store.leftOpen.value = true;
+    void flush().then(() => inputRef.current?.focus());
+  };
+  scope.onActivate(() =>
+    commandState(store).register(() => {
+      const id = store.selectedId.value;
+      const node = store.index.value.get(id)?.node;
+      const branch = node !== undefined && hasKids(node);
+      return [
+        {
+          id: "go.search",
+          name: "サイトツリーを検索",
+          icon: "folder-tree",
+          keywords: "search find site tree filter",
+          keys: SHORTCUTS.searchTree,
+          run: openSearch,
+        },
+        {
+          id: "map.narrow",
+          name: "選択中のページだけを表示",
+          icon: "focus-frame",
+          keywords: "focus narrow scope branch only ここだけを表示 絞り込み",
+          disabledReason: !branch
+            ? "下層のあるページを選択すると使えます"
+            : visibleRoot.value.id === id
+              ? "すでにここだけを表示しています"
+              : undefined,
+          run: () => ctx.focusScope(id),
+        },
+      ];
+    }),
+  );
   scope.onActivate(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "/" || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
       if (isTyping(event.target) || document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      store.leftOpen.value = true;
-      void flush().then(() => inputRef.current?.focus());
+      openSearch();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -572,7 +606,7 @@ export function TreePanel(props: { store: PlannerStore }) {
             }
           }}
         />
-        <kbd class="zwp-tree__kbd">/</kbd>
+        <kbd class="zwp-tree__kbd">{SHORTCUTS.searchTree}</kbd>
       </label>
       <Show when={narrowed}>
         {() => (

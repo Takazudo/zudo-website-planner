@@ -29,3 +29,7 @@ Details: `apps/docs/src/content/docs/development/testing.mdx`.
 - Explain a control with `data-zwp-tip`, never with `title`. An icon without text also needs an `aria-label`.
 - Run `npm run lint:css`, and look at the change in light and dark, at 1440px and 390px.
 - Before you change CSS or UI, load the skill `l-design-system` (`.claude/skills/l-design-system/SKILL.md`).
+
+# Commands
+
+A new action for people also gets a command in the palette: add its id to `COMMAND_GROUPS` in `src/app/commands/command-state.ts`, provide it with `commandState(store).register(...)` where the action lives, and call the same function as the button. Give it English keywords, and a `disabledReason` when it cannot run. Shortcut labels come from `src/app/ui/shortcuts.ts`.

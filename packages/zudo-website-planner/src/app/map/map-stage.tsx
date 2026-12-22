@@ -1,3 +1,4 @@
+import { commandState, type Command } from "../commands/command-state.js";
 import { computed, For, getScope, Show, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
 import { NodeIcon } from "../icons/node-icon.js";
 import { BulkBar } from "../marks/bulk-bar.js";
@@ -994,7 +995,7 @@ export function MapStage(props: { store: PlannerStore }) {
       if (event.button === 1) event.preventDefault();
     };
     const onBoxKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !box?.targets) return;
+      if (event.key !== "Escape" || !box?.targets || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       event.stopPropagation();
       endBox();
@@ -1110,6 +1111,58 @@ export function MapStage(props: { store: PlannerStore }) {
   const scaleText = computed(() => (camera.value.scale < 0.01 ? "<1" : Math.round(camera.value.scale * 100)) + "%");
   const anyClosed = computed(() => map.closed.value.size > 0);
   const noBranches = computed(() => !branch.root.value.children?.length && !branch.root.value.collections?.length);
+  const zoomReset = () => {
+    const v = viewport();
+    setCamera(zoomCamera(cam, 1, v.cx, v.cy));
+  };
+  scope.onActivate(() =>
+    commandState(store).register(() => {
+      const unfoldable = noBranches.value ? "下層のページがありません" : undefined;
+      const commands: Command[] = [
+        { id: "map.fit", name: "全体を表示", icon: "fullscreen", keywords: "fit all whole map", keys: SHORTCUTS.fitMap, run: fit },
+        { id: "map.zoom-in", name: "拡大", icon: "zoom-in", keywords: "zoom in", keys: SHORTCUTS.zoomIn, run: () => zoomBy(1.2) },
+        { id: "map.zoom-out", name: "縮小", icon: "zoom-out", keywords: "zoom out", keys: SHORTCUTS.zoomOut, run: () => zoomBy(1 / 1.2) },
+        { id: "map.zoom-reset", name: "100%に戻す", icon: "search", keywords: "zoom reset actual size 100", run: zoomReset },
+        {
+          id: "map.unfold",
+          name: "マップをすべて展開",
+          icon: "expand-all",
+          keywords: "expand unfold open all",
+          disabledReason: unfoldable ?? (anyClosed.value ? undefined : "すべて展開しています"),
+          run: () => foldAll(true),
+        },
+        {
+          id: "map.fold",
+          name: "マップをすべて折りたたむ",
+          icon: "collapse-all",
+          keywords: "collapse fold close all",
+          disabledReason: unfoldable,
+          run: () => foldAll(false),
+        },
+      ];
+      if (noCollections.value) return commands;
+      const anySpread = allCollections.value.some((id) => map.spread.value.has(id));
+      return [
+        ...commands,
+        {
+          id: "map.spread",
+          name: "コレクションのページをすべて展開",
+          icon: "spread",
+          keywords: "spread expand collections all",
+          disabledReason: anyGathered.value ? undefined : "すべて展開しています",
+          run: () => spreadAll(true),
+        },
+        {
+          id: "map.gather",
+          name: "コレクションをすべてまとめる",
+          icon: "layers",
+          keywords: "gather stack collapse collections all",
+          disabledReason: anySpread ? undefined : "すべてまとめています",
+          run: () => spreadAll(false),
+        },
+      ];
+    }),
+  );
 
   return (
     <div class={mapClass} ref={rootRef}>
@@ -1181,15 +1234,7 @@ export function MapStage(props: { store: PlannerStore }) {
         >
           <Glyph store={store} name="minus" class="zwp-zoom__step" />
         </button>
-        <button
-          type="button"
-          class="zwp-zoom__scale"
-          data-zwp-tip="100%に戻す"
-          on:click={() => {
-            const v = viewport();
-            setCamera(zoomCamera(cam, 1, v.cx, v.cy));
-          }}
-        >
+        <button type="button" class="zwp-zoom__scale" data-zwp-tip="100%に戻す" on:click={zoomReset}>
           {scaleText}
         </button>
         <button

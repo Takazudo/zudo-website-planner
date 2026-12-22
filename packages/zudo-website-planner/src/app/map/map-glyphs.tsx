@@ -30,3 +30,5 @@ export function ExtraGlyph(props: { name: ExtraGlyphName; class?: string }) {
     </span>
   );
 }
+
+export const isExtraGlyph = (name: string): name is ExtraGlyphName => Object.hasOwn(PATHS, name);
