@@ -30,6 +30,9 @@
     --zwp-palette-red-300: #ff8a80;
     --zwp-palette-green-600: #2f7d4f;
     --zwp-palette-green-300: #7fd19f;
+    --zwp-palette-ink: #182030;
+    --zwp-palette-black: #000;
+    --zwp-palette-ember: #903412;
     --zwp-palette-mark-red-light: #dc2643;
     --zwp-palette-mark-yellow-light: #f2be00;
     --zwp-palette-mark-green-light: #2c9f58;
@@ -77,17 +80,35 @@
     --zwp-color-mark-pink: var(--zwp-palette-mark-pink-light);
     --zwp-color-mark-gray: var(--zwp-palette-mark-gray-light);
     --zwp-color-mark-ink: var(--zwp-palette-white);
+    --zwp-color-mark-ink-dark: var(--zwp-palette-night-950);
     --zwp-mark-tint: 20%;
-    --zwp-shadow-raised: 0 1px 2px #1923330a, 0 3px 10px #19233308;
-    /* R07 uses the same drawer shade and dialog backdrop in both themes. */
-    --zwp-shade: #191b2350;
-    --zwp-backdrop: #11151d55;
-    --zwp-shadow-float: 0 3px 8px #11182810, 0 16px 45px #11182821;
-    --zwp-shadow-recall: 0 3px 4px #90341235;
-    /* R07 keeps these shadows in both themes. */
-    --zwp-shadow-pressed: 0 1px 4px #151a2521;
-    --zwp-shadow-pop: 0 5px 24px #17203418;
-    --zwp-shadow-dialog: 0 18px 90px #0003;
+    /* Inverted colors for the small label that explains a control. */
+    --zwp-color-tip: var(--zwp-palette-gray-900);
+    --zwp-color-tip-fg: var(--zwp-palette-white);
+    --zwp-color-tip-muted: var(--zwp-palette-night-200);
+    --zwp-color-tip-line: var(--zwp-palette-night-600);
+    /* Shade, backdrop and shadows: the dark theme does not override these. */
+    --zwp-shade: color-mix(in srgb, var(--zwp-palette-night-950) 31%, transparent);
+    --zwp-backdrop: color-mix(in srgb, var(--zwp-palette-night-950) 33%, transparent);
+    --zwp-shadow-raised:
+      0 1px 2px color-mix(in srgb, var(--zwp-palette-ink) 4%, transparent),
+      0 3px 10px color-mix(in srgb, var(--zwp-palette-ink) 3%, transparent);
+    --zwp-shadow-control: 0 1px 2px color-mix(in srgb, var(--zwp-palette-black) 2%, transparent);
+    --zwp-shadow-toggle: 0 1px 3px color-mix(in srgb, var(--zwp-color-fg) 7%, transparent);
+    --zwp-shadow-pressed: 0 1px 4px color-mix(in srgb, var(--zwp-palette-ink) 13%, transparent);
+    --zwp-shadow-node:
+      0 2px 4px color-mix(in srgb, var(--zwp-palette-ink) 4%, transparent),
+      0 1px 1px color-mix(in srgb, var(--zwp-palette-ink) 3%, transparent);
+    --zwp-shadow-pop: 0 5px 24px color-mix(in srgb, var(--zwp-palette-ink) 9%, transparent);
+    --zwp-shadow-float:
+      0 3px 8px color-mix(in srgb, var(--zwp-palette-ink) 6%, transparent),
+      0 16px 45px color-mix(in srgb, var(--zwp-palette-ink) 13%, transparent);
+    --zwp-shadow-recall: 0 3px 4px color-mix(in srgb, var(--zwp-palette-ember) 21%, transparent);
+    --zwp-shadow-dialog: 0 18px 90px color-mix(in srgb, var(--zwp-palette-black) 20%, transparent);
+    /* State marks drawn as a shadow, so they take no room. */
+    --zwp-shadow-active-bar: inset 3px 0 0 var(--zwp-color-accent);
+    --zwp-shadow-focus-inset: inset 0 0 0 2px var(--zwp-color-accent);
+    --zwp-shadow-focus-halo: 0 0 0 2px var(--zwp-color-accent-pale);
   }
 
   :root[data-theme="dark"] {
@@ -116,28 +137,58 @@
     --zwp-color-mark-gray: var(--zwp-palette-mark-gray-dark);
     --zwp-color-mark-ink: var(--zwp-palette-night-950);
     --zwp-mark-tint: 30%;
+    --zwp-color-tip: var(--zwp-palette-night-50);
+    --zwp-color-tip-fg: var(--zwp-palette-gray-900);
+    --zwp-color-tip-muted: var(--zwp-palette-gray-600);
+    --zwp-color-tip-line: var(--zwp-palette-gray-300);
   }
 
-  /* Scale tokens: spacing (horizontal/vertical), type, radius, layers. */
+  /* Scale tokens: spacing, type, radius, layers. */
   :root {
-    --zwp-hsp-2xs: 4px;
-    --zwp-hsp-xs: 8px;
-    --zwp-hsp-sm: 12px;
-    --zwp-hsp-md: 16px;
-    --zwp-hsp-lg: 20px;
-    --zwp-vsp-2xs: 4px;
-    --zwp-vsp-xs: 8px;
-    --zwp-vsp-sm: 12px;
-    --zwp-vsp-md: 16px;
-    --zwp-vsp-lg: 24px;
+    --zwp-space-2xs: 2px;
+    --zwp-space-xs: 4px;
+    --zwp-space-sm: 6px;
+    --zwp-space-md: 8px;
+    --zwp-space-lg: 12px;
+    --zwp-space-xl: 16px;
+    --zwp-space-2xl: 20px;
+    --zwp-space-3xl: 24px;
+    /* Public names used by zudo-wind utilities in generated projects; this package uses --zwp-space-*. */
+    --zwp-hsp-2xs: var(--zwp-space-xs);
+    --zwp-hsp-xs: var(--zwp-space-md);
+    --zwp-hsp-sm: var(--zwp-space-lg);
+    --zwp-hsp-md: var(--zwp-space-xl);
+    --zwp-hsp-lg: var(--zwp-space-2xl);
+    --zwp-vsp-2xs: var(--zwp-space-xs);
+    --zwp-vsp-xs: var(--zwp-space-md);
+    --zwp-vsp-sm: var(--zwp-space-lg);
+    --zwp-vsp-md: var(--zwp-space-xl);
+    --zwp-vsp-lg: var(--zwp-space-3xl);
+    --zwp-text-2xs: 11px;
     --zwp-text-xs: 12px;
     --zwp-text-sm: 13px;
     --zwp-text-base: 14px;
     --zwp-text-lg: 15px;
+    --zwp-text-xl: 16px;
+    --zwp-text-2xl: 19px;
+    --zwp-text-3xl: 22px;
+    /* The product name in the header. */
+    --zwp-text-brand: 18px;
+    --zwp-weight-regular: 400;
+    --zwp-weight-book: 450;
+    /* 500, not 550: a font without a medium weight renders 550 as bold. */
+    --zwp-weight-medium: 500;
+    --zwp-weight-label: 550;
+    --zwp-weight-semibold: 600;
+    --zwp-weight-strong: 650;
+    --zwp-weight-heading: 700;
     --zwp-radius-sm: 4px;
     --zwp-radius-md: 7px;
-    --zwp-radius-lg: 11px;
+    --zwp-radius-round: 999px;
+    /* Corner of the panel drawn inside the zudo-icons panel glyph. */
+    --zwp-radius-glyph: 2.2px;
     --zwp-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic UI", sans-serif;
+    --zwp-font-latin: Arial, sans-serif;
     --zwp-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --zwp-control-height: 32px;
     --zwp-focus-ring: 2px solid var(--zwp-color-accent);
@@ -148,6 +199,19 @@
     --zwp-z-drawer: 30;
     --zwp-z-dialog: 40;
     --zwp-z-toast: 50;
+    /* Local layers: they only compete inside the map, the details panel or the tree. */
+    --zwp-z-map-stack-back: -2;
+    --zwp-z-map-stack-mid: -1;
+    --zwp-z-map-badge: 2;
+    --zwp-z-map-box: 2;
+    --zwp-z-map-float: 2;
+    --zwp-z-map-bulk: 3;
+    --zwp-z-map-toolbar: 3;
+    --zwp-z-map-tally: 4;
+    --zwp-z-map-popover: 5;
+    --zwp-z-details-grip: 2;
+    --zwp-z-details-resize: 3;
+    --zwp-z-tree-guide: 1;
   }
 
   /* Component tokens for the application shell (R07 measurements). */
@@ -156,16 +220,33 @@
     --zwp-left-width: clamp(245px, 19.5vw, 312px);
     --zwp-right-width: clamp(300px, 23vw, 380px);
     --zwp-node-width-default: 190px;
-    /* Sitemap node chrome (R07 .node / .node.chosen); unchanged in the dark theme. */
-    --zwp-node-shadow: 0 2px 4px #1820330a, 0 1px 1px #18203308;
+    /* Map card geometry. The layout measures the cards, so these keep exact values off the spacing scale. */
+    --zwp-node-pad-block: 11px;
+    --zwp-node-pad-inline: 14px;
+    --zwp-node-gap: 10px;
+    --zwp-node-marks-gap: 7px;
+    --zwp-node-marks-pad: 7px;
+    --zwp-spread-pad: 5px;
+    --zwp-spread-gap: 7px;
+    --zwp-spread-head-pad: 6px 12px 6px 9px;
+    --zwp-spread-page-pad: 7px 10px 8px;
+    --zwp-map-caret-gap: 1.75px;
     --zwp-node-ring: 3px solid var(--zwp-color-accent);
     --zwp-node-ring-offset: 2px;
     --zwp-recall-threshold: 32px;
-    /* Details panel (R07 inspector.css): docked width, floating corner radius, recall balloon. */
+    /* Details panel (R07 inspector.css): docked width, recall balloon. */
     --zwp-details-right-width: clamp(345px, 26.6vw, 425px);
     --zwp-details-head-height: 54px;
-    --zwp-float-radius: 13px;
     --zwp-recall-size: 46px;
+    --zwp-details-scroll-end: 36px;
+    /* Keep a scaled plus or minus as wide as an unscaled glyph. */
+    --zwp-details-plus-gap: 1.55px;
+    --zwp-details-minus-gap: 1.8px;
+    --zwp-select-caret-room: 26px;
+    /* Room a message keeps on phones for the zoom controls, the toolbar and the branch chip. */
+    --zwp-toast-clear-zoom: 76px;
+    --zwp-toast-clear-toolbar: 66px;
+    --zwp-toast-clear-scope: 110px;
   }
 }
 

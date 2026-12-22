@@ -94,6 +94,12 @@ Each UI area under `src/app` has its own directory and stylesheet under `styles/
 | `editor/`, `markdown/` | zudo-editor, safe Markdown rendering, user preferences | `editor.css` |
 | `data/` | Save state, change list, Data dialog, persistence | `dialogs.css` |
 
+## Design rules
+
 Design tokens in `styles/tokens.css` have three layers: palette (`--zwp-palette-*`, raw values, not used by components), semantic (`--zwp-color-*`, spacing and so on; the dark theme overrides only this layer under `:root[data-theme="dark"]`), and component tokens (`--zwp-header-height`, `--zwp-node-width-default`, …). Cascade layers are ordered `zwp-tokens`, `zwp-base`, `zwp-components`, `zwp-state`. zudo-wind utilities are emitted outside these layers, so a utility class wins on the element it is applied to.
+
+Corners are square by default. Only something you press is round, and `styles/shape.css` is the only file that declares a radius. All modal dialogs share one frame, `.zwp-dialog`.
+
+`npm run lint:css` checks these rules, also in CI: `@takazudo/zudo-design-token-lint` finds raw colors and `z-index` values, and stylelint finds a radius outside `shape.css` and raw font, spacing and shadow values. The full rules, with the reasons and which token to choose, are in [`.claude/skills/l-design-system`](https://github.com/Takazudo/zudo-website-planner/tree/main/.claude/skills/l-design-system). They are written for coding agents and read well for people too.
 
 The Japanese maintainer note [docs/architecture.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/architecture.md) covers the same ground.

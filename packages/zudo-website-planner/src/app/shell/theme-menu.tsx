@@ -1,5 +1,5 @@
 import { computed, getScope, signal } from "@takazudo/zfb/zudo-react";
-import { ModalDialog } from "../details/modal-dialog.js";
+import { ModalDialog } from "../ui/modal-dialog.js";
 import { persistThemePreference, type PlannerStore, type ThemePreference } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 

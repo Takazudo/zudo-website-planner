@@ -19,3 +19,12 @@ Use the Node version from mise.toml. Run `npm ci`, `npm ci --prefix apps/docs`, 
 - Never weaken, skip or retry a test to get green. When you remove one, name what still covers its behavior.
 
 Details: `apps/docs/src/content/docs/development/testing.mdx`.
+
+# Styling
+
+- Corner radius is 0. Only something you press is round, and only `styles/shape.css` declares a radius.
+- No raw color, font size, weight, spacing, shadow or `z-index`: use a `--zwp-*` token from `styles/tokens.css`.
+- Components never use `--zwp-palette-*` and have no dark-theme rules of their own.
+- Every dialog uses the one `.zwp-dialog` frame.
+- Run `npm run lint:css`, and look at the change in light and dark, at 1440px and 390px.
+- Before you change CSS or UI, load the skill `l-design-system` (`.claude/skills/l-design-system/SKILL.md`).

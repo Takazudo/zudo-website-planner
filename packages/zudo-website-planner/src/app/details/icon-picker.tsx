@@ -2,7 +2,7 @@ import { computed, For, getScope, signal } from "@takazudo/zfb/zudo-react";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { detailsState } from "./details-state.js";
-import { ModalDialog } from "./modal-dialog.js";
+import { ModalDialog } from "../ui/modal-dialog.js";
 
 export interface IconChoice {
   id: string;

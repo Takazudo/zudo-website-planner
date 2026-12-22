@@ -68,7 +68,11 @@ UI の各領域は自分のディレクトリと CSS ファイルを持ちます
 zudo-css-wisdom の方針に沿って、トークンを3層に分けています（`styles/tokens.css`）。
 
 1. パレット（`--zwp-palette-*`）。生の値。コンポーネントからは直接使いません。
-2. セマンティック（`--zwp-color-*`、`--zwp-hsp-*`、`--zwp-vsp-*` など）。ダークテーマは `:root[data-theme="dark"]` でここだけを上書きします。
+2. セマンティック（`--zwp-color-*`、`--zwp-space-*`、`--zwp-text-*`、`--zwp-shadow-*` など）。ダークテーマは `:root[data-theme="dark"]` でここだけを上書きします。
 3. コンポーネント（`--zwp-header-height`、`--zwp-node-width-default` など）。
+
+角の丸みは既定で 0 です。押せるものだけを丸くし、`border-radius` は `styles/shape.css` だけに書きます。モーダルダイアログの枠は `.zwp-dialog` の 1 種類です。
+
+これらの決まりは `npm run lint:css` で検査します。`@takazudo/zudo-design-token-lint` が色と `z-index` の生の値を、stylelint が角の丸み、文字、余白、影の生の値を検出します。どのトークンを選ぶかは `.claude/skills/l-design-system/` にまとめています。
 
 カスケードレイヤーは `zwp-tokens → zwp-base → zwp-components → zwp-state` の順です。zudo-wind のユーティリティはレイヤー外に出力されるため、ユーティリティを付けた要素ではユーティリティが優先されます。zudo-wind のトークンはセマンティックトークンを参照するため、テーマ切替は CSS だけで完結します。

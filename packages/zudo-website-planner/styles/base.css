@@ -20,13 +20,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: var(--zwp-space-sm);
     min-height: var(--zwp-control-height);
-    padding: 0 9px;
-    border-radius: var(--zwp-radius-md);
+    padding: 0 var(--zwp-space-md);
     cursor: pointer;
     white-space: nowrap;
-    font-weight: 500;
+    font-weight: var(--zwp-weight-medium);
   }
   .zwp-root :where(button:hover) {
     background: var(--zwp-color-soft);

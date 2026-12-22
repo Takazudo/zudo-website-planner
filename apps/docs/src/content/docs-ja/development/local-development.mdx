@@ -42,6 +42,7 @@ npm run dev
 | `npm run test:e2e` | `build:package` の後、Playwright のテストスイート |
 | `npm run test:packed-init` | 両パッケージをパックし、一時的なプロジェクトでイニシャライザーを実行 |
 | `npm run format` / `npm run format:check` | Markdown 以外は Prettier、`.md` / `.mdx` は `@takazudo/mdx-formatter` の書き込み / チェック |
+| `npm run lint:css` | デザインの決まり: プランナーのスタイルに対する `@takazudo/zudo-design-token-lint` と stylelint（[デザインの決まり](./architecture.mdx#デザインの決まり)） |
 | `npm run demo:snapshot:crawl` | 本番の Takazudo Modular サイトを巡回し、`apps/demo/snapshot/inventory.json` を更新（ネットワークを使用） |
 | `npm run demo:snapshot` | `build:package` の後、inventory からデモのプロジェクトと `apps/demo/snapshot/coverage.md` を生成し直す |
 | `npm run demo:snapshot:check` | `build:package` の後、生成結果がコミット済みのファイルと一致するか確認 |

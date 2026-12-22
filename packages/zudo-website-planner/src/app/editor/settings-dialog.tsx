@@ -176,7 +176,7 @@ export function SettingsButton(props: { store: PlannerStore }) {
         <Glyph store={store} name="settings" />
       </button>
       <dialog
-        class="zwp-prefs"
+        class="zwp-dialog zwp-prefs"
         aria-labelledby="zwp-prefs-title"
         ref={dialog}
         on:close={() => {
@@ -184,12 +184,9 @@ export function SettingsButton(props: { store: PlannerStore }) {
           button.current?.focus();
         }}
       >
-        <div class="zwp-prefs__body">
-          <div class="zwp-prefs__head">
-            <h2 id="zwp-prefs-title" class="zwp-prefs__title">
-              ユーザー設定
-            </h2>
-            <div class="zwp-spacer" />
+        <div class="zwp-dialog__body">
+          <div class="zwp-dialog__head">
+            <h2 id="zwp-prefs-title">ユーザー設定</h2>
             <button type="button" class="zwp-icon-button" aria-label="閉じる" title="閉じる" on:click={close}>
               <Glyph store={store} name="close" />
             </button>

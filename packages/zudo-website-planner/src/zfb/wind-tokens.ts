@@ -30,7 +30,7 @@ export const windTokens = {
     "accent-pale": "var(--zwp-color-accent-pale)",
     danger: "var(--zwp-color-danger)",
   },
-  radii: { sm: "var(--zwp-radius-sm)", md: "var(--zwp-radius-md)", lg: "var(--zwp-radius-lg)" },
+  radii: { sm: "var(--zwp-radius-sm)", md: "var(--zwp-radius-md)", round: "var(--zwp-radius-round)" },
   fontSizes: {
     xs: { size: "var(--zwp-text-xs)" },
     sm: { size: "var(--zwp-text-sm)" },

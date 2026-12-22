@@ -1,6 +1,6 @@
 import { computed, For, getScope, type Child, type ReadonlySignal, type Signal } from "@takazudo/zfb/zudo-react";
 import type { PlannerStore } from "../state/store.js";
-import { Glyph } from "../ui/glyph.js";
+import { Glyph } from "./glyph.js";
 
 /**
  * Native modal dialog driven by a session counter (0 = closed). Each opening
@@ -28,9 +28,9 @@ export function ModalDialog(props: {
   });
   const sessions = computed(() => (session.value > 0 ? [{ id: session.value }] : []));
   return (
-    <dialog ref={dialog} class={"zwp-details-modal " + props.class} aria-labelledby={props.titleId} on:close={close}>
-      <div class="zwp-details-modal__body">
-        <div class="zwp-details-modal__head">
+    <dialog ref={dialog} class={"zwp-dialog " + props.class} aria-labelledby={props.titleId} on:close={close}>
+      <div class="zwp-dialog__body">
+        <div class="zwp-dialog__head">
           <h2 id={props.titleId}>{props.title}</h2>
           <button type="button" class="zwp-icon-button" aria-label="閉じる" title="閉じる" on:click={close}>
             <Glyph store={props.store} name="close" />

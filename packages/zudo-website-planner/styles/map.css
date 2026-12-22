@@ -57,9 +57,8 @@
   .zwp-node {
     position: absolute;
     border: 1.4px solid var(--zwp-color-border);
-    border-radius: 10px;
     background: var(--zwp-color-surface);
-    box-shadow: var(--zwp-node-shadow);
+    box-shadow: var(--zwp-shadow-node);
   }
   .zwp-node:hover {
     border-color: var(--zwp-color-edge);
@@ -81,17 +80,16 @@
   .zwp-node__card {
     display: flex;
     justify-content: start;
-    gap: 10px;
+    gap: var(--zwp-node-gap);
     width: 100%;
     min-height: 65px;
-    padding: 11px 14px;
-    border-radius: 9px;
+    padding: var(--zwp-node-pad-block) var(--zwp-node-pad-inline);
     background: none;
     text-align: left;
     white-space: normal;
   }
   .zwp-node:not(.zwp-node--root) .zwp-node__card {
-    padding-right: 16px;
+    padding-right: var(--zwp-space-xl);
   }
   .zwp-node__card:hover {
     background: none;
@@ -113,17 +111,17 @@
   .zwp-node__label {
     display: block;
     font-size: var(--zwp-text-lg);
-    font-weight: 650;
+    font-weight: var(--zwp-weight-strong);
     line-height: 1.45;
     line-break: strict;
     overflow-wrap: anywhere;
   }
   .zwp-node__path {
     display: block;
-    margin-top: 4px;
+    margin-top: var(--zwp-space-xs);
     overflow: hidden;
     color: var(--zwp-color-muted);
-    font: 12px/1.25 var(--zwp-font-mono);
+    font: var(--zwp-text-xs) / 1.25 var(--zwp-font-mono);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -151,10 +149,9 @@
     min-height: 0;
     padding: 0;
     border: 1px solid var(--zwp-color-border);
-    border-radius: 50%;
     background: var(--zwp-color-surface);
     color: var(--zwp-color-muted);
-    box-shadow: 0 1px 3px color-mix(in srgb, var(--zwp-color-fg) 7%, transparent);
+    box-shadow: var(--zwp-shadow-toggle);
     transform: translate(50%, -50%);
   }
   .zwp-node__toggle:hover {
@@ -185,10 +182,9 @@
     position: absolute;
     /* A pinch that starts on a control must not zoom the page; nothing inside these floats scrolls. */
     touch-action: pan-x pan-y;
-    z-index: 2;
-    padding: 5px;
+    z-index: var(--zwp-z-map-float);
+    padding: var(--zwp-space-xs);
     border: 1px solid var(--zwp-color-line);
-    border-radius: var(--zwp-radius-lg);
     background: var(--zwp-color-surface);
     box-shadow: var(--zwp-shadow-raised);
   }
@@ -197,18 +193,18 @@
     position: absolute;
     top: var(--zwp-map-toolbar-top);
     left: 50%;
-    z-index: 3;
+    z-index: var(--zwp-z-map-toolbar);
     transform: translateX(-50%);
   }
   .zwp-map__toolbar {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--zwp-space-2xs);
     white-space: nowrap;
   }
   .zwp-map__toolbar button {
-    gap: 7px;
+    gap: var(--zwp-space-sm);
     height: 33px;
     font-size: var(--zwp-text-sm);
   }
@@ -222,7 +218,7 @@
   .zwp-map__toolbar button[aria-pressed="true"] {
     background: var(--zwp-color-soft);
     color: var(--zwp-color-fg);
-    font-weight: 650;
+    font-weight: var(--zwp-weight-strong);
   }
   .zwp-map__toolbar button[aria-pressed="false"] {
     color: var(--zwp-color-muted);
@@ -231,7 +227,7 @@
     --zwp-glyph-stroke: 2.33;
     width: 10.5px;
     height: 10.5px;
-    margin: 0 1.75px;
+    margin: 0 var(--zwp-map-caret-gap);
   }
   .zwp-map__expand-icon {
     display: inline-flex;
@@ -240,11 +236,10 @@
   .zwp-map-settings {
     top: calc(100% + 8px);
     left: 50%;
-    z-index: 5;
+    z-index: var(--zwp-z-map-popover);
     width: 295px;
     max-width: calc(100vw - 16px);
-    padding: var(--zwp-hsp-md);
-    border-radius: 13px;
+    padding: var(--zwp-space-xl);
     box-shadow: var(--zwp-shadow-pop);
     font-size: var(--zwp-text-base);
     transform: translateX(-50%);
@@ -253,7 +248,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--zwp-hsp-xs);
+    gap: var(--zwp-space-md);
     font-size: var(--zwp-text-sm);
   }
   .zwp-map-settings__check {
@@ -262,8 +257,7 @@
   .zwp-map-settings__check input {
     width: 17px;
     height: 17px;
-    /* R07 keeps the browser's default checkbox margin, which sets the row height. */
-    margin: 3px 3px 3px 4px;
+    margin: var(--zwp-space-xs);
     accent-color: var(--zwp-color-accent);
   }
   .zwp-map-settings__reset {
@@ -272,14 +266,13 @@
   }
   .zwp-map-settings__segments {
     display: flex;
-    margin: 9px 0 14px;
-    padding: 3px;
-    border-radius: var(--zwp-radius-md);
+    margin: var(--zwp-space-md) 0 var(--zwp-space-lg);
+    padding: var(--zwp-space-2xs);
     background: var(--zwp-color-soft);
   }
   .zwp-map-settings__segments button {
     flex: 1;
-    padding: 0 5px;
+    padding: 0 var(--zwp-space-xs);
     color: var(--zwp-color-fg);
     font-size: var(--zwp-text-sm);
   }
@@ -287,15 +280,15 @@
     background: var(--zwp-color-surface);
     color: var(--zwp-color-fg);
     box-shadow: var(--zwp-shadow-raised);
-    font-weight: 650;
+    font-weight: var(--zwp-weight-strong);
   }
   .zwp-map-settings__range {
     width: 100%;
-    margin: 12px 0 16px;
+    margin: var(--zwp-space-lg) 0 var(--zwp-space-xl);
     accent-color: var(--zwp-color-accent);
   }
   .zwp-map-settings hr {
-    margin: 14px 0;
+    margin: var(--zwp-space-lg) 0;
     border: 0;
     border-top: 1px solid var(--zwp-color-line);
   }
@@ -306,7 +299,7 @@
     display: flex;
     align-items: center;
     gap: 1px;
-    padding: 4px;
+    padding: var(--zwp-space-xs);
   }
   .zwp-zoom button {
     color: var(--zwp-color-fg);
@@ -316,24 +309,21 @@
     --zwp-glyph-stroke: 2.25;
     width: 14px;
     height: 14px;
-    margin: 0 2px;
+    margin: 0 var(--zwp-space-2xs);
   }
   .zwp-zoom .zwp-sep {
-    margin: 0 3px;
+    margin: 0 var(--zwp-space-xs);
   }
   .zwp-zoom__scale {
     width: 52px;
     padding: 0;
-    font:
-      500 13px Arial,
-      sans-serif;
+    font: var(--zwp-weight-medium) var(--zwp-text-sm) var(--zwp-font-latin);
   }
 
   .zwp-minimap {
     bottom: var(--zwp-map-minimap-bottom);
     left: var(--zwp-map-float-inset);
-    padding: 6px;
-    border-radius: 9px;
+    padding: var(--zwp-space-sm);
     cursor: crosshair;
     touch-action: none;
   }
@@ -347,9 +337,9 @@
     left: var(--zwp-map-float-inset);
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zwp-space-xs);
     max-width: min(340px, calc(100% - 2 * var(--zwp-map-float-inset)));
-    padding: 3px 3px 3px 12px;
+    padding: var(--zwp-space-xs) var(--zwp-space-xs) var(--zwp-space-xs) var(--zwp-space-lg);
     font-size: var(--zwp-text-sm);
   }
   .zwp-map__scope-text {
@@ -358,7 +348,7 @@
     white-space: nowrap;
   }
   .zwp-map__scope-text .zwp-ellipsis {
-    font-weight: 650;
+    font-weight: var(--zwp-weight-strong);
   }
   .zwp-map__scope .zwp-icon-button {
     flex: none;
@@ -413,7 +403,7 @@
       display: none;
     }
     .zwp-map__toolbar button {
-      padding: 0 7px;
+      padding: 0 var(--zwp-space-sm);
       min-width: 32px;
     }
   }

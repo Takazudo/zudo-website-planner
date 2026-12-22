@@ -1,0 +1,12 @@
+{
+  "patterns": ["packages/zudo-website-planner/src/app/**/*.tsx"],
+  "extends": ["default", "z-index"],
+  "suggestionSuffix": "use a --zwp-* token (see .claude/skills/l-design-system/SKILL.md)",
+  "css": {
+    "zIndex": true,
+    "colorLiterals": true,
+    "patterns": ["packages/zudo-website-planner/styles/**/*.css"]
+  },
+  "requireIgnoreReason": true,
+  "reportUnusedIgnores": true
+}

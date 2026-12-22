@@ -33,13 +33,14 @@ For anything larger than a small fix, open an issue first so the approach can be
 
    ```sh
    npm run format:check
+   npm run lint:css
    npm run typecheck
    npm test
    npm run test:e2e
    npm run test:packed-init
    ```
 
-   At minimum the first three; the end-to-end and packed tests whenever the UI, ZFB integration, local API, CLI or initializer is affected. CI runs all of them on the pull request.
+   At minimum the first four; the end-to-end and packed tests whenever the UI, ZFB integration, local API, CLI or initializer is affected. CI runs all of them on the pull request.
 
 5. Open the pull request against `main` and describe what changed and how you verified it, including screenshots for visible UI changes.
 

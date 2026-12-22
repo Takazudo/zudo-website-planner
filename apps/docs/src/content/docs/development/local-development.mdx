@@ -42,6 +42,7 @@ The demo is no longer a copy of the initializer's `zzmod` sample. The compact 25
 | `npm run test:e2e` | `build:package`, then the Playwright suite |
 | `npm run test:packed-init` | Packs both packages and runs the initializer in a temporary project |
 | `npm run format` / `npm run format:check` | Prettier for non-Markdown files, and `@takazudo/mdx-formatter` for `.md` / `.mdx` |
+| `npm run lint:css` | Design rules: `@takazudo/zudo-design-token-lint` and stylelint on the planner's styles ([Design rules](./architecture.mdx#design-rules)) |
 | `npm run demo:snapshot:crawl` | Crawls the production Takazudo Modular site and updates `apps/demo/snapshot/inventory.json` (network access) |
 | `npm run demo:snapshot` | `build:package`, then regenerates the demo projects and `apps/demo/snapshot/coverage.md` from the inventory |
 | `npm run demo:snapshot:check` | `build:package`, then checks that the generated output equals the committed files |
