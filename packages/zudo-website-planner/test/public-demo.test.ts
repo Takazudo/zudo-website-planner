@@ -12,7 +12,7 @@ const readJson = <T>(file: string): T => JSON.parse(readFileSync(demo(file), "ut
 interface Inventory {
   origin: string;
   sitemapXml: string[];
-  pages: Record<string, { status: number }>;
+  pages: Record<string, { status: number; description?: string; video?: boolean }>;
 }
 
 const config = normalizeAppConfig(readJson("planner.config.json"));
@@ -66,6 +66,30 @@ describe("public demo projects", () => {
         expect(prop(node, "pageType"), node.path).toBeTruthy();
         expect(node.path.startsWith("/en/") || node.path === "/en/").toBe(isEnglish);
       }
+    }
+  });
+
+  it("marks pages from the inventory and defines only the marks in use", () => {
+    const [ja, en] = projects.map(({ project }) => project);
+    const marksAt = (project: PlannerProject) => new Map(flatten(project.root).map(({ node }) => [node.path, node.marks ?? []] as const));
+    const japanese = marksAt(ja!);
+    expect(ja!.settings?.marks?.map(({ label }) => label)).toEqual([
+      "説明文なし",
+      "英語版なし",
+      "独自レイアウト",
+      "ツール・フォーム",
+      "YouTube動画あり",
+      "自動生成の一覧",
+    ]);
+    expect(japanese.get("/")).toEqual(["custom-layout"]);
+    expect(japanese.get("/zudo-web-synth/")).toEqual(["no-translation", "custom-layout", "interactive"]);
+    expect(japanese.get("/metamodule-doc/faq/")).toEqual(["no-description", "no-translation"]);
+    expect(japanese.get("/products/oxi-one-mk2-intro/")).toEqual(["video"]);
+    // Every English page has a Japanese version, so the English legend leaves that mark out.
+    expect(en!.settings?.marks?.map(({ id }) => id)).not.toContain("no-translation");
+    for (const project of [ja!, en!]) {
+      const used = new Set([...marksAt(project).values()].flat());
+      expect(project.settings?.marks?.map(({ id }) => id).filter((id) => !used.has(id))).toEqual([]);
     }
   });
 

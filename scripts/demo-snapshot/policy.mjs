@@ -77,3 +77,6 @@ export const EMPTY_ROUTE_TEMPLATES = {
   "/en/metamodule-doc/, /en/zudo-web-synth/, /en/updates/, /en/small-updates/, /en/p4m2026/":
     "Japanese-only; the English Reference page links to the Japanese pages",
 };
+
+/** Whether the page plays a YouTube video. Links to YouTube, such as the one in the footer, do not count. */
+export const embedsVideo = (html) => /youtube(?:-nocookie)?\.com\/embed\//.test(html);

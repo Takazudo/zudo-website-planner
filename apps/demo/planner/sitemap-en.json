@@ -3,6 +3,33 @@
   "name": "Takazudo Modular / English",
   "settings": {
     "allowUnknown": true,
+    "marks": [
+      {
+        "id": "no-description",
+        "color": "red",
+        "label": "No description"
+      },
+      {
+        "id": "custom-layout",
+        "color": "green",
+        "label": "Custom layout"
+      },
+      {
+        "id": "interactive",
+        "color": "blue",
+        "label": "Tool or form"
+      },
+      {
+        "id": "video",
+        "color": "purple",
+        "label": "Has a YouTube video"
+      },
+      {
+        "id": "generated-list",
+        "color": "gray",
+        "label": "Generated listing"
+      }
+    ],
     "properties": [
       {
         "key": "pageType",
@@ -145,6 +172,9 @@
         "value": true
       }
     ],
+    "marks": [
+      "custom-layout"
+    ],
     "children": [
       {
         "id": "en-s-about",
@@ -173,6 +203,9 @@
             "key": "inSitemapXml",
             "value": true
           }
+        ],
+        "marks": [
+          "video"
         ]
       },
       {
@@ -202,6 +235,9 @@
             "value": true
           }
         ],
+        "marks": [
+          "generated-list"
+        ],
         "children": [
           {
             "id": "en-products-page-2",
@@ -230,6 +266,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -259,6 +298,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -288,6 +330,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -325,6 +370,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -362,6 +410,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -510,6 +561,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -547,6 +601,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -584,6 +641,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -621,6 +681,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1102,6 +1165,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1176,6 +1242,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1250,6 +1319,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1320,6 +1392,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "no-description"
             ]
           },
           {
@@ -1353,6 +1428,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "no-description"
             ]
           },
           {
@@ -1390,6 +1468,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1427,6 +1508,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1464,6 +1548,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1575,6 +1662,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1612,6 +1702,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1649,6 +1742,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1686,6 +1782,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1723,6 +1822,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1760,6 +1862,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1797,6 +1902,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1834,6 +1942,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1871,6 +1982,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1945,6 +2059,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -1982,6 +2099,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2019,6 +2139,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2056,6 +2179,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2093,6 +2219,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2130,6 +2259,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2167,6 +2299,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2204,6 +2339,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2241,6 +2379,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2278,6 +2419,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2315,6 +2459,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2389,6 +2536,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2426,6 +2576,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2463,6 +2616,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2500,6 +2656,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2537,6 +2696,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2574,6 +2736,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2648,6 +2813,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2685,6 +2853,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2722,6 +2893,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2759,6 +2933,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2796,6 +2973,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2870,6 +3050,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2907,6 +3090,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2944,6 +3130,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -2981,6 +3170,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3018,6 +3210,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3166,6 +3361,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3203,6 +3401,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3240,6 +3441,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3277,6 +3481,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3314,6 +3521,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3351,6 +3561,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3388,6 +3601,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3425,6 +3641,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3462,6 +3681,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3499,6 +3721,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3536,6 +3761,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3610,6 +3838,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -3647,6 +3878,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -4498,6 +4732,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -4757,6 +4994,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -4942,6 +5182,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -4979,6 +5222,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5016,6 +5262,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5053,6 +5302,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5164,6 +5416,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5201,6 +5456,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5238,6 +5496,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5275,6 +5536,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5312,6 +5576,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           },
           {
@@ -5349,6 +5616,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "video"
             ]
           }
         ]
@@ -5539,6 +5809,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5567,6 +5840,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "interactive"
             ],
             "children": [
               {
@@ -5628,6 +5904,9 @@
             "value": true
           }
         ],
+        "marks": [
+          "generated-list"
+        ],
         "children": [
           {
             "id": "en-brands-4ms",
@@ -5656,6 +5935,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5685,6 +5967,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5714,6 +5999,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5743,6 +6031,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5772,6 +6063,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5801,6 +6095,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5830,6 +6127,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5859,6 +6159,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5888,6 +6191,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5917,6 +6223,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5946,6 +6255,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -5975,6 +6287,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -6005,6 +6320,9 @@
                 "value": true
               }
             ],
+            "marks": [
+              "generated-list"
+            ],
             "children": [
               {
                 "id": "en-case-builder",
@@ -6032,6 +6350,10 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "custom-layout",
+                  "interactive"
                 ]
               }
             ]
@@ -6063,6 +6385,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -6091,6 +6416,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           }
         ]
@@ -6122,6 +6450,9 @@
             "value": true
           }
         ],
+        "marks": [
+          "generated-list"
+        ],
         "children": [
           {
             "id": "en-categories-column",
@@ -6149,6 +6480,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ],
             "children": [
               {
@@ -6181,6 +6515,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               },
               {
@@ -6213,6 +6550,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               }
             ]
@@ -6243,6 +6583,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ],
             "children": [
               {
@@ -6275,6 +6618,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               }
             ]
@@ -6305,6 +6651,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -6333,6 +6682,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ],
             "children": [
               {
@@ -6397,6 +6749,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               },
               {
@@ -6525,6 +6880,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               },
               {
@@ -6557,6 +6915,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               },
               {
@@ -6909,6 +7270,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               },
               {
@@ -6941,6 +7305,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               },
               {
@@ -7005,6 +7372,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "video"
                 ]
               },
               {
@@ -7131,6 +7501,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           }
         ]
@@ -7162,6 +7535,9 @@
             "value": true
           }
         ],
+        "marks": [
+          "generated-list"
+        ],
         "children": [
           {
             "id": "en-guides-series",
@@ -7191,6 +7567,9 @@
                 "value": true
               }
             ],
+            "marks": [
+              "generated-list"
+            ],
             "children": [
               {
                 "id": "en-guides-series-leqa-guide",
@@ -7219,6 +7598,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-leqa-guide",
@@ -7246,6 +7628,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -7283,6 +7668,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -7314,6 +7702,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-addac304-305-guide",
@@ -7341,6 +7732,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -7378,6 +7772,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -7409,6 +7806,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-addac705-guide",
@@ -7436,6 +7836,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -7473,6 +7876,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -7510,6 +7916,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -7540,6 +7949,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "generated-list"
                 ],
                 "children": [
                   {
@@ -7636,6 +8048,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -7700,6 +8115,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -7732,6 +8150,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -7762,6 +8183,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "generated-list"
                 ],
                 "children": [
                   {
@@ -7794,6 +8218,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -7826,6 +8253,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -7856,6 +8286,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "generated-list"
                 ],
                 "children": [
                   {
@@ -7893,6 +8326,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -7923,6 +8359,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "generated-list"
                 ],
                 "children": [
                   {
@@ -8086,6 +8525,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-mordax-data-guide",
@@ -8113,6 +8555,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -8150,6 +8595,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8187,6 +8635,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8224,6 +8675,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -8255,6 +8709,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-oxi-coral-guide",
@@ -8282,6 +8739,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -8319,6 +8779,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8356,6 +8819,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8393,6 +8859,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8430,6 +8899,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8467,6 +8939,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8504,6 +8979,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8541,6 +9019,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -8572,6 +9053,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-oxi-e16-guide",
@@ -8599,6 +9083,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -8636,6 +9123,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -8667,6 +9157,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-oxi-one-guide",
@@ -8694,6 +9187,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -8768,6 +9264,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -8799,6 +9298,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-oxi-one-mkii-guide",
@@ -8826,6 +9328,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -8863,6 +9368,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8900,6 +9408,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8937,6 +9448,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -8974,6 +9488,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9011,6 +9528,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9048,6 +9568,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9085,6 +9608,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9122,6 +9648,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9159,6 +9688,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9196,6 +9728,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9233,6 +9768,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9270,6 +9808,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -9301,6 +9842,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-shik-guide",
@@ -9328,6 +9872,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -9365,6 +9912,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   },
                   {
@@ -9544,6 +10094,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-wpa-module-guide",
@@ -9571,6 +10124,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -9608,6 +10164,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -9639,6 +10198,9 @@
                     "value": true
                   }
                 ],
+                "marks": [
+                  "generated-list"
+                ],
                 "children": [
                   {
                     "id": "en-categories-wingie2-guide",
@@ -9666,6 +10228,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "generated-list"
                     ]
                   },
                   {
@@ -9703,6 +10268,9 @@
                         "key": "inSitemapXml",
                         "value": true
                       }
+                    ],
+                    "marks": [
+                      "video"
                     ]
                   }
                 ]
@@ -9736,6 +10304,9 @@
                 "value": true
               }
             ],
+            "marks": [
+              "generated-list"
+            ],
             "children": [
               {
                 "id": "en-guides-archive-page-2",
@@ -9763,6 +10334,9 @@
                     "key": "inSitemapXml",
                     "value": true
                   }
+                ],
+                "marks": [
+                  "generated-list"
                 ]
               }
             ]
@@ -9823,6 +10397,10 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "custom-layout",
+              "interactive"
             ]
           }
         ]
@@ -9854,6 +10432,9 @@
             "value": false
           }
         ],
+        "marks": [
+          "interactive"
+        ],
         "children": [
           {
             "id": "en-tags-4ms",
@@ -9881,6 +10462,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -9909,6 +10493,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -9937,6 +10524,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -9965,6 +10555,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -9993,6 +10586,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10021,6 +10617,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10049,6 +10648,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10077,6 +10679,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10105,6 +10710,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10133,6 +10741,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10161,6 +10772,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10189,6 +10803,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10217,6 +10834,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10245,6 +10865,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10273,6 +10896,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10301,6 +10927,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10329,6 +10958,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10357,6 +10989,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10385,6 +11020,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10413,6 +11051,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10441,6 +11082,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10469,6 +11113,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10497,6 +11144,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10525,6 +11175,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10553,6 +11206,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10581,6 +11237,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10609,6 +11268,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10637,6 +11299,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10665,6 +11330,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10693,6 +11361,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10721,6 +11392,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10749,6 +11423,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10777,6 +11454,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10805,6 +11485,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10833,6 +11516,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10861,6 +11547,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10889,6 +11578,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10917,6 +11609,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10945,6 +11640,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -10973,6 +11671,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11001,6 +11702,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11029,6 +11733,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11057,6 +11764,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11085,6 +11795,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11113,6 +11826,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11141,6 +11857,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11169,6 +11888,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11197,6 +11919,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11225,6 +11950,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11253,6 +11981,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11281,6 +12012,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11309,6 +12043,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11337,6 +12074,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11365,6 +12105,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11393,6 +12136,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11421,6 +12167,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11449,6 +12198,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11477,6 +12229,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11505,6 +12260,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11533,6 +12291,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11561,6 +12322,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11589,6 +12353,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11617,6 +12384,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11645,6 +12415,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11673,6 +12446,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11701,6 +12477,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11729,6 +12508,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11757,6 +12539,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11785,6 +12570,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11813,6 +12601,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11841,6 +12632,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11869,6 +12663,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11897,6 +12694,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11925,6 +12725,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11953,6 +12756,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -11981,6 +12787,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12009,6 +12818,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12037,6 +12849,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12065,6 +12880,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12093,6 +12911,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12121,6 +12942,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12149,6 +12973,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12177,6 +13004,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12205,6 +13035,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12233,6 +13066,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12261,6 +13097,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12289,6 +13128,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           },
           {
@@ -12317,6 +13159,9 @@
                 "key": "inSitemapXml",
                 "value": true
               }
+            ],
+            "marks": [
+              "generated-list"
             ]
           }
         ]
@@ -12377,6 +13222,9 @@
             "value": true
           }
         ],
+        "marks": [
+          "generated-list"
+        ],
         "children": [
           {
             "id": "en-photos-20260425-092057-24f4aba3",
@@ -12434,6 +13282,9 @@
             "key": "inSitemapXml",
             "value": false
           }
+        ],
+        "marks": [
+          "generated-list"
         ]
       }
     ]

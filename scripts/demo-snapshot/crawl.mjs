@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Refreshes apps/demo/snapshot/inventory.json from the public Takazudo Modular website.
 // Only public page metadata is kept: path, status, title, heading, meta description,
-// breadcrumb trail, language and the internal links that make the route discoverable.
+// breadcrumb trail, language, whether a YouTube video is embedded and the internal links that make the route discoverable.
 //
 //   NODE_USE_ENV_PROXY=1 node scripts/demo-snapshot/crawl.mjs [--concurrency 6] [--limit 3000]
 //
@@ -11,7 +11,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { EXCLUDED_PREFIXES, ORIGIN, SEED_PATHS, isPagePath, normalizePath } from "./policy.mjs";
+import { EXCLUDED_PREFIXES, ORIGIN, SEED_PATHS, embedsVideo, isPagePath, normalizePath } from "./policy.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const output = join(root, "apps/demo/snapshot/inventory.json");
@@ -142,6 +142,7 @@ async function visit(path) {
     if (Object.keys(alternates).length) page.alternates = alternates;
     const robots = metaContent(html, "name", "robots");
     if (robots) page.robots = robots;
+    if (embedsVideo(html)) page.video = true;
     page.breadcrumbs = breadcrumbs(html);
     for (const link of links(html)) {
       if (!seen.has(link) && seen.size < limit) {

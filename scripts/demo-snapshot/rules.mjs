@@ -217,6 +217,55 @@ const KIND_ICONS = {
   other: "file-text",
 };
 
+// 凡例 of the demo projects. Warm colors are gaps to fill, cool colors are what a page has, and gray
+// is generated pages, so the pages that need work stand out from the many that do not.
+// The order here is the order in the legend, on the cards and on the number keys.
+export const MARKS = [
+  { id: "no-description", color: "red", label: { ja: "説明文なし", en: "No description" } },
+  { id: "no-translation", color: "yellow", label: { ja: "英語版なし", en: "No Japanese version" } },
+  { id: "custom-layout", color: "green", label: { ja: "独自レイアウト", en: "Custom layout" } },
+  { id: "interactive", color: "blue", label: { ja: "ツール・フォーム", en: "Tool or form" } },
+  { id: "video", color: "purple", label: { ja: "YouTube動画あり", en: "Has a YouTube video" } },
+  { id: "generated-list", color: "gray", label: { ja: "自動生成の一覧", en: "Generated listing" } },
+];
+
+const CUSTOM_LAYOUT_KINDS = new Set(["home", "zudo-case", "zudo-rail", "rail-prices", "case-builder", "mm-ref", "web-synth", "form"]);
+const INTERACTIVE_KINDS = new Set(["case-builder", "mm-ref", "web-synth", "search", "contact", "form"]);
+const GENERATED_LIST_KINDS = new Set([
+  "products",
+  "products-page",
+  "brands",
+  "brand",
+  "guides",
+  "series-index",
+  "series",
+  "archive",
+  "archive-page",
+  "notes",
+  "category",
+  "tag",
+  "manuals",
+  "photos",
+  "small-updates",
+  "updates",
+  "sitemap",
+]);
+
+/** Mark ids of a page, in legend order. */
+export function marksFor({ kind, page, translated }) {
+  // An alias is the canonical page under a second URL; marking it would count that page twice.
+  if (kind === "alias") return [];
+  const has = {
+    "no-description": !page.description,
+    "no-translation": !translated,
+    "custom-layout": CUSTOM_LAYOUT_KINDS.has(kind),
+    interactive: INTERACTIVE_KINDS.has(kind),
+    video: Boolean(page.video),
+    "generated-list": GENERATED_LIST_KINDS.has(kind),
+  };
+  return MARKS.filter(({ id }) => has[id]).map(({ id }) => id);
+}
+
 /** Rounded zudo-icons id chosen from the page's purpose. */
 export function iconFor(kind, rel, title) {
   if (STATIC_ICONS[rel]) return STATIC_ICONS[rel];
