@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to `@takazudo/zudo-website-planner` are documented in this file. The [changelog on the documentation site](https://zudo-website-planner.zudolab.dev/docs/changelog/) also covers the demo and the documentation.
+
+## [Unreleased]
+
+No unreleased changes yet.
+
+## [0.1.4] - 2026-12-22
+
+### Features
+
+- Color marks: define up to eight colors with your own meanings in the new 「凡例」 (Legend) dialog, put them on pages and collections, select many pages with a box and mark them in one step, highlight pages by mark, and undo mark and legend changes. Marks are saved in `sitemap.json` and included in changes JSON. A file in which a page or collection has `marks` needs this release: version 0.1.3 and earlier reject it. Files without marks are unaffected ([#50](https://github.com/Takazudo/zudo-website-planner/issues/50), [Color marks and the legend](https://zudo-website-planner.zudolab.dev/docs/guides/color-marks/)).
+- On a touch screen, pinch with two fingers on the map to zoom around the fingers; moving both fingers pans, and lifting one keeps panning. The page itself no longer zooms during the pinch ([#47](https://github.com/Takazudo/zudo-website-planner/pull/47)).
+
+### Other Changes
+
+- The selected page on the map now has an orange outline instead of an orange fill ([#50](https://github.com/Takazudo/zudo-website-planner/issues/50)).
+
+## [0.1.3] - 2026-12-21
+
+### Features
+
+- The header theme button now opens a 「表示テーマ」 (Theme) dialog with Light, Dark and System choices. System follows the device and updates when it changes; it is the default ([#42](https://github.com/Takazudo/zudo-website-planner/pull/42)).
+
+## [0.1.2] - 2026-12-21
+
+### Features
+
+- The map can spread a page collection into one tile per page and gather it back, per collection or all at once from the toolbar and display settings. Expand-all never spreads collections, and a level stays left-aligned while a collection in it is spread ([#38](https://github.com/Takazudo/zudo-website-planner/pull/38), [Site tree and canvas](https://zudo-website-planner.zudolab.dev/docs/guides/site-tree-and-canvas/)).
+
+## [0.1.1] - 2026-12-20
+
+### Other Changes
+
+- The peer dependency on `@takazudo/zfb` moves to exactly `10.0.1`. Existing projects should install that ZFB version with this release.
+
+## [0.1.0] - 2026-12-20
+
+### Features
+
+- First npm release: the planner UI, the version 2 data model and validator, the CLI and the ZFB preset.
+- [Page collections](https://zudo-website-planner.zudolab.dev/docs/reference/page-collections/) group many real pages into one stacked canvas node with a page count ([#31](https://github.com/Takazudo/zudo-website-planner/issues/31)).
+- The planner header shows the zudo-website-planner symbol, and its info button opens an about dialog ([#31](https://github.com/Takazudo/zudo-website-planner/issues/31)).
+- Branches in the sidebar tree can be expanded, collapsed and focused ([#13](https://github.com/Takazudo/zudo-website-planner/pull/13)).
+
+[Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.1.4]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.4
+[0.1.3]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.3
+[0.1.2]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.2
+[0.1.1]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.1
+[0.1.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.0

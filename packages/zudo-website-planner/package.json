@@ -36,7 +36,8 @@
   "files": [
     "dist",
     "styles",
-    "schema"
+    "schema",
+    "CHANGELOG.md"
   ],
   "peerDependencies": {
     "@takazudo/zfb": "10.0.1"
