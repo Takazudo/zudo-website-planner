@@ -2,6 +2,7 @@ import { computed, signal, type ReadonlySignal, type Signal } from "@takazudo/zf
 import { displayLabel, type PlannerCollection, type PlannerNode } from "../../model/index.js";
 import { readStored, writeStored } from "../state/storage.js";
 import type { PlannerStore } from "../state/store.js";
+import { treeState } from "../tree/tree-state.js";
 import type { Camera, LayoutTree, Orientation } from "./layout.js";
 
 export type NodeWidthMode = "fixed" | "max" | "auto";
@@ -188,7 +189,9 @@ export function visibleMap(
 export interface MapState {
   view: ReadonlySignal<MapView>;
   orientation: Signal<Orientation>;
-  /** Map folds for the active project; independent of the tree. */
+  /** Identifies what the map shows: the project and, while narrowed, the branch. */
+  viewKey: ReadonlySignal<string>;
+  /** Map folds of the current view; independent of the tree. The whole map and each narrowed branch keep their own. */
   closed: ReadonlySignal<ReadonlySet<string>>;
   /** Collections whose member pages are spread on the map; separate from the folds, so fold-all never touches it. */
   spread: ReadonlySignal<ReadonlySet<string>>;
@@ -201,11 +204,13 @@ export interface MapState {
   camera: Signal<Camera>;
   /** True until the user pans or zooms; the view then refits after layout and window size changes. */
   autoFit: boolean;
+  /** Set when everything was asked for: automatic refits then show the whole branch, even if it is too tall to read. */
+  showAll: boolean;
   setView(patch: Partial<MapView>): void;
   resetView(): void;
   setClosed(closed: ReadonlySet<string>): void;
-  /** Stores the first-view folds for a project so later reads do not depend on the selection. */
-  ensure(file: string): void;
+  /** Stores the first-view folds of the current view so later reads do not depend on the selection. */
+  ensure(): void;
 }
 
 const states = new WeakMap<PlannerStore, MapState>();
@@ -216,25 +221,24 @@ export function mapState(store: PlannerStore): MapState {
   const view = signal<MapView>(normalizeMapView(readStored(MAP_VIEW_KEY)));
   const narrow = typeof window !== "undefined" && window.innerWidth <= 650;
   const orientation = signal<Orientation>(narrow ? "vertical" : "horizontal");
-  const closedByFile = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
-  const closed = computed(() => {
-    const file = store.activeFile.value;
-    return closedByFile.value.get(file) ?? initialFor(file);
-  });
+  const { root, narrowed } = treeState(store);
+  // From the resolved root: a scope whose page is gone shows, and folds, the whole map.
+  const viewKey = computed(() => store.activeFile.value + "\u0000" + (narrowed.value ? root.value.id : ""));
+  const closedByView = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
+  const closed = computed(() => closedByView.value.get(viewKey.value) ?? initialFor(viewKey.value));
   const spreadByFile = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
   const spread = computed(() => spreadByFile.value.get(store.activeFile.value) ?? NONE);
-  // Fold state is remembered per project while the tab is open.
+  // Fold state is remembered per view while the tab is open.
   const initial = new Map<string, ReadonlySet<string>>();
-  function initialFor(file: string): ReadonlySet<string> {
-    let set = initial.get(file);
+  function initialFor(key: string): ReadonlySet<string> {
+    let set = initial.get(key);
     if (!set) {
-      const record = store.projects.value.find((r) => r.file === file);
-      set = record ? initialClosed(record.current.root, store.selectedId.value) : new Set<string>();
-      initial.set(file, set);
+      set = initialClosed(root.value, store.selectedId.value);
+      initial.set(key, set);
     }
     return set;
   }
-  const visible = computed(() => visibleMap(store.project.value.root, closed.value, spread.value));
+  const visible = computed(() => visibleMap(root.value, closed.value, spread.value));
   const drawn = computed<ReadonlySet<string>>(() => {
     const ids = new Set<string>();
     for (const entry of visible.value.entries) {
@@ -247,6 +251,7 @@ export function mapState(store: PlannerStore): MapState {
   const state: MapState = {
     view,
     orientation,
+    viewKey,
     closed,
     spread,
     visible,
@@ -258,6 +263,7 @@ export function mapState(store: PlannerStore): MapState {
     },
     camera: signal<Camera>({ x: 0, y: 0, scale: 1 }),
     autoFit: true,
+    showAll: false,
     setView(patch) {
       const next = normalizeMapView({ ...view.value, ...patch });
       view.value = next;
@@ -267,20 +273,15 @@ export function mapState(store: PlannerStore): MapState {
       view.value = { ...MAP_VIEW_DEFAULTS };
       writeStored(MAP_VIEW_KEY, undefined);
     },
-    ensure(file) {
-      if (!closedByFile.value.has(file)) {
-        const map = new Map(closedByFile.value);
-        map.set(file, initialFor(file));
-        closedByFile.value = map;
-      }
+    ensure() {
+      const key = viewKey.value;
+      if (!closedByView.value.has(key)) closedByView.value = new Map(closedByView.value).set(key, initialFor(key));
     },
     setClosed(next) {
-      const map = new Map(closedByFile.value);
-      map.set(store.activeFile.value, next);
-      closedByFile.value = map;
+      closedByView.value = new Map(closedByView.value).set(viewKey.value, next);
     },
   };
-  state.ensure(store.activeFile.value);
+  state.ensure();
   states.set(store, state);
   return state;
 }

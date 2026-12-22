@@ -1,4 +1,5 @@
 import type { PlannerStore } from "../state/store.js";
+import { treeState } from "../tree/tree-state.js";
 import { isTyping } from "../ui/keyboard.js";
 import { marksState } from "./marks-state.js";
 
@@ -8,6 +9,7 @@ import { marksState } from "./marks-state.js";
  */
 export function bindMarkKeys(store: PlannerStore): () => void {
   const state = marksState(store);
+  const tree = treeState(store);
   const onEscape = (): boolean => {
     if (store.selection.value.size > 1) state.clearSelection();
     else if (state.boxTool.value) state.boxTool.value = false;
@@ -28,6 +30,8 @@ export function bindMarkKeys(store: PlannerStore): () => void {
       state.boxTool.value = !state.boxTool.value;
       handled = true;
     } else if (/^[1-8]$/.test(key)) {
+      // Narrowing keeps the selection. A key press must not mark pages when none of them is in the shown branch.
+      if (![...store.selection.value].some((id) => tree.contains(id))) return;
       const mark = state.legend.value[Number(key) - 1];
       if (mark) state.toggleMark(mark.id, store.selection.value);
       handled = Boolean(mark);

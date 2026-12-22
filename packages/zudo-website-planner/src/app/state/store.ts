@@ -18,6 +18,7 @@ import {
   type SettingsChangeOptions,
 } from "../../model/index.js";
 import type { BootProject, IconCatalog, PlannerEnvironment } from "../boot.js";
+import { treeState } from "../tree/tree-state.js";
 import { readStored, writeStored } from "./storage.js";
 
 /** One loaded project: the immutable baseline it was loaded with and the working copy. */
@@ -196,8 +197,10 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   const changeCount = computed(() => countChanges(changes.value));
   let persistence: PersistenceAdapter = NULL_PERSISTENCE;
 
-  const choose = (id: string, ids: readonly string[] | null) => {
+  const choose = (id: string, ids: readonly string[] | null, follow = true) => {
     batch(() => {
+      // In the same step as the selection, so the map never shows a new selection in the old branch.
+      if (follow && id !== selectedId.value) treeState(store).follow(id);
       selectedId.value = id;
       many.value = ids && ids.length > 1 ? { file: activeFile.value, primary: id, ids } : null;
     });
@@ -262,7 +265,9 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       const known = [...new Set(ids)].filter((id) => index.value.has(id) || collections.value.has(id));
       if (!known.length) return;
       const kept = primary ?? selectedId.value;
-      choose(known.includes(kept) ? kept : known[0], known);
+      // Taking nodes out of the selection chooses nothing new, so it does not widen a narrowed view.
+      const adds = known.some((id) => !selection.value.has(id));
+      choose(known.includes(kept) ? kept : known[0], known, adds);
     },
     switchProject(file) {
       const next = projects.value.find((p) => p.file === file);
@@ -304,8 +309,12 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       }
     },
     replaceProject(file, next, rev) {
-      updateRecord(file, (r) => ({ ...r, current: next, rev: rev ?? r.rev, imported: next === r.current ? r.imported : Symbol() }));
-      if (file === activeFile.value && !hasSelectable(next.root, selectedId.value)) selectedId.value = next.root.id;
+      batch(() => {
+        updateRecord(file, (r) => ({ ...r, current: next, rev: rev ?? r.rev, imported: next === r.current ? r.imported : Symbol() }));
+        if (file !== activeFile.value || hasSelectable(next.root, selectedId.value)) return;
+        selectedId.value = next.root.id;
+        treeState(store).follow(next.root.id);
+      });
     },
     setDraft(pageId, text) {
       const key = draftKey(activeFile.value, pageId);

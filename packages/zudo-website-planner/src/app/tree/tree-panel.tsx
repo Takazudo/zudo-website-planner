@@ -13,7 +13,6 @@ import { isTyping } from "../ui/keyboard.js";
 import {
   broaderScope,
   highlight,
-  scopeForSelection,
   scopeRoot,
   SEARCH_RENDER_LIMIT,
   searchTree,
@@ -83,7 +82,7 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
   const icon = computed(() => item.value.icon);
   const isScopeRoot = depth === 0;
   const focusLabel = computed(() =>
-    isScopeRoot ? "すでに「" + name.value + "」だけを表示しています" : "サイドバーに「" + name.value + "」だけを表示",
+    isScopeRoot ? "すでに「" + name.value + "」だけを表示しています" : "「" + name.value + "」だけを表示",
   );
   return (
     <div class="zwp-tree__item" style={{ "--zwp-tree-depth": depth }}>
@@ -403,8 +402,7 @@ export function TreePanel(props: { store: PlannerStore }) {
   const listRef: { current: HTMLElement | null } = { current: null };
   const inputRef: { current: HTMLInputElement | null } = { current: null };
 
-  const visibleRoot = computed(() => scopeRoot(store.project.value.root, tree.scope.value));
-  const narrowed = computed(() => visibleRoot.value !== store.project.value.root);
+  const { root: visibleRoot, narrowed } = tree;
   const searching = computed(() => store.query.value.trim() !== "");
   const roots = computed(() => [visibleRoot.value]);
   const branches = computed(() => treeBranchIds(visibleRoot.value));
@@ -448,16 +446,13 @@ export function TreePanel(props: { store: PlannerStore }) {
     focusEntryOf(previous);
   };
 
-  // Reveal the selection: widen the scope to contain it, open its ancestors and scroll its row into view.
+  // Reveal the selection: open its ancestors and scroll its row into view.
   let lastRevealed = "";
   scope.effect(() => {
     const id = store.selectedId.value;
     const entry = store.index.value.get(id) ?? store.collections.value.get(id);
     if (!entry || id === lastRevealed) return;
     lastRevealed = id;
-    const project = store.project.value.root;
-    const wider = scopeForSelection(project, tree.scope.value, id);
-    if (wider !== tree.scope.value) tree.setScope(wider);
     const closed = tree.closed.value;
     const blocked = entry.ancestry.slice(0, -1).filter((a) => closed.has(a));
     if (blocked.length) {

@@ -28,7 +28,7 @@ The 「サイトツリー」 (Site tree) panel lists every page as an indented t
 
 - **Branch rows** end with the number of child pages, a focus button and a box that folds or unfolds the branch.
 - **Fold all.** The button next to the heading switches between 「ツリーを折りたたむ」 (Collapse the tree) and 「ツリーをすべて展開」 (Expand the whole tree).
-- **Show only one branch.** The focus button 「ここだけを表示」 (Show only this) narrows the tree to that branch. A 「ツリーを広げる」 (Broaden the tree) button appears at the top to go back one level. Selecting a page outside the branch, for example on the map, broadens the tree automatically. Search and fold-all then act inside the branch.
+- **Show only one branch.** The focus button 「ここだけを表示」 (Show only this) narrows the tree and the map to that branch. A 「ツリーを広げる」 (Broaden the tree) button appears at the top to go back one level. Selecting a page outside the branch, for example in the page details, broadens both automatically. Search and fold-all then act inside the branch. See [Showing one branch on the map](#sitemap-canvas-showing-one-branch-on-the-map).
 - **Footer.** The total number of pages and levels in the project, for example 「25 ページ · 3 階層」 (25 pages, 3 levels) for the `zzmod` sample.
 - **First view.** A project of up to 100 pages opens with every branch unfolded. A larger project opens at the first level, with the branch that leads to the selected page unfolded, so a site with hundreds of pages starts as a readable outline. The fold state is kept per project while the tab is open.
 
@@ -47,9 +47,19 @@ The floating toolbar at the top of the canvas switches between:
 
 ### Folding branches
 
-A small button on a card's edge folds or unfolds that branch on the map. Folding on the map does not change the tree. The toolbar button 「マップをすべて展開」 (Expand the whole map) / 「マップを折りたたむ」 (Collapse the map) works on all branches; collapsing keeps the root and its direct children visible.
+A small button on a card's edge folds or unfolds that branch on the map. Folding on the map does not change the tree. The toolbar button 「マップをすべて展開」 (Expand the whole map) / 「マップを折りたたむ」 (Collapse the map) works on all branches shown on the map; collapsing keeps the root and its direct children visible.
 
 The map opens a project of up to 12 pages completely. A larger project starts at the first level plus the branches that lead to the selected page; unfold the branches you want to look at. On a site with hundreds of pages, 「マップをすべて展開」 produces a map that only fits the screen at a very small zoom, so unfolding one or two branches is usually more useful.
+
+### Showing one branch on the map
+
+The map always shows the same branch as the site tree. When you press 「ここだけを表示」 (Show only this) in the tree, the map draws only that page and what is below it. A label on the map, for example 「Brand List」だけを表示中 (Showing only "Brand List"), names the branch, also when the tree is hidden. Its × button 「絞り込みを解除」 (Clear the filter) goes back to the whole project.
+
+- This is a temporary view. It changes nothing in the project and ends when you reload the page. Each project keeps its own branch until then.
+- The selected page and its details stay as they are, even when the page is outside the branch.
+- The whole map and each branch keep their own folds, so the map comes back as you left it.
+- Folding, spreading collections and [highlighting marks](./color-marks.mdx) act only inside the branch.
+- In the horizontal layout, a branch too tall to read when it is fitted to the screen opens at 60% with its top page at the left. 「全体を表示」 (Fit to screen) still shows all of it.
 
 ### Spreading collections
 

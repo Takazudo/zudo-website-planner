@@ -15,7 +15,7 @@ The search box at the top of the site tree, 「名前・URLで検索」 (Search 
 - <kbd>↓</kbd> moves focus into the result list.
 - <kbd>Esc</kbd> clears the search.
 
-Search covers the whole project, including branches that are folded in the tree. When the tree is narrowed to one branch with 「ここだけを表示」 (Show only this), the search covers only that branch. If the query also matches pages elsewhere, a line at the top of the results says how many, for example 「このブランチの外に 40 件」 (40 outside this branch), with a 「ツリー全体を検索」 (Search the whole tree) button that removes the narrowing and keeps the query.
+Search covers the whole project, including branches that are folded in the tree. When the tree and the map are narrowed to one branch with 「ここだけを表示」 (Show only this), the search covers only that branch. If the query also matches pages elsewhere, a line at the top of the results says how many, for example 「このブランチの外に 40 件」 (40 outside this branch), with a 「ツリー全体を検索」 (Search the whole tree) button that removes the narrowing and keeps the query.
 
 ## Moving through the tree with the keyboard
 
@@ -56,12 +56,14 @@ In 「編集」 (Edit) mode you can select several pages to [mark them with colo
 | <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + wheel, trackpad pinch | Zoom around the pointer.               |
 | Two-finger pinch on a touch screen             | Zoom around the fingers; moving both fingers pans. |
 | <kbd>+</kbd> (or <kbd>=</kbd>) / <kbd>-</kbd>   | Zoom in / out.                                |
-| <kbd>0</kbd>                                    | Fit the whole map, like 「全体を表示」 (Fit to screen). |
+| <kbd>0</kbd>                                    | Fit everything the map shows, like 「全体を表示」 (Fit to screen). |
 | Arrow keys, with the canvas focused            | Pan.                                           |
 
 The zoom controls at the bottom right are 「縮小」 (Zoom out), the current scale, 「拡大」 (Zoom in) and 「全体を表示」 (Fit to screen). Clicking the scale value, for example 「112%」, resets it to 100% (「100%に戻す」). The map keys do not fire while you are typing in a field or a dialog is open.
 
 The minimap at the bottom left jumps to the point you click.
+
+While the map is [narrowed to one branch](./site-tree-and-canvas.mdx#sitemap-canvas-showing-one-branch-on-the-map), a label above the minimap (below the toolbar on phones) names the branch. Its × button 「絞り込みを解除」 (Clear the filter) shows the whole project again.
 
 ## Page details shortcuts
 
