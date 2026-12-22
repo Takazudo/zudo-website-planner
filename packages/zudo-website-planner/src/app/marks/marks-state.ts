@@ -214,6 +214,7 @@ export function marksState(store: PlannerStore): MarksState {
         }
       }
       map.autoFit = true;
+      map.showAll = true;
       batch(() => {
         map.setClosed(closed);
         map.setSpread(spread);

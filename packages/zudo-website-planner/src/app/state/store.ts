@@ -197,10 +197,10 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   const changeCount = computed(() => countChanges(changes.value));
   let persistence: PersistenceAdapter = NULL_PERSISTENCE;
 
-  const choose = (id: string, ids: readonly string[] | null) => {
+  const choose = (id: string, ids: readonly string[] | null, follow = true) => {
     batch(() => {
       // In the same step as the selection, so the map never shows a new selection in the old branch.
-      if (id !== selectedId.value) treeState(store).follow(id);
+      if (follow && id !== selectedId.value) treeState(store).follow(id);
       selectedId.value = id;
       many.value = ids && ids.length > 1 ? { file: activeFile.value, primary: id, ids } : null;
     });
@@ -265,7 +265,9 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       const known = [...new Set(ids)].filter((id) => index.value.has(id) || collections.value.has(id));
       if (!known.length) return;
       const kept = primary ?? selectedId.value;
-      choose(known.includes(kept) ? kept : known[0], known);
+      // Taking nodes out of the selection chooses nothing new, so it does not widen a narrowed view.
+      const adds = known.some((id) => !selection.value.has(id));
+      choose(known.includes(kept) ? kept : known[0], known, adds);
     },
     switchProject(file) {
       const next = projects.value.find((p) => p.file === file);

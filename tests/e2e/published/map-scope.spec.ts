@@ -150,6 +150,20 @@ test("highlighting and the bulk bar tell what is outside the branch", async ({ p
   await expect(page.locator(".zwp-map .zwp-node--chosen")).toHaveCount(1);
 });
 
+test("a mark key does nothing while the selected page is outside the branch", async ({ page }) => {
+  await openPlanner(page);
+  await setMode(page, "edit");
+  await addExampleMarks(page);
+  const before = await readProjectJson(page);
+  await focusButton(page, "guides").click();
+  await page.locator(".zwp-map__surface").focus();
+  await page.keyboard.press("1");
+  expect(await readProjectJson(page)).toEqual(before);
+  await mapNode(page, "leqa-guide-ep1").locator(".zwp-node__card").click();
+  await page.keyboard.press("1");
+  await expect(mapNode(page, "leqa-guide-ep1")).toHaveClass(/zwp-node--marked/);
+});
+
 test("the branch is kept per project", async ({ page }) => {
   await openPlanner(page);
   await focusButton(page, "guides").click();

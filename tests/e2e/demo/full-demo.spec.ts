@@ -54,6 +54,11 @@ test("the map shows only the brand list, and a 140-page branch opens at a readab
   expect(card.width).toBeGreaterThan(100);
   await page.getByRole("button", { name: "全体を表示" }).click();
   await expect.poll(async () => (await mapNode(page, "products").boundingBox())!.width).toBeLessThan(40);
+  // Everything stays in view when the map is resized.
+  await page.getByRole("button", { name: "サイトツリーの表示切替" }).click();
+  await expect.poll(async () => (await page.locator(".zwp-map").boundingBox())!.x).toBe(0);
+  expect((await mapNode(page, "products").boundingBox())!.width).toBeLessThan(40);
+  await page.getByRole("button", { name: "サイトツリーの表示切替" }).click();
 
   await project(page).selectOption("planner/sitemap-en.json");
   await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(12);

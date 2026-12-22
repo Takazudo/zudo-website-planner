@@ -204,6 +204,8 @@ export interface MapState {
   camera: Signal<Camera>;
   /** True until the user pans or zooms; the view then refits after layout and window size changes. */
   autoFit: boolean;
+  /** Set when everything was asked for: automatic refits then show the whole branch, even if it is too tall to read. */
+  showAll: boolean;
   setView(patch: Partial<MapView>): void;
   resetView(): void;
   setClosed(closed: ReadonlySet<string>): void;
@@ -261,6 +263,7 @@ export function mapState(store: PlannerStore): MapState {
     },
     camera: signal<Camera>({ x: 0, y: 0, scale: 1 }),
     autoFit: true,
+    showAll: false,
     setView(patch) {
       const next = normalizeMapView({ ...view.value, ...patch });
       view.value = next;

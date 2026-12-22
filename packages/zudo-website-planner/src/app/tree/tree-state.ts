@@ -168,6 +168,8 @@ export interface TreeState {
   follow(id: string): void;
   /** The page the sidebar and the map show as their root. */
   root: ReadonlySignal<PlannerNode>;
+  /** True when the page or collection is in the shown branch, folded away or not. */
+  contains(id: string): boolean;
   /** True while only one branch is shown. */
   narrowed: ReadonlySignal<boolean>;
 }
@@ -219,6 +221,7 @@ export function treeState(store: PlannerStore): TreeState {
       if (wider !== scope.value) state.setScope(wider);
     },
     root,
+    contains: (id) => nodeTrail(root.value, id) !== null,
     narrowed: computed(() => root.value !== store.project.value.root),
   };
   states.set(store, state);

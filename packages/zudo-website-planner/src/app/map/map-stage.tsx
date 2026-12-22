@@ -460,7 +460,7 @@ export function MapStage(props: { store: PlannerStore }) {
   };
   /** The automatic view of the current layout. */
   const settle = (geometry: MapGeometry, view: Viewport, narrowScreen: boolean) =>
-    writeCamera(autoCamera(geometry, view, selectedNow, { narrowScreen, readable: scopeRow }));
+    writeCamera(autoCamera(geometry, view, selectedNow, { narrowScreen, readable: scopeRow && !map.showAll }));
   const setCamera = (next: Camera, byUser = true) => {
     if (byUser) map.autoFit = false;
     writeCamera(next);
@@ -469,6 +469,7 @@ export function MapStage(props: { store: PlannerStore }) {
   const fit = () => {
     if (!current) return;
     map.autoFit = true;
+    map.showAll = true;
     writeCamera(fitCamera(current.box, viewport()));
   };
   const reveal = (id: string) => {
@@ -640,6 +641,7 @@ export function MapStage(props: { store: PlannerStore }) {
     const next = computeLayout(tree, sizes, { orientation, narrow: isNarrow, wide: map.spread.value });
     const previous = current;
     const reset = viewKey !== lastView || orientation !== lastOrientation;
+    if (reset) map.showAll = false;
     lastView = viewKey;
     lastOrientation = orientation;
     current = next;

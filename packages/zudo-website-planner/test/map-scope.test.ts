@@ -111,6 +111,16 @@ describe("a narrowed map", () => {
     expect(tree.scope.value).toBeNull();
   });
 
+  it("stays narrowed when a page is taken out of the selection", () => {
+    const { store, tree, marks } = setup();
+    store.selectMany(["s3", "s1-a"]);
+    store.selectMany(["s3", "s1-a"], "s1-a");
+    tree.setScope("s1");
+    marks.pick("s1-a", { shiftKey: true, metaKey: false, ctrlKey: false });
+    expect([...store.selection.value]).toEqual(["s3"]);
+    expect(tree.scope.value).toBe("s1");
+  });
+
   it("stays narrowed when the same page is selected again", () => {
     const { store, tree } = setup();
     tree.setScope("s1");
