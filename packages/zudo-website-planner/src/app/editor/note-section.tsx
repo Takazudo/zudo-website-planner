@@ -4,6 +4,7 @@ import { draftKey, type CommitResult, type PlannerStore, type SaveState } from "
 import { Glyph } from "../ui/glyph.js";
 import { editorPreferences } from "./preferences.js";
 import { createMarkdownEditor, type MarkdownEditor } from "./zudo-editor.js";
+import { SHORTCUTS } from "../ui/shortcuts.js";
 
 /** The Markdown note a section shows and edits: a page's or the project's. */
 export interface NoteTarget {
@@ -372,7 +373,13 @@ function NoteEditor(props: { store: PlannerStore; target: NoteTarget; area: Note
         <button type="button" class="zwp-note__cancel" on:click={cancelWithConfirm}>
           キャンセル
         </button>
-        <button type="button" class="zwp-note__done" title="完了 (Ctrl/⌘+Enter)" on:click={finish}>
+        <button
+          type="button"
+          class="zwp-note__done"
+          data-zwp-tip="確定して編集を終える"
+          data-zwp-tip-keys={SHORTCUTS.finishNote}
+          on:click={finish}
+        >
           完了
         </button>
       </div>

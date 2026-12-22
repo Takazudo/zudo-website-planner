@@ -6,6 +6,7 @@ sidebar_position: 1
 
 [v0.1.6](./v0.1.6.mdx) 以降の変更:
 
+- ボタン、サイトツリーの行、マップのカードの説明を、プランナー独自のツールチップで表示するようにしました。キーボードでも表示でき、ショートカットもわかります。ブラウザー標準のツールチップは使わなくなりました（[#73](https://github.com/Takazudo/zudo-website-planner/pull/73)、[ボタンの説明](../guides/search-navigation-map-controls.mdx#ボタンの説明)）。
 - ダイアログ、ポップオーバー、ツールバー、入力欄の角を直角にしました。押せるものだけが丸いままです。コントリビューター向けに、デザインの決まりを文書にし、`npm run lint:css` で検査するようにしました（[#72](https://github.com/Takazudo/zudo-website-planner/pull/72)、[デザインの決まり](../development/architecture.mdx#デザインの決まり)）。
 - **独自のページを作っている場合の変更:** zudo-wind の角の丸み `lg` と、CSS プロパティ `--zwp-radius-lg`、`--zwp-float-radius` をなくし、`round` を加えました。`rounded-lg` の代わりに `rounded-md` を使ってください（[#72](https://github.com/Takazudo/zudo-website-planner/pull/72)）。
 - コントリビューター向け: エンドツーエンドテストは `console.error` でも失敗し、どの Playwright プロジェクトも実行しない spec があると `npm test` が失敗するようになりました。テストの書き方の決まりも文書にしました（[#71](https://github.com/Takazudo/zudo-website-planner/pull/71)、[変更に必要なテスト](../development/testing.mdx#変更に必要なテスト)）。

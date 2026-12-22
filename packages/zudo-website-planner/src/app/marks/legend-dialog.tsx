@@ -68,7 +68,7 @@ function LegendList(props: { store: PlannerStore; close: () => void }) {
                   style={computed(() => markColorStyle(mark.value.color))}
                   aria-pressed={computed(() => (on.value ? "true" : "false"))}
                   aria-label={computed(() => mark.value.label + "、" + count.value + " ページ")}
-                  title="クリックでこのマークを強調"
+                  data-zwp-tip={computed(() => (on.value ? "強調を解除" : "このマークのページを強調"))}
                   on:click={() => state.toggleHighlight(mark.value.id)}
                 >
                   <i class="zwp-mark-swatch" aria-hidden="true" />
@@ -80,7 +80,7 @@ function LegendList(props: { store: PlannerStore; close: () => void }) {
                   class="zwp-icon-button zwp-legend__eye"
                   aria-pressed={computed(() => (onMap.value ? "true" : "false"))}
                   aria-label={computed(() => "「" + mark.value.label + "」の色をマップに表示")}
-                  title={computed(() => (onMap.value ? "マップの色を非表示にする" : "マップに色を表示する"))}
+                  data-zwp-tip={computed(() => (onMap.value ? "マップの色を非表示にする" : "マップに色を表示する"))}
                   on:click={() => state.toggleOnMap(mark.value.id)}
                 >
                   <span hidden={offMap}>
@@ -247,7 +247,7 @@ function LegendEditor(props: { store: PlannerStore; close: () => void; add: bool
                     class="zwp-legend__color"
                     aria-expanded={computed(() => (colorOpen.value ? "true" : "false"))}
                     aria-label={computed(() => "色を選ぶ（" + MARK_COLOR_LABELS[row.color.value] + "）")}
-                    title="色を選ぶ"
+                    data-zwp-tip="色を選ぶ"
                     on:click={() => {
                       deleting.value = "";
                       coloring.value = colorOpen.value ? "" : id;
@@ -271,7 +271,7 @@ function LegendEditor(props: { store: PlannerStore; close: () => void; add: bool
                     class="zwp-icon-button"
                     data-move="up"
                     aria-label="上へ"
-                    title="上へ"
+                    data-zwp-tip="上へ"
                     disabled={computed(() => index.value === 0)}
                     on:click={() => move(id, -1)}
                   >
@@ -282,7 +282,7 @@ function LegendEditor(props: { store: PlannerStore; close: () => void; add: bool
                     class="zwp-icon-button"
                     data-move="down"
                     aria-label="下へ"
-                    title="下へ"
+                    data-zwp-tip="下へ"
                     disabled={computed(() => index.value === rows.value.length - 1)}
                     on:click={() => move(id, 1)}
                   >
@@ -292,7 +292,7 @@ function LegendEditor(props: { store: PlannerStore; close: () => void; add: bool
                     type="button"
                     class="zwp-icon-button"
                     aria-label="マークを削除"
-                    title="マークを削除"
+                    data-zwp-tip="マークを削除"
                     on:click={() => {
                       coloring.value = "";
                       if (count) deleting.value = id;
@@ -314,7 +314,7 @@ function LegendEditor(props: { store: PlannerStore; close: () => void; add: bool
                             data-color={color}
                             aria-pressed={computed(() => (row.color.value === color ? "true" : "false"))}
                             aria-label={name}
-                            title={computed(() =>
+                            data-zwp-tip={computed(() =>
                               holder.value ? name + "（「" + (holder.value.label.value || "名前なし") + "」と入れ替え）" : name,
                             )}
                             on:click={() => recolor(row, color)}

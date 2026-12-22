@@ -22,7 +22,7 @@ export function MarkDots(props: { marks: ReadonlySignal<readonly MarkDefinition[
   const none = computed(() => marks.value.length === 0);
   const names = computed(() => marks.value.map((mark) => mark.label).join("、"));
   return (
-    <span class={"zwp-mark-dots" + (props.class ? " " + props.class : "")} title={names} hidden={none} aria-hidden="true">
+    <span class={"zwp-mark-dots" + (props.class ? " " + props.class : "")} data-zwp-tip={names} hidden={none} aria-hidden="true">
       <For each={marks} by={markKey}>
         {(mark) => <i style={markColorStyle(mark.value.color)} />}
       </For>
@@ -107,7 +107,8 @@ export function MarkChips(props: { store: PlannerStore; ids: ReadonlySignal<Iter
             style={markColorStyle(mark.color)}
             aria-checked={presence}
             aria-label={mark.label}
-            title={mark.label + "（キー " + number + "）"}
+            data-zwp-tip={computed(() => mark.label + (presence.value === "true" ? "を外す" : "を付ける"))}
+            data-zwp-tip-keys={String(number)}
             on:click={() => state.toggleMark(mark.id, ids.value)}
           >
             <MarkSwatch color={mark.color}>
@@ -146,7 +147,7 @@ export function MarkBlock(props: { store: PlannerStore; ids: ReadonlySignal<Iter
           type="button"
           class="zwp-icon-button"
           aria-label="凡例を編集"
-          title="凡例を編集"
+          data-zwp-tip="凡例を編集"
           aria-haspopup="dialog"
           hidden={noPen}
           on:click={() => state.openLegend("edit")}

@@ -137,7 +137,7 @@ function ManagerContent(props: { store: PlannerStore; close: () => void }) {
                   type="button"
                   class="zwp-icon-button zwp-fields__remove"
                   aria-label="定義を削除"
-                  title="定義を削除"
+                  data-zwp-tip="定義を削除"
                   on:click={() => {
                     rows.value = rows.value.filter((r) => r.id !== n);
                   }}

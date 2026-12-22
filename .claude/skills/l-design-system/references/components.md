@@ -30,6 +30,27 @@ Use `ModalDialog` from `src/app/ui/modal-dialog.tsx`. It renders this frame, mov
 
 Buttons get their height, corner, hover and focus ring from the base layer. Do not restyle those.
 
+## Tooltip
+
+One element for the whole app, `src/app/ui/tooltip.tsx`. A control opts in with attributes:
+
+```tsx
+<button
+  type="button"
+  class="zwp-icon-button"
+  aria-label="全体を表示"
+  data-zwp-tip="全体を表示"
+  data-zwp-tip-keys={SHORTCUTS.fitMap}
+>
+```
+
+- `data-zwp-tip` says what pressing does now. It may be a computed value, and an open tip follows it.
+- `data-zwp-tip-keys` is the shortcut, from `ui/shortcuts.ts`. Do not write it into the text.
+- `data-zwp-tip-slow` is for rows and cards whose tip is the name of a page.
+- The tip is not a name. A control without visible text, at any window width, needs an `aria-label` too.
+- Leave the tip out when it would only repeat a visible label.
+- `title` on an element fails a unit test. The `title` of `ModalDialog` is a heading and fine.
+
 ## Segmented control
 
 Two to three exclusive choices: `.zwp-segmented` with `aria-pressed` buttons, or a `radiogroup` as in the theme dialog. The track is `--zwp-color-soft`, and the current choice is the surface color with `--zwp-shadow-pressed`. For four or more choices use a select.

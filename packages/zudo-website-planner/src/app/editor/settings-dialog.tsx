@@ -4,6 +4,7 @@ import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { editorPreferences, resolvePreferences, storageWritable } from "./preferences.js";
 import { createMarkdownEditor, type MarkdownEditor } from "./zudo-editor.js";
+import { SHORTCUTS } from "../ui/shortcuts.js";
 
 const SAMPLE_TEXT =
   "## 商品一覧\n\n**モジュラーシンセ** と周辺機器を紹介するページです。\n\n- ブランドとキーワードで商品を探せるようにする\n- 商品詳細へのリンクを確認する";
@@ -168,7 +169,7 @@ export function SettingsButton(props: { store: PlannerStore }) {
         type="button"
         class="zwp-icon-button"
         aria-label="ユーザー設定"
-        title="ユーザー設定"
+        data-zwp-tip="ユーザー設定"
         aria-haspopup="dialog"
         ref={button}
         on:click={open}
@@ -187,7 +188,14 @@ export function SettingsButton(props: { store: PlannerStore }) {
         <div class="zwp-dialog__body">
           <div class="zwp-dialog__head">
             <h2 id="zwp-prefs-title">ユーザー設定</h2>
-            <button type="button" class="zwp-icon-button" aria-label="閉じる" title="閉じる" on:click={close}>
+            <button
+              type="button"
+              class="zwp-icon-button"
+              aria-label="閉じる"
+              data-zwp-tip="閉じる"
+              data-zwp-tip-keys={SHORTCUTS.close}
+              on:click={close}
+            >
               <Glyph store={store} name="close" />
             </button>
           </div>

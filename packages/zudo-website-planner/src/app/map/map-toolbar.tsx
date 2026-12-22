@@ -6,6 +6,7 @@ import { ExtraGlyph } from "./map-glyphs.js";
 import { MarkDots } from "../marks/mark-parts.js";
 import { marksState } from "../marks/marks-state.js";
 import { NODE_WIDTH_MAX, NODE_WIDTH_MIN, NODE_WIDTH_STEP, type MapState, type NodeWidthMode } from "./map-state.js";
+import { SHORTCUTS } from "../ui/shortcuts.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
 
@@ -170,7 +171,7 @@ function LegendButton(props: { store: PlannerStore }) {
         )}
         aria-haspopup="dialog"
         aria-label={computed(() => (on.value ? "凡例（強調中: " + shown.value.map((mark) => mark.label).join("、") + "）" : "凡例"))}
-        title={computed(() => (on.value ? "強調中のマーク。クリックで凡例を開く" : "凡例"))}
+        data-zwp-tip={computed(() => (on.value ? "強調中のマーク。凡例を開く" : "マークの色と意味を見る"))}
         on:click={() => state.openLegend()}
       >
         <MarkDots marks={shown} />
@@ -183,7 +184,8 @@ function LegendButton(props: { store: PlannerStore }) {
         type="button"
         class="zwp-icon-button zwp-map__unhighlight"
         aria-label="強調を解除"
-        title="強調を解除（Esc）"
+        data-zwp-tip="強調を解除"
+        data-zwp-tip-keys={SHORTCUTS.clear}
         hidden={off}
         on:click={() => {
           state.clearHighlight();
@@ -252,7 +254,9 @@ export function MapToolbar(props: {
           type="button"
           class="zwp-map__box-tool"
           aria-label="範囲選択"
-          title="範囲選択（V）。Shift+ドラッグでも選べます"
+          data-zwp-tip="ドラッグでページをまとめて選択。Shift+ドラッグでも選べます"
+          data-zwp-tip-keys={SHORTCUTS.boxSelect}
+          aria-keyshortcuts={SHORTCUTS.boxSelect}
           aria-pressed={boxOn}
           hidden={readOnly}
           on:click={props.onToggleBox}
@@ -264,7 +268,8 @@ export function MapToolbar(props: {
         <button
           type="button"
           class="zwp-map__layout"
-          title="横型レイアウト"
+          aria-label="横型レイアウト"
+          data-zwp-tip="横型レイアウトに切り替え"
           aria-pressed={horizontal}
           on:click={() => {
             map.orientation.value = "horizontal";
@@ -276,7 +281,8 @@ export function MapToolbar(props: {
         <button
           type="button"
           class="zwp-map__layout"
-          title="縦型レイアウト"
+          aria-label="縦型レイアウト"
+          data-zwp-tip="縦型レイアウトに切り替え"
           aria-pressed={vertical}
           on:click={() => {
             map.orientation.value = "vertical";
@@ -291,7 +297,7 @@ export function MapToolbar(props: {
           ref={prefsRef}
           class="zwp-map__prefs"
           aria-label="表示設定"
-          title="表示設定"
+          data-zwp-tip="ノードの幅や名前の表示を変える"
           aria-expanded={expanded}
           aria-controls="zwp-map-settings"
           on:click={() => {
@@ -307,7 +313,7 @@ export function MapToolbar(props: {
         <button
           type="button"
           class="zwp-icon-button zwp-map__expand"
-          title={expandTitle}
+          data-zwp-tip={expandTitle}
           aria-label={expandTitle}
           disabled={props.noBranches}
           on:click={() => props.onFoldAll(props.anyClosed.value)}
@@ -322,7 +328,7 @@ export function MapToolbar(props: {
         <button
           type="button"
           class="zwp-icon-button zwp-map__spread-all"
-          title={spreadTitle}
+          data-zwp-tip={spreadTitle}
           aria-label={spreadTitle}
           hidden={props.noCollections}
           on:click={() => props.onSpreadAll(props.anyGathered.value)}

@@ -18,9 +18,10 @@ The planner is a quiet working tool: square surfaces, thin lines, one accent col
 3. Components use semantic tokens (`--zwp-color-*`), never `--zwp-palette-*`. The dark theme overrides semantic tokens only; a component has no dark rule of its own.
 4. The app has 7 layers and 12 local ones, each with a name. A new raw number is never the fix. → [layering.md](references/layering.md)
 5. Every modal dialog is `.zwp-dialog`. No second frame, backdrop or heading style. → [components.md](references/components.md)
-6. One primary button per surface, at most. Accent color marks the selected thing or that button, nothing else.
-7. A shadow belongs to something that floats over other content: dialog, popover, toolbar on the map, toast. Panels, list rows, cards in a form and inputs have none.
-8. On touch, text fields keep `--zwp-text-xl` (16px). iOS zooms the page when a smaller field gets the focus.
+6. A control explains itself with `data-zwp-tip`, never `title`. → [components.md](references/components.md)
+7. One primary button per surface, at most. Accent color marks the selected thing or that button, nothing else.
+8. A shadow belongs to something that floats over other content: dialog, popover, toolbar on the map, toast. Panels, list rows, cards in a form and inputs have none.
+9. On touch, text fields keep `--zwp-text-xl` (16px). iOS zooms the page when a smaller field gets the focus.
 
 ## Workflow
 

@@ -8,6 +8,7 @@ import { treeState } from "../tree/tree-state.js";
 import { Glyph } from "../ui/glyph.js";
 import { MarkChips } from "./mark-parts.js";
 import { marksState } from "./marks-state.js";
+import { SHORTCUTS } from "../ui/shortcuts.js";
 
 /** Marks for the current selection, over the map. Edit mode only. */
 export function BulkBar(props: { store: PlannerStore }) {
@@ -38,7 +39,7 @@ export function BulkBar(props: { store: PlannerStore }) {
             type="button"
             class={computed(() => "zwp-bulk__add" + (noLegend.value ? "" : " zwp-icon-button"))}
             aria-label="マークを追加"
-            title="マークを追加"
+            data-zwp-tip="マークを追加"
             aria-haspopup="dialog"
             disabled={full}
             on:click={() => state.openLegend("add")}
@@ -51,7 +52,7 @@ export function BulkBar(props: { store: PlannerStore }) {
             type="button"
             class="zwp-icon-button zwp-bulk__below"
             aria-label="下層のページも選択"
-            title="下層のページも選択"
+            data-zwp-tip="下層のページも選択"
             disabled={nothingBelow}
             on:click={() => store.selectMany([...store.selection.value, ...state.below.value])}
           >
@@ -61,7 +62,8 @@ export function BulkBar(props: { store: PlannerStore }) {
             type="button"
             class="zwp-icon-button zwp-bulk__clear"
             aria-label="選択を解除"
-            title="選択を解除（Esc）"
+            data-zwp-tip="選択を解除"
+            data-zwp-tip-keys={SHORTCUTS.clear}
             hidden={single}
             on:click={() => state.clearSelection()}
           >

@@ -31,7 +31,7 @@ export function ProjectNoteButton(props: { store: PlannerStore; class: string })
     <button
       type="button"
       class={computed(() => "zwp-icon-button zwp-note-button " + props.class + (filled.value ? " zwp-note-button--filled" : ""))}
-      title={LABEL}
+      data-zwp-tip={LABEL}
       aria-label={computed(() => LABEL + (filled.value ? "（記入あり）" : ""))}
       aria-haspopup="dialog"
       on:click={() => openDialog(detailsState(store).projectNote)}

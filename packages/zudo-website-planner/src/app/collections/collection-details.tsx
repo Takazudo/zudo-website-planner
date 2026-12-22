@@ -212,7 +212,8 @@ export function CollectionBody(props: { store: PlannerStore; collectionId: strin
                       type="button"
                       class="zwp-collection__member"
                       data-member-id={page.value.id}
-                      title={tip}
+                      data-zwp-tip={tip}
+                      data-zwp-tip-slow
                       on:click={() => {
                         state.openedFrom.value = page.value.id;
                         store.select(page.value.id);

@@ -44,6 +44,7 @@ import {
 } from "./map-state.js";
 import { CollectionStackGlyph, formatCount } from "../collections/collection-glyph.js";
 import { treeState } from "../tree/tree-state.js";
+import { SHORTCUTS } from "../ui/shortcuts.js";
 
 const NARROW_SCREEN = 650;
 const COMPACT_SCREEN = "(max-width: 960px)";
@@ -140,7 +141,8 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
       <button
         type="button"
         class="zwp-node__card"
-        title={title}
+        data-zwp-tip={title}
+        data-zwp-tip-slow
         aria-label={accessibleName}
         aria-pressed={pressed}
         on:click={(event) => ctx.pick(id, event)}
@@ -177,7 +179,8 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
                     )}
                     style={computed(() => markCardStyle(colored.value))}
                     data-member-id={memberId}
-                    title={computed(() => page.value.title + "  " + page.value.path + names.value)}
+                    data-zwp-tip-slow
+                    data-zwp-tip={computed(() => page.value.title + "  " + page.value.path + names.value)}
                     aria-pressed={computed(() => (active.value ? "true" : "false"))}
                     on:click={(event) => ctx.pick(memberId, event)}
                   >
@@ -210,7 +213,7 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
             class="zwp-node__toggle zwp-node__toggle--spread"
             aria-expanded={expanded}
             aria-label={toggleLabel}
-            title={toggleLabel}
+            data-zwp-tip={toggleLabel}
             on:click={() => ctx.spread(id)}
           >
             <span class="zwp-node__toggle-icon" hidden={open}>
@@ -275,7 +278,8 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
       <button
         type="button"
         class="zwp-node__card"
-        title={title}
+        data-zwp-tip={title}
+        data-zwp-tip-slow
         aria-label={accessibleName}
         aria-pressed={pressed}
         on:click={(event) => ctx.pick(id, event)}
@@ -300,7 +304,7 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
             class="zwp-node__toggle"
             aria-expanded={expanded}
             aria-label={toggleLabel}
-            title={toggleLabel}
+            data-zwp-tip={toggleLabel}
             on:click={() => ctx.fold(id)}
           >
             <span class="zwp-node__toggle-icon" hidden={collapsed}>
@@ -349,7 +353,7 @@ function Minimap(props: {
   return (
     <div
       class="zwp-map__float zwp-minimap"
-      title="クリックして移動"
+      data-zwp-tip="クリックした場所へ移動"
       on:pointerdown={(event) => {
         if (event.button !== 0) return;
         dragging = true;
@@ -398,7 +402,7 @@ function Minimap(props: {
             );
           }}
         </For>
-        <rect class="zwp-minimap__view" x={vx} y={vy} width={vw} height={vh} rx="16" />
+        <rect class="zwp-minimap__view" x={vx} y={vy} width={vw} height={vh} />
       </svg>
     </div>
   );
@@ -1166,13 +1170,21 @@ export function MapStage(props: { store: PlannerStore }) {
       <MapScope store={store} onClear={() => surfaceRef.current?.focus({ preventScroll: true })} />
       <Minimap ctx={ctx} camera={camera} stage={stage} onJump={(point) => setCamera(centerOn(cam, point, viewport()))} />
       <div class="zwp-map__float zwp-zoom" role="group" aria-label="拡大縮小">
-        <button type="button" class="zwp-icon-button" title="縮小" aria-label="縮小" on:click={() => zoomBy(1 / 1.2)}>
+        <button
+          type="button"
+          class="zwp-icon-button"
+          data-zwp-tip="縮小"
+          data-zwp-tip-keys={SHORTCUTS.zoomOut}
+          aria-keyshortcuts={SHORTCUTS.zoomOut}
+          aria-label="縮小"
+          on:click={() => zoomBy(1 / 1.2)}
+        >
           <Glyph store={store} name="minus" class="zwp-zoom__step" />
         </button>
         <button
           type="button"
           class="zwp-zoom__scale"
-          title="100%に戻す"
+          data-zwp-tip="100%に戻す"
           on:click={() => {
             const v = viewport();
             setCamera(zoomCamera(cam, 1, v.cx, v.cy));
@@ -1180,11 +1192,27 @@ export function MapStage(props: { store: PlannerStore }) {
         >
           {scaleText}
         </button>
-        <button type="button" class="zwp-icon-button" title="拡大" aria-label="拡大" on:click={() => zoomBy(1.2)}>
+        <button
+          type="button"
+          class="zwp-icon-button"
+          data-zwp-tip="拡大"
+          data-zwp-tip-keys={SHORTCUTS.zoomIn}
+          aria-keyshortcuts="Plus"
+          aria-label="拡大"
+          on:click={() => zoomBy(1.2)}
+        >
           <Glyph store={store} name="plus" class="zwp-zoom__step" />
         </button>
         <i class="zwp-sep" />
-        <button type="button" class="zwp-icon-button" title="全体を表示" aria-label="全体を表示" on:click={fit}>
+        <button
+          type="button"
+          class="zwp-icon-button"
+          data-zwp-tip="全体を表示"
+          data-zwp-tip-keys={SHORTCUTS.fitMap}
+          aria-keyshortcuts={SHORTCUTS.fitMap}
+          aria-label="全体を表示"
+          on:click={fit}
+        >
           <Glyph store={store} name="fullscreen" />
         </button>
       </div>
