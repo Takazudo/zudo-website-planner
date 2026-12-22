@@ -20,7 +20,7 @@ npm run demo:snapshot         # inventory.json から 2 つのプロジェクト
 npm run demo:snapshot:check   # 生成結果がコミット済みのファイルと一致するか確認
 ```
 
-- 巡回 (`scripts/demo-snapshot/crawl.mjs`) は sitemap.xml、人向けのサイトマップ、sitemap.xml から意図的に外されている公開ページ (検索、サイトマップ、お問い合わせ完了、ちいさなお知らせ) を起点に内部リンクをたどります。保存するのはパス、ステータス、タイトル、見出し、meta description、パンくず、canonical、hreflang だけです。本文や画像は保存しません。
+- 巡回 (`scripts/demo-snapshot/crawl.mjs`) は sitemap.xml、人向けのサイトマップ、sitemap.xml から意図的に外されている公開ページ (検索、サイトマップ、お問い合わせ完了、ちいさなお知らせ) を起点に内部リンクをたどります。保存するのはパス、ステータス、タイトル、見出し、meta description、パンくず、canonical、hreflang、YouTube 動画の埋め込みの有無だけです。本文や画像は保存しません。
 - 除外するパス (`/api/`、`/member/`、`/dev/`、別サイトをプロキシする `/pj/`、テスト用ページなど) は `scripts/demo-snapshot/policy.mjs` にあり、リクエスト自体を送りません。
 - 生成 (`scripts/demo-snapshot/generate.mjs`) は決定的です。同じ inventory と既存ファイルからは常に同じ出力になります。
 - 既存ページは同じパスにある限り id、ノート (body)、ステータスや担当者などの編集用プロパティを引き継ぎます。生成側が持つのはタイトル、ラベル、アイコン、ページ種別、参照元などのプロパティです。
@@ -40,3 +40,18 @@ npm run demo:snapshot:check   # 生成結果がコミット済みのファイル
 - 単一の親で表せない関係は、パンくずの親 (`breadcrumbUrl`)、他言語版 (`alternateUrl`)、正規 URL (`canonicalUrl`)、sitemap.xml 掲載の有無 (`inSitemapXml`) で残します。
 
 アイコンは zudo-icons の rounded ファミリーから、ページの目的に合わせて選びます。
+
+## マーク (凡例)
+
+凡例と各ページのマークは `scripts/demo-snapshot/rules.mjs` の `MARKS` と `marksFor` が inventory から決めます。ページ数は coverage.md にあります。生成のたびに上書きされるので、デモの JSON を直接編集せず、このルールを変更してください。
+
+| 色  | マーク           | 付ける条件                                                               |
+| --- | ---------------- | ------------------------------------------------------------------------ |
+| 赤  | 説明文なし       | meta description がない                                                  |
+| 黄  | 英語版なし       | hreflang の指す英語ページがない (英語版プロジェクトでは日本語版の有無)   |
+| 緑  | 独自レイアウト   | トップ、zudo-case、zudo-rail、ツールなど、共通テンプレートを使わない     |
+| 青  | ツール・フォーム | 検索、ケースビルダー、お問い合わせなど、入力や操作が目的                 |
+| 紫  | YouTube動画あり  | YouTube 動画を埋め込んでいる (リンクだけのページは含めない)              |
+| 灰  | 自動生成の一覧   | 商品、ブランド、シリーズ、カテゴリ、タグなど、データから作られる一覧     |
+
+暖色は不足、寒色はページにあるもの、灰色は個別に作らないページという使い分けです。どのページにも使われないマークは凡例に載せません。別 URL のページは正規ページと重複するため、マークを付けません。

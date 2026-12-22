@@ -1,5 +1,5 @@
 import { expect, mapNode, nodeBoxes, openPlanner, setMode, test, treeEntry } from "../support/fixtures.js";
-import { boxTool, bulkBar } from "../support/marks.js";
+import { boxTool, bulkBar, legendButton, legendDialog } from "../support/marks.js";
 
 // The full public demo: ~800 production pages over three projects (apps/demo).
 test.use({ initialSelection: null });
@@ -56,6 +56,20 @@ test("expands a 140-page branch on the map without overlapping cards", async ({ 
       const overlap = a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
       expect(overlap, `${a.id} / ${b.id}`).toBe(false);
     }
+});
+
+test("opens with a legend and highlights the pages without an English version", async ({ page }) => {
+  await openPlanner(page);
+  await expect(mapNode(page, "home")).toHaveClass(/zwp-node--marked/);
+  await legendButton(page).click();
+  await expect(legendDialog(page).locator(".zwp-legend__row")).toHaveCount(6);
+  await legendDialog(page).locator(".zwp-legend__row").filter({ hasText: "英語版なし" }).click();
+  await legendDialog(page).getByRole("button", { name: "開いて表示" }).click();
+  await expect(legendButton(page)).toContainText("強調中");
+  await expect(mapNode(page, "meta")).toBeVisible();
+  await project(page).selectOption("planner/sitemap-en.json");
+  await legendButton(page).click();
+  await expect(legendDialog(page).locator(".zwp-legend__row")).toHaveCount(5);
 });
 
 test("switches to the independently derived English site", async ({ page }) => {

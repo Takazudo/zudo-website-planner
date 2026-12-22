@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { ID_PATTERN, MAX_DEPTH, MAX_PAGES, validateProject } from "@takazudo/zudo-website-planner/model";
 import { subjects } from "@takazudo/zudo-icons/metadata";
 import { EMPTY_ROUTE_TEMPLATES, EXCLUDED_PREFIXES, ZZMOD_REVISION, excludedReason } from "./policy.mjs";
-import { iconFor, kindOf, PAGE_TYPES, ROOT_ORDER } from "./rules.mjs";
+import { iconFor, kindOf, MARKS, marksFor, PAGE_TYPES, ROOT_ORDER } from "./rules.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const check = process.argv.includes("--check");
@@ -303,7 +303,8 @@ function buildProject(locale) {
     if (crumbRel && crumbRel !== parentRel && full(crumbRel) !== brand?.path && has(crumbRel))
       generated.breadcrumbUrl = url(full(crumbRel));
     const alternate = Object.entries(page.alternates ?? {}).find(([lang, target]) => lang !== locale && target !== path)?.[1];
-    if (alternate && inventory.pages[alternate]?.status === 200) generated.alternateUrl = url(alternate);
+    const translated = Boolean(alternate) && inventory.pages[alternate]?.status === 200;
+    if (translated) generated.alternateUrl = url(alternate);
     generated.inSitemapXml = inXml.has(path);
 
     const props = [];
@@ -317,6 +318,8 @@ function buildProject(locale) {
     const icon = iconFor(kind, rel, title);
     if (!iconIds.has(icon)) throw new Error(`unknown icon ${icon} for ${path}`);
     const node = { id, title, ...(label ? { label } : {}), path, icon, props };
+    const marks = marksFor({ kind, page, translated });
+    if (marks.length) node.marks = marks;
     if (prev?.body) node.body = prev.body;
     nodes.set(rel, { node, kind, parentRel, entry });
   }
@@ -379,8 +382,10 @@ function buildProject(locale) {
   const unreachable = pages.filter(({ path }) => !reached.has(path)).map(({ path }) => path);
   if (unreachable.length) throw new Error(`${locale}: pages not reachable from the root: ${unreachable.join(", ")}`);
 
+  const usedMarks = new Set([...nodes.values()].flatMap(({ node }) => node.marks ?? []));
   const settings = {
     allowUnknown: true,
+    marks: MARKS.filter(({ id }) => usedMarks.has(id)).map(({ id, color, label }) => ({ id, color, label: label[locale] })),
     properties: Object.entries(PROP_TYPES).map(([key, type]) => ({
       key,
       label: labels[key],
@@ -436,6 +441,12 @@ function report(results) {
       lines.push(`| \`${name}\` | ${a} | ${b} |`);
     lines.push("");
   }
+
+  lines.push("## Marks", "", "| Mark | Color | Japanese | English |", "| --- | --- | --- | --- |");
+  const markCount = (locale, id) => [...results[locale].nodes.values()].filter(({ node }) => node.marks?.includes(id)).length;
+  for (const { id, color, label } of MARKS)
+    lines.push(`| ${label.ja} / ${label.en} | ${color} | ${markCount("ja", id)} | ${markCount("en", id)} |`);
+  lines.push("");
 
   const ids = Object.values(results).flatMap(({ nodes }) => [...nodes.values()].map(({ node }) => node.id));
   const dupIds = ids.filter((id, i) => ids.indexOf(id) !== i);
