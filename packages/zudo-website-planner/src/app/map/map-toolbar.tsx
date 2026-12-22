@@ -3,6 +3,8 @@ import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { CollectionStackGlyph } from "../collections/collection-glyph.js";
 import { ExtraGlyph } from "./map-glyphs.js";
+import { MarkDots } from "../marks/mark-parts.js";
+import { marksState } from "../marks/marks-state.js";
 import { NODE_WIDTH_MAX, NODE_WIDTH_MIN, NODE_WIDTH_STEP, type MapState, type NodeWidthMode } from "./map-state.js";
 
 const pressed = (value: ReadonlySignal<boolean>) => computed(() => (value.value ? "true" : "false"));
@@ -19,6 +21,7 @@ function DisplaySettings(props: {
   const scope = getScope();
   const rangeRef: { current: HTMLInputElement | null } = { current: null };
   const pathsRef: { current: HTMLInputElement | null } = { current: null };
+  const markNamesRef: { current: HTMLInputElement | null } = { current: null };
   const mode = (value: NodeWidthMode) => pressed(computed(() => map.view.value.mode === value));
   const auto = computed(() => map.view.value.mode === "auto");
   const widthLabel = computed(() => (map.view.value.mode === "max" ? "最大幅" : "幅"));
@@ -29,6 +32,7 @@ function DisplaySettings(props: {
     const view = map.view.value;
     if (rangeRef.current) rangeRef.current.value = String(view.width);
     if (pathsRef.current) pathsRef.current.checked = view.paths;
+    if (markNamesRef.current) markNamesRef.current.checked = view.markNames;
   });
   return (
     <div class="zwp-map-settings" id="zwp-map-settings" role="dialog" aria-label="表示設定">
@@ -84,6 +88,15 @@ function DisplaySettings(props: {
           on:change={(event) => map.setView({ paths: event.currentTarget.checked })}
         />
       </label>
+      <label class="zwp-map-settings__row zwp-map-settings__check">
+        マーク名を表示
+        <input
+          ref={markNamesRef}
+          type="checkbox"
+          checked={map.view.value.markNames}
+          on:change={(event) => map.setView({ markNames: event.currentTarget.checked })}
+        />
+      </label>
       <hr />
       <div class="zwp-map-settings__row">
         <button
@@ -135,6 +148,51 @@ function DisplaySettings(props: {
   );
 }
 
+/** 凡例: opens the legend. While marks are highlighted it says so and offers to clear them. */
+function LegendButton(props: { store: PlannerStore }) {
+  const { store } = props;
+  const state = marksState(store);
+  const on = computed(() => state.highlight.value.size > 0);
+  const off = computed(() => !on.value);
+  const empty = computed(() => state.legend.value.length === 0);
+  const shown = computed(() => (on.value ? state.legend.value.filter(({ id }) => state.highlight.value.has(id)) : state.legend.value));
+  const wrapRef: { current: HTMLButtonElement | null } = { current: null };
+  return (
+    <>
+      <button
+        type="button"
+        ref={wrapRef}
+        class={computed(
+          () => "zwp-map__legend" + (on.value ? " zwp-map__legend--on" : "") + (empty.value ? " zwp-map__legend--empty" : ""),
+        )}
+        aria-haspopup="dialog"
+        aria-label={computed(() => (on.value ? "凡例（強調中: " + shown.value.map((mark) => mark.label).join("、") + "）" : "凡例"))}
+        title={computed(() => (on.value ? "強調中のマーク。クリックで凡例を開く" : "凡例"))}
+        on:click={() => state.openLegend()}
+      >
+        <MarkDots marks={shown} />
+        <span class="zwp-map__legend-icon" hidden={computed(() => !empty.value)}>
+          <Glyph store={store} name="list" />
+        </span>
+        <span class="zwp-map__legend-text">{computed(() => (on.value ? "強調中" : "凡例"))}</span>
+      </button>
+      <button
+        type="button"
+        class="zwp-icon-button zwp-map__unhighlight"
+        aria-label="強調を解除"
+        title="強調を解除（Esc）"
+        hidden={off}
+        on:click={() => {
+          state.clearHighlight();
+          wrapRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        <Glyph store={store} name="close" />
+      </button>
+    </>
+  );
+}
+
 export function MapToolbar(props: {
   store: PlannerStore;
   map: MapState;
@@ -145,6 +203,7 @@ export function MapToolbar(props: {
   anyGathered: ReadonlySignal<boolean>;
   noCollections: ReadonlySignal<boolean>;
   onSpreadAll(open: boolean): void;
+  onToggleBox(event: MouseEvent): void;
 }) {
   const { store, map } = props;
   const scope = getScope();
@@ -154,6 +213,8 @@ export function MapToolbar(props: {
   const horizontal = pressed(computed(() => map.orientation.value === "horizontal"));
   const vertical = pressed(computed(() => map.orientation.value === "vertical"));
   const expanded = pressed(open);
+  const readOnly = computed(() => !store.canEdit.value);
+  const boxOn = pressed(marksState(store).boxTool);
   const expandTitle = computed(() => (props.anyClosed.value ? "マップをすべて展開" : "マップを折りたたむ"));
   const showExpand = computed(() => props.anyClosed.value);
   const showCollapse = computed(() => !props.anyClosed.value);
@@ -186,6 +247,19 @@ export function MapToolbar(props: {
       <div class="zwp-map__float zwp-map__toolbar" role="toolbar" aria-label="マップの表示">
         <button
           type="button"
+          class="zwp-map__box-tool"
+          aria-label="範囲選択"
+          title="範囲選択（V）。Shift+ドラッグでも選べます"
+          aria-pressed={boxOn}
+          hidden={readOnly}
+          on:click={props.onToggleBox}
+        >
+          <ExtraGlyph name="select-box" />
+          <span class="zwp-map__layout-text">範囲選択</span>
+        </button>
+        <i class="zwp-sep" hidden={readOnly} />
+        <button
+          type="button"
           class="zwp-map__layout"
           title="横型レイアウト"
           aria-pressed={horizontal}
@@ -213,6 +287,8 @@ export function MapToolbar(props: {
           type="button"
           ref={prefsRef}
           class="zwp-map__prefs"
+          aria-label="表示設定"
+          title="表示設定"
           aria-expanded={expanded}
           aria-controls="zwp-map-settings"
           on:click={() => {
@@ -220,9 +296,10 @@ export function MapToolbar(props: {
           }}
         >
           <Glyph store={store} name="sliders" />
-          表示設定
+          <span class="zwp-map__layout-text">表示設定</span>
           <Glyph store={store} name="chevron-down" class="zwp-map__caret" />
         </button>
+        <LegendButton store={store} />
         <i class="zwp-sep" />
         <button
           type="button"

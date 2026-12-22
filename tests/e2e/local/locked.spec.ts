@@ -99,6 +99,13 @@ test("allowEdit=false offers no edit mode and the local API rejects writes", asy
     await expect(page.locator(".zwp-props__add")).toBeHidden();
     await expect(page.locator(".zwp-note__quiet")).toHaveCount(0);
     await expect(page.locator(".zwp-details__icon-button")).toHaveCount(0);
+    await expect(page.locator(".zwp-map__box-tool")).toBeHidden();
+    await page.keyboard.press("v");
+    await expect(page.locator(".zwp-map--box")).toHaveCount(0);
+    await page.locator(".zwp-map__legend").click();
+    await expect(page.locator("dialog.zwp-legend")).toBeVisible();
+    await expect(page.locator("dialog.zwp-legend").getByRole("button", { name: "マークを追加" })).toBeHidden();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "データ" }).click();
     await expect(page.locator(".zwp-data__source")).toHaveJSProperty("readOnly", true);
     await expect(page.getByRole("button", { name: "マップに反映" })).toBeHidden();

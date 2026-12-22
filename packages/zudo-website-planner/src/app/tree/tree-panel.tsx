@@ -5,7 +5,11 @@ import { NodeIcon } from "../icons/node-icon.js";
 import { mapState, nodeName, type MapState } from "../map/map-state.js";
 import { ExtraGlyph } from "../map/map-glyphs.js";
 import type { PlannerStore } from "../state/store.js";
+import { marksState, type MarksState } from "../marks/marks-state.js";
+import { markNamesSuffix } from "../marks/mark-colors.js";
+import { NodeMarkDots } from "../marks/mark-parts.js";
 import { Glyph } from "../ui/glyph.js";
+import { isTyping } from "../ui/keyboard.js";
 import {
   broaderScope,
   highlight,
@@ -24,11 +28,13 @@ interface TreeContext {
   store: PlannerStore;
   map: MapState;
   tree: TreeState;
+  marks: MarksState;
   focusScope(id: string): void;
 }
 
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"));
+/** aria-current of a row: the primary selection is the page shown in details, the others are only selected. */
+const currentState = (store: PlannerStore, id: string) =>
+  computed(() => (store.selectedId.value === id ? "page" : store.selection.value.has(id) ? "true" : null));
 
 function ItemIcon(props: { store: PlannerStore; icon: ReadonlySignal<string | undefined> }) {
   const list = computed(() => [{ icon: props.icon.value ?? "" }]);
@@ -62,13 +68,14 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
   const branch = computed(() => kids.value.length + groups.value.length > 0);
   const expanded = computed(() => !tree.closed.value.has(id));
   const showKids = computed(() => branch.value && expanded.value);
-  const active = computed(() => store.selectedId.value === id);
+  const active = computed(() => store.selection.value.has(id));
   const rowClass = computed(
     () => "zwp-tree__row" + (branch.value ? " zwp-tree__row--branch" : "") + (active.value ? " zwp-tree__row--active" : ""),
   );
-  const current = computed(() => (active.value ? "page" : null));
+  const current = currentState(store, id);
   const name = computed(() => nodeName(item.value, map.view.value.full));
-  const title = computed(() => item.value.title + "  " + item.value.path);
+  const markNames = computed(() => markNamesSuffix(ctx.marks.marksOf(id)));
+  const title = computed(() => item.value.title + "  " + item.value.path + markNames.value);
   const count = computed(() => String(kids.value.length + groups.value.length));
   const showCount = computed(() => branch.value && depth > 0);
   const expandedAttr = computed(() => (expanded.value ? "true" : "false"));
@@ -87,11 +94,13 @@ function TreeItem(props: { ctx: TreeContext; item: ReadonlySignal<PlannerNode>; 
           data-tree-entry={id}
           title={title}
           aria-current={current}
-          on:click={() => store.select(id)}
+          on:click={(event) => ctx.marks.pick(id, event)}
         >
           <ItemIcon store={store} icon={icon} />
           <span class="zwp-ellipsis">{name}</span>
+          <span class="zwp-visually-hidden">{markNames}</span>
         </button>
+        <NodeMarkDots store={store} id={id} />
         <Show when={showCount}>{() => <span class="zwp-tree__count">{count}</span>}</Show>
         <Show when={branch}>
           {() => (
@@ -145,23 +154,25 @@ function TreeCollectionItem(props: { ctx: TreeContext; item: ReadonlySignal<Plan
   const { ctx, item, depth } = props;
   const { store, map } = ctx;
   const id = item.value.id;
-  const active = computed(() => store.selectedId.value === id);
+  const active = computed(() => store.selection.value.has(id));
   const selectedMember = computed<CollectionPage[]>(() => {
     const entry = store.index.value.get(store.selectedId.value);
     return entry?.collectionId === id ? [entry.node] : [];
   });
-  const holds = computed(() => selectedMember.value.length > 0);
+  const hasMember = computed(() => selectedMember.value.length > 0);
+  const holds = computed(() => ctx.marks.holders.value.has(id));
   const rowClass = computed(
     () =>
       "zwp-tree__row zwp-tree__row--collection" +
       (active.value ? " zwp-tree__row--active" : "") +
       (holds.value ? " zwp-tree__row--holds" : ""),
   );
-  const current = computed(() => (active.value ? "page" : null));
+  const current = currentState(store, id);
   const name = computed(() => nodeName(item.value, map.view.value.full));
+  const markNames = computed(() => markNamesSuffix(ctx.marks.marksOf(id)));
   const countText = computed(() => formatCount(item.value.pages.length));
-  const label = computed(() => name.value + "、コレクション、" + countText.value + " ページ");
-  const title = computed(() => item.value.title + "  コレクション · " + countText.value + " ページ");
+  const label = computed(() => name.value + "、コレクション、" + countText.value + " ページ" + markNames.value);
+  const title = computed(() => item.value.title + "  コレクション · " + countText.value + " ページ" + markNames.value);
   return (
     <div class="zwp-tree__item zwp-tree__item--collection" style={{ "--zwp-tree-depth": depth }}>
       <div class={rowClass} data-tree-id={id} data-tree-kind="collection">
@@ -172,16 +183,17 @@ function TreeCollectionItem(props: { ctx: TreeContext; item: ReadonlySignal<Plan
           title={title}
           aria-label={label}
           aria-current={current}
-          on:click={() => store.select(id)}
+          on:click={(event) => ctx.marks.pick(id, event)}
         >
           <CollectionStackGlyph class="zwp-tree__icon zwp-tree__stack-icon" />
           <span class="zwp-ellipsis">{name}</span>
         </button>
+        <NodeMarkDots store={store} id={id} />
         <span class="zwp-tree__count zwp-tree__count--collection" aria-hidden="true">
           {countText}
         </span>
       </div>
-      <Show when={holds}>
+      <Show when={hasMember}>
         {() => (
           <div class="zwp-tree__branch" role="group">
             <For each={selectedMember} by={(member) => member.id}>
@@ -200,7 +212,8 @@ function TreeMemberRow(props: { ctx: TreeContext; member: ReadonlySignal<Collect
   const { store, map } = ctx;
   const id = member.value.id;
   const name = computed(() => nodeName(member.value, map.view.value.full));
-  const title = computed(() => member.value.title + "  " + member.value.path);
+  const markNames = computed(() => markNamesSuffix(ctx.marks.marksOf(id)));
+  const title = computed(() => member.value.title + "  " + member.value.path + markNames.value);
   const icon = computed(() => member.value.icon);
   return (
     <div class="zwp-tree__item zwp-tree__item--member" style={{ "--zwp-tree-depth": depth }}>
@@ -211,11 +224,13 @@ function TreeMemberRow(props: { ctx: TreeContext; member: ReadonlySignal<Collect
           data-tree-entry={id}
           title={title}
           aria-current="page"
-          on:click={() => store.select(id)}
+          on:click={(event) => ctx.marks.pick(id, event)}
         >
           <ItemIcon store={store} icon={icon} />
           <span class="zwp-ellipsis">{name}</span>
+          <span class="zwp-visually-hidden">{markNames}</span>
         </button>
+        <NodeMarkDots store={store} id={id} />
       </div>
     </div>
   );
@@ -412,6 +427,7 @@ export function TreePanel(props: { store: PlannerStore }) {
     store,
     map,
     tree,
+    marks: marksState(store),
     focusScope(id) {
       openRow(id);
       tree.setScope(id);

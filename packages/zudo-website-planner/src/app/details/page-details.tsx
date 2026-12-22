@@ -5,6 +5,8 @@ import { CollectionStackGlyph, formatCount } from "../collections/collection-gly
 import { collectionsState } from "../collections/collection-state.js";
 import { NoteSection } from "../editor/note-section.js";
 import { hasNodeIcon, NodeIcon } from "../icons/node-icon.js";
+import { MarkBlock, NodeMarkDots } from "../marks/mark-parts.js";
+import { SelectionDetails } from "../marks/selection-details.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
 import { detailsState, openDialog } from "./details-state.js";
@@ -134,6 +136,7 @@ function Children(props: { store: PlannerStore; node: ReadonlySignal<PlannerNode
               <button type="button" class="zwp-details__child" on:click={() => store.select(kid.value.id)}>
                 <NodeIcon store={store} id={kid.value.icon} />
                 <span class="zwp-details__child-label">{kid.value.label}</span>
+                <NodeMarkDots store={store} id={kid.value.id} />
                 <Glyph store={store} name="chevron-right" class="zwp-details__chevron" />
               </button>
             )}
@@ -169,6 +172,7 @@ function Collections(props: { store: PlannerStore; node: ReadonlySignal<PlannerN
               >
                 <CollectionStackGlyph />
                 <span class="zwp-details__child-label">{group.value.label}</span>
+                <NodeMarkDots store={store} id={group.value.id} />
                 <span class="zwp-details__child-count">{group.value.count}</span>
                 <Glyph store={store} name="chevron-right" class="zwp-details__chevron" />
               </button>
@@ -271,6 +275,7 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
         </div>
         <CollectionContext store={store} pageId={pageId} />
         <UnknownIconNote store={store} node={node} />
+        <MarkBlock store={store} ids={computed(() => [pageId])} />
         <PropertySection store={store} node={node} />
       </div>
       <div class="zwp-details__side">
@@ -286,20 +291,28 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
 
 export function PageDetails(props: { store: PlannerStore }) {
   const { store } = props;
+  const several = computed(() => store.selection.value.size > 1);
   const pages = computed(() => {
     const id = store.selectedId.value;
     const collection = store.collections.value.has(id);
     return [{ key: store.activeFile.value + "\u0000" + id + (collection ? "\u0000c" : ""), id, collection }];
   });
   return (
-    <For each={pages} by={(page) => page.key}>
-      {(page) =>
-        page.value.collection ? (
-          <CollectionBody store={store} collectionId={page.value.id} />
-        ) : (
-          <PageBody store={store} pageId={page.value.id} />
-        )
-      }
-    </For>
+    <Show
+      when={several}
+      fallback={() => (
+        <For each={pages} by={(page) => page.key}>
+          {(page) =>
+            page.value.collection ? (
+              <CollectionBody store={store} collectionId={page.value.id} />
+            ) : (
+              <PageBody store={store} pageId={page.value.id} />
+            )
+          }
+        </For>
+      )}
+    >
+      {() => <SelectionDetails store={store} />}
+    </Show>
   );
 }

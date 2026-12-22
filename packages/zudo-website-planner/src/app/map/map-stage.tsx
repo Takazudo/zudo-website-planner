@@ -1,7 +1,12 @@
 import { computed, For, getScope, Show, signal, type ReadonlySignal } from "@takazudo/zfb/zudo-react";
 import { NodeIcon } from "../icons/node-icon.js";
+import { BulkBar } from "../marks/bulk-bar.js";
+import { markCardStyle, markColorStyle, markNamesSuffix } from "../marks/mark-colors.js";
+import { HiddenMarks, MarkBar, MarkNames } from "../marks/mark-parts.js";
+import { marksState, type MarksState } from "../marks/marks-state.js";
 import type { PlannerStore } from "../state/store.js";
 import { Glyph } from "../ui/glyph.js";
+import { isTyping } from "../ui/keyboard.js";
 import {
   activePath,
   anchorCamera,
@@ -18,6 +23,7 @@ import {
   type Camera,
   type MapGeometry,
   type PinchPoint,
+  type Point,
   type Size,
 } from "./layout.js";
 import { ExtraGlyph } from "./map-glyphs.js";
@@ -30,7 +36,6 @@ import {
   relativePath,
   spreadColumns,
   SPREAD_MEMBER_LIMIT,
-  visibleMap,
   type MapState,
   type VisibleCollection,
   type VisiblePage,
@@ -40,14 +45,21 @@ import { CollectionStackGlyph, formatCount } from "../collections/collection-gly
 const NARROW_SCREEN = 650;
 const COMPACT_SCREEN = "(max-width: 960px)";
 const DRAG_THRESHOLD = 4;
+/** A finger moves a little on every tap, so a selection box starts later on touch. */
+const TOUCH_BOX_THRESHOLD = 8;
+/** A selection box held this close to the edge pans the map, by up to EDGE_SPEED px a frame. */
+const EDGE_ZONE = 30;
+const EDGE_SPEED = 14;
+/** Height the bulk bar takes below the toolbar on wide screens. */
+const BULK_BAR_ROW = 52;
 const KEY_PAN = 50;
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"));
 
 interface MapContext {
   store: PlannerStore;
   map: MapState;
+  marks: MarksState;
+  /** A click on a node: selects it, or adds and removes it with Shift, Ctrl or Cmd. */
+  pick(id: string, event: MouseEvent): void;
   geometry: ReadonlySignal<MapGeometry | null>;
   hot: ReadonlySignal<ReadonlySet<string>>;
   /** The selection as drawn on the map: a page inside a collection is shown by its collection node. */
@@ -69,15 +81,22 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
   const name = computed(() => nodeName(item.value.collection, map.view.value.full));
   const count = computed(() => item.value.collection.pages.length);
   const countText = computed(() => formatCount(count.value) + " ページ");
+  const own = computed(() => ctx.marks.marksOf(id));
+  const showNames = computed(() => map.view.value.markNames);
   const accessibleName = computed(() => {
     const c = item.value.collection;
     const title = name.value === c.title ? c.title : name.value + "（" + c.title + "）";
-    return title + "、コレクション、" + countText.value;
+    return title + "、コレクション、" + countText.value + markNamesSuffix(own.value);
   });
   const open = computed(() => item.value.open && count.value > 0);
   const gathered = computed(() => !open.value);
-  const holds = computed(() => ctx.focus.value === id && store.selectedId.value !== id);
-  const chosen = computed(() => store.selectedId.value === id);
+  const chosen = computed(() => store.selection.value.has(id));
+  const holds = computed(() => !chosen.value && ctx.marks.holders.value.has(id));
+  const dim = computed(() => {
+    const lit = ctx.marks.lit.value;
+    return Boolean(lit && !lit.has(id) && !(open.value && item.value.collection.pages.some((page) => lit.has(page.id))));
+  });
+  const hiddenMarks = computed(() => (open.value ? { marks: [], count: 0 } : ctx.marks.hiddenMarks(item.value.collection)));
   const pressed = computed(() => (chosen.value ? "true" : "false"));
   const placed = computed(() => ctx.geometry.value?.nodes.get(id));
   const className = computed(
@@ -88,13 +107,15 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
       (holds.value ? " zwp-node--holds" : "") +
       (placed.value?.stack ? " zwp-node--stack" : "") +
       (count.value === 0 ? " zwp-node--empty" : "") +
+      (own.value.length ? " zwp-node--marked" : "") +
+      (dim.value ? " zwp-node--dim" : "") +
       (ctx.hot.value.has(id) ? " zwp-node--path" : ""),
   );
   const style = computed(() => {
     const p = placed.value;
-    return p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" };
+    return { ...(p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" }), ...markCardStyle(own.value) };
   });
-  const title = computed(() => item.value.collection.title + "  " + countText.value);
+  const title = computed(() => item.value.collection.title + "  " + countText.value + markNamesSuffix(own.value));
   const members = computed(() => (open.value ? item.value.collection.pages.slice(0, SPREAD_MEMBER_LIMIT) : []));
   const rest = computed(() => (open.value ? Math.max(0, count.value - SPREAD_MEMBER_LIMIT) : 0));
   const restText = computed(() => "ほか " + formatCount(rest.value) + " ページ");
@@ -116,34 +137,50 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
         title={title}
         aria-label={accessibleName}
         aria-pressed={pressed}
-        on:click={() => store.select(id)}
+        on:click={(event) => ctx.pick(id, event)}
       >
         <CollectionStackGlyph class="zwp-node__icon zwp-node__stack-icon" />
         <span class="zwp-node__copy">
           <span class="zwp-node__label">{name}</span>
           <span class="zwp-node__count">{countText}</span>
+          <MarkNames marks={own} on={showNames} />
         </span>
+        <MarkBar marks={own} />
       </button>
+      <HiddenMarks hidden={hiddenMarks} />
       <Show when={open}>
         {() => (
           <div class="zwp-spread" style={gridStyle} role="group" aria-label={countText}>
             <For each={members} by={(page) => page.id}>
               {(page) => {
                 const memberId = page.value.id;
-                const active = computed(() => store.selectedId.value === memberId);
+                const active = computed(() => store.selection.value.has(memberId));
+                const marks = computed(() => ctx.marks.marksOf(memberId));
+                const names = computed(() => markNamesSuffix(marks.value));
+                const faded = computed(() => Boolean(ctx.marks.lit.value && !ctx.marks.lit.value.has(memberId)));
                 return (
                   <button
                     type="button"
-                    class={computed(() => "zwp-spread__page" + (active.value ? " zwp-spread__page--chosen" : ""))}
+                    class={computed(
+                      () =>
+                        "zwp-spread__page" +
+                        (active.value ? " zwp-spread__page--chosen" : "") +
+                        (marks.value.length ? " zwp-spread__page--marked" : "") +
+                        (faded.value ? " zwp-spread__page--dim" : ""),
+                    )}
+                    style={computed(() => markCardStyle(marks.value))}
                     data-member-id={memberId}
-                    title={computed(() => page.value.title + "  " + page.value.path)}
+                    title={computed(() => page.value.title + "  " + page.value.path + names.value)}
                     aria-pressed={computed(() => (active.value ? "true" : "false"))}
-                    on:click={() => store.select(memberId)}
+                    on:click={(event) => ctx.pick(memberId, event)}
                   >
                     <span class="zwp-spread__label">{computed(() => nodeName(page.value, map.view.value.full))}</span>
                     <span class="zwp-spread__path" hidden={hidePath}>
                       {computed(() => relativePath(page.value.path, false))}
                     </span>
+                    <MarkNames marks={marks} on={showNames} />
+                    <span class="zwp-visually-hidden">{names}</span>
+                    <MarkBar marks={marks} />
                   </button>
                 );
               }}
@@ -189,27 +226,35 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
   // Keyed by page id: the same id can be the root in one project and a child in another.
   const isRoot = computed(() => item.value.parentId === null);
   const name = computed(() => nodeName(item.value.node, map.view.value.full));
-  const title = computed(() => item.value.node.title + "  " + item.value.node.path);
+  const own = computed(() => ctx.marks.marksOf(id));
+  const showNames = computed(() => map.view.value.markNames);
+  const title = computed(() => item.value.node.title + "  " + item.value.node.path + markNamesSuffix(own.value));
   const accessibleName = computed(() => {
     const node = item.value.node;
-    return name.value === node.title ? node.title : name.value + "（" + node.title + "）";
+    return (name.value === node.title ? node.title : name.value + "（" + node.title + "）") + markNamesSuffix(own.value);
   });
   const path = computed(() => relativePath(item.value.node.path, isRoot.value));
   const hidePath = computed(() => !map.view.value.paths);
-  const chosen = computed(() => store.selectedId.value === id);
+  const chosen = computed(() => store.selection.value.has(id));
+  const dim = computed(() => Boolean(ctx.marks.lit.value && !ctx.marks.lit.value.has(id)));
+  const hiddenMarks = computed(() =>
+    item.value.branch && !item.value.open ? ctx.marks.hiddenMarks(item.value.node) : { marks: [], count: 0 },
+  );
   const pressed = computed(() => (chosen.value ? "true" : "false"));
   const placed = computed(() => ctx.geometry.value?.nodes.get(id));
   const className = computed(
     () =>
       "zwp-node" +
       (isRoot.value ? " zwp-node--root" : "") +
+      (own.value.length ? " zwp-node--marked" : "") +
+      (dim.value ? " zwp-node--dim" : "") +
       (chosen.value ? " zwp-node--chosen" : "") +
       (placed.value?.stack ? " zwp-node--stack" : "") +
       (ctx.hot.value.has(id) ? " zwp-node--path" : ""),
   );
   const style = computed(() => {
     const p = placed.value;
-    return p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" };
+    return { ...(p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" }), ...markCardStyle(own.value) };
   });
   const icon = computed(() => [{ icon: item.value.node.icon ?? "" }]);
   const branch = computed(() => item.value.branch);
@@ -225,7 +270,7 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
         title={title}
         aria-label={accessibleName}
         aria-pressed={pressed}
-        on:click={() => store.select(id)}
+        on:click={(event) => ctx.pick(id, event)}
       >
         <For each={icon} by={(entry) => entry.icon}>
           {(entry) => <NodeIcon store={store} id={entry.value.icon || undefined} class="zwp-node__icon" />}
@@ -235,8 +280,11 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
           <span class="zwp-node__path" hidden={hidePath}>
             {path}
           </span>
+          <MarkNames marks={own} on={showNames} />
         </span>
+        <MarkBar marks={own} />
       </button>
+      <HiddenMarks hidden={hiddenMarks} />
       <Show when={branch}>
         {() => (
           <button
@@ -313,19 +361,26 @@ function Minimap(props: {
       <svg ref={svgRef} viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <For each={rects} by={(node) => node.id}>
           {(node) => {
+            const id = node.value.id;
+            const chosen = computed(
+              () => ctx.store.selection.value.has(id) || (ctx.marks.holders.value.has(id) && !ctx.map.spread.value.has(id)),
+            );
+            const fill = computed(() => {
+              const on = ctx.marks.highlight.value;
+              const mark = chosen.value ? undefined : ctx.marks.marksOf(id).find((m) => !on.size || on.has(m.id));
+              return mark ? { fill: "var(--zwp-mark)", ...markColorStyle(mark.color) } : {};
+            });
             const cls = computed(
               () =>
                 "zwp-minimap__node" +
                 (node.value.parentId === null ? " zwp-minimap__node--root" : "") +
-                (ctx.focus.value === node.value.id &&
-                (ctx.store.selectedId.value === node.value.id || !ctx.map.spread.value.has(node.value.id))
-                  ? " zwp-minimap__node--chosen"
-                  : "") +
+                (chosen.value ? " zwp-minimap__node--chosen" : "") +
                 (ctx.store.collections.value.has(node.value.id) ? " zwp-minimap__node--collection" : ""),
             );
             return (
               <rect
                 class={cls}
+                style={fill}
                 x={computed(() => String(node.value.x))}
                 y={computed(() => String(node.value.y))}
                 width={computed(() => String(node.value.w))}
@@ -350,7 +405,10 @@ export function MapStage(props: { store: PlannerStore }) {
   const surfaceRef: { current: HTMLDivElement | null } = { current: null };
   const worldRef: { current: HTMLDivElement | null } = { current: null };
 
-  const visible = computed(() => visibleMap(store.project.value.root, map.closed.value, map.spread.value));
+  const marks = marksState(store);
+  const boxRef: { current: HTMLDivElement | null } = { current: null };
+  const tallyRef: { current: HTMLDivElement | null } = { current: null };
+  const visible = map.visible;
   const entries = computed(() => visible.value.entries);
   const geometry = signal<MapGeometry | null>(null);
   const stage = signal<Size>({ w: 1, h: 1 });
@@ -376,16 +434,26 @@ export function MapStage(props: { store: PlannerStore }) {
   // Set when the details panel leaves a docked mode: the canvas it uncovers keeps the current camera (R07).
   let undocking = false;
   let spreadAnchor: string | null = null;
+  let namesShown = false;
+  // True while the selection tool is on: the bulk bar needs its row above the map.
+  let boxRow = false;
+  // A selection made by clicking or boxing nodes on the map must not move the map under the pointer.
+  let quietFocus: string | null = null;
+  // Set while a selection box is drawn; keeps the box on its nodes when the camera moves.
+  let redrawBox: (() => void) | null = null;
 
   const viewport = () => {
     const el = rootRef.current;
     const w = el?.clientWidth || stageNow.w;
     const h = el?.clientHeight || stageNow.h;
-    return viewportFor(w, h, globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false);
+    const view = viewportFor(w, h, globalThis.matchMedia?.(COMPACT_SCREEN).matches ?? false);
+    if (!boxRow || window.innerWidth <= NARROW_SCREEN) return view;
+    return { ...view, top: view.top + BULK_BAR_ROW, cy: view.cy + BULK_BAR_ROW / 2 };
   };
   const setCamera = (next: Camera, byUser = true) => {
     if (byUser) map.autoFit = false;
     writeCamera(next);
+    redrawBox?.();
   };
   const fit = () => {
     if (!current) return;
@@ -413,15 +481,17 @@ export function MapStage(props: { store: PlannerStore }) {
     const id = store.selectedId.value;
     return store.index.value.get(id)?.collectionId ?? id;
   });
+  const plainLinks = computed(() => store.selection.value.size > 1 || marks.lit.value !== null);
   const hot = computed(() => {
     const g = geometry.value;
-    return g ? activePath(g, focus.value) : new Set<string>();
+    // A path is drawn to one page; with several selected, or marks highlighted, it would only add noise.
+    return g && !plainLinks.value ? activePath(g, focus.value) : new Set<string>();
   });
   const links = computed(() => {
     const g = geometry.value;
     if (!g) return [];
     const path = hot.value;
-    const selected = focus.value;
+    const selected = plainLinks.value ? null : focus.value;
     const groups = store.collections.value;
     // The root-to-selection path and the selection's own children; active links draw last, on top.
     // Links to collections are dashed: they group pages, they are not a page-to-page hierarchy.
@@ -436,6 +506,8 @@ export function MapStage(props: { store: PlannerStore }) {
     else closed.add(id);
     anchorId = id;
     map.setClosed(closed);
+    // Several selected nodes stay selected; the bulk bar says how many are folded away.
+    if (store.selection.value.size > 1) return;
     const ancestry = (store.index.value.get(store.selectedId.value) ?? store.collections.value.get(store.selectedId.value))?.ancestry ?? [];
     if (ancestry.slice(0, -1).some((a) => closed.has(a))) store.select(id);
   };
@@ -444,6 +516,7 @@ export function MapStage(props: { store: PlannerStore }) {
     let closed = new Set(open ? [] : branchIds(root));
     if (!open && closed.size === 0 && (root.children?.length || root.collections?.length)) closed = new Set([root.id]);
     map.setClosed(closed);
+    if (store.selection.value.size > 1) return;
     const ancestry = (store.index.value.get(store.selectedId.value) ?? store.collections.value.get(store.selectedId.value))?.ancestry ?? [];
     const firstClosed = ancestry.slice(0, -1).find((a) => closed.has(a));
     if (firstClosed) store.select(firstClosed);
@@ -460,7 +533,16 @@ export function MapStage(props: { store: PlannerStore }) {
   const anyGathered = computed(() => allCollections.value.some((id) => !map.spread.value.has(id)));
   const noCollections = computed(() => allCollections.value.length === 0);
   const spreadAll = (open: boolean) => map.setSpread(new Set(open ? allCollections.value : []));
-  const ctx: MapContext = { store, map, geometry, hot, focus, fold, spread, narrow };
+  const keepCamera = (change: () => void) => {
+    const before = focus.value;
+    change();
+    if (focus.value !== before) quietFocus = focus.value;
+  };
+  const pick = (id: string, event: MouseEvent) => {
+    if (event.shiftKey || event.metaKey || event.ctrlKey) keepCamera(() => marks.pick(id, event));
+    else marks.pick(id, event);
+  };
+  const ctx: MapContext = { store, map, marks, pick, geometry, hot, focus, fold, spread, narrow };
 
   scope.effect(() => {
     map.ensure(store.activeFile.value);
@@ -482,12 +564,16 @@ export function MapStage(props: { store: PlannerStore }) {
   let firstSelection = true;
   scope.effect(() => {
     const id = focus.value;
+    const several = store.selection.value.size > 1;
+    const quiet = quietFocus === id;
+    quietFocus = null;
     if (id === selectedNow && !firstSelection) return;
     selectedNow = id;
     if (firstSelection) {
       firstSelection = false;
       return;
     }
+    if (several || quiet) return;
     const entry = store.index.value.get(id) ?? store.collections.value.get(id);
     if (!entry) return;
     const closed = map.closed.value;
@@ -556,6 +642,23 @@ export function MapStage(props: { store: PlannerStore }) {
       spreadAnchor = null;
       spreadEpoch.value = spreadEpoch.value + 1;
     });
+  });
+
+  // Printed mark names change node heights, and they mount after the layout effect has measured.
+  scope.effect(() => {
+    void marks.legend.value;
+    void marks.marked.value;
+    if (!map.view.value.markNames && !namesShown) return;
+    namesShown = map.view.value.markNames;
+    queueMicrotask(() => {
+      if (!scope.abortSignal.aborted) spreadEpoch.value = spreadEpoch.value + 1;
+    });
+  });
+
+  // The fitted view leaves a row for the bulk bar while the tool is on.
+  scope.effect(() => {
+    boxRow = marks.boxTool.value;
+    if (map.autoFit && current) writeCamera(autoCamera(current, viewport(), selectedNow, narrow.value));
   });
 
   scope.onActivate(() => {
@@ -633,10 +736,115 @@ export function MapStage(props: { store: PlannerStore }) {
       const p = pointers.get(id)!;
       drag = { id, x: p.x, y: p.y, cx: cam.x, cy: cam.y, moved };
     };
+
+    // Drawing a selection box, with the 範囲選択 tool or Shift. The preview only toggles classes on the
+    // elements measured when the box starts; the selection itself changes once, on release.
+    interface BoxTarget {
+      id: string;
+      el: HTMLElement;
+      left: number;
+      top: number;
+      right: number;
+      bottom: number;
+      hit: boolean;
+    }
+    let box: {
+      id: number;
+      start: Point;
+      now: Point;
+      /** The fixed corner, in map coordinates, so panning keeps it on the same spot. */
+      from: Point;
+      add: boolean;
+      threshold: number;
+      targets: BoxTarget[] | null;
+      frame: number;
+    } | null = null;
+    let spaceDown = false;
+    const stagePoint = (event: PointerEvent): Point => {
+      const rect = surface.getBoundingClientRect();
+      return { x: event.clientX - rect.x, y: event.clientY - rect.y };
+    };
+    const toWorld = (p: Point): Point => ({ x: (p.x - cam.x) / cam.scale, y: (p.y - cam.y) / cam.scale });
+    const boxTargets = (): BoxTarget[] => {
+      const rect = surface.getBoundingClientRect();
+      const cards = worldRef.current!.querySelectorAll<HTMLElement>(".zwp-node__card, .zwp-spread__page[data-member-id]");
+      return [...cards].map((card) => {
+        const node = card.dataset.memberId ? card : card.closest<HTMLElement>("[data-node-id]")!;
+        const r = card.getBoundingClientRect();
+        const a = toWorld({ x: r.left - rect.x, y: r.top - rect.y });
+        const b = toWorld({ x: r.right - rect.x, y: r.bottom - rect.y });
+        return {
+          id: node.dataset.memberId ?? node.dataset.nodeId!,
+          el: node,
+          left: a.x,
+          top: a.y,
+          right: b.x,
+          bottom: b.y,
+          hit: false,
+        };
+      });
+    };
+    const boxedIds = () => {
+      const p = toWorld(box!.now);
+      const { from } = box!;
+      const [left, right] = from.x < p.x ? [from.x, p.x] : [p.x, from.x];
+      const [top, bottom] = from.y < p.y ? [from.y, p.y] : [p.y, from.y];
+      const ids = box!.targets!.filter((t) => t.left < right && t.right > left && t.top < bottom && t.bottom > top).map((t) => t.id);
+      return { left, right, top, bottom, ids };
+    };
+    const drawBox = () => {
+      if (!box?.targets) return;
+      const { left, right, top, bottom, ids } = boxedIds();
+      const next = new Set(box.add ? [...store.selection.value, ...ids] : ids);
+      for (const target of box.targets) {
+        const hit = next.has(target.id);
+        if (hit === target.hit) continue;
+        target.hit = hit;
+        target.el.classList.toggle("zwp-map__hit", hit);
+      }
+      const frame = boxRef.current!;
+      frame.hidden = false;
+      frame.style.left = left * cam.scale + cam.x + "px";
+      frame.style.top = top * cam.scale + cam.y + "px";
+      frame.style.width = (right - left) * cam.scale + "px";
+      frame.style.height = (bottom - top) * cam.scale + "px";
+      const tally = tallyRef.current!;
+      tally.hidden = false;
+      tally.textContent = marks.countText(next);
+      tally.style.left = Math.max(0, Math.min(box.now.x + 14, stageNow.w - tally.offsetWidth - 8)) + "px";
+      tally.style.top = Math.max(0, Math.min(box.now.y + 14, stageNow.h - tally.offsetHeight - 8)) + "px";
+    };
+    const panAtEdge = () => {
+      if (!box?.targets) return;
+      const speed = (at: number, size: number) => {
+        const depth = at < EDGE_ZONE ? EDGE_ZONE - at : at > size - EDGE_ZONE ? size - EDGE_ZONE - at : 0;
+        return Math.max(-EDGE_SPEED, Math.min(EDGE_SPEED, depth / 2.5));
+      };
+      const dx = speed(box.now.x, stageNow.w);
+      const dy = speed(box.now.y, stageNow.h);
+      if (dx || dy) setCamera({ ...cam, x: cam.x + dx, y: cam.y + dy });
+      box.frame = requestAnimationFrame(panAtEdge);
+    };
+    /** Ends the box and its preview. Returns what a release would select. */
+    const endBox = () => {
+      if (!box) return null;
+      const done = box.targets ? { ids: boxedIds().ids, add: box.add } : null;
+      cancelAnimationFrame(box.frame);
+      box.targets?.forEach((target) => target.el.classList.remove("zwp-map__hit"));
+      box = null;
+      redrawBox = null;
+      boxRef.current!.hidden = true;
+      tallyRef.current!.hidden = true;
+      surface.classList.remove("zwp-map__surface--boxing");
+      return done;
+    };
+    const wantsBox = (event: PointerEvent) =>
+      store.canEdit.value && event.button === 0 && !spaceDown && (marks.boxTool.value || event.shiftKey);
     const onPointerDown = (event: PointerEvent) => {
       if (event.isPrimary || pointers.has(event.pointerId)) {
         // A primary pointer means no other is down: drop entries whose pointerup never reached the surface.
         pointers.clear();
+        endBox();
         drag = null;
         pinch = null;
         gestured = false;
@@ -644,13 +852,27 @@ export function MapStage(props: { store: PlannerStore }) {
       // After a gesture browsers often send no click, so the flag would swallow the next real tap.
       if (pointers.size === 0) suppressClick = false;
       if (pointers.size >= 2) return;
-      if (event.pointerType === "mouse" && event.button !== 0) return;
+      // The middle button always pans, also while the selection tool is on.
+      if (event.pointerType === "mouse" && event.button > 1) return;
       if (pointers.size === 0 && (event.target as Element).closest(".zwp-node__toggle")) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pointers.size === 1) {
-        startDrag(event.pointerId, false);
+        if (wantsBox(event)) {
+          const start = stagePoint(event);
+          box = {
+            id: event.pointerId,
+            start,
+            now: start,
+            from: toWorld(start),
+            add: event.shiftKey || event.metaKey || event.ctrlKey,
+            threshold: event.pointerType === "touch" ? TOUCH_BOX_THRESHOLD : DRAG_THRESHOLD,
+            targets: null,
+            frame: 0,
+          };
+        } else startDrag(event.pointerId, false);
         return;
       }
+      endBox();
       drag = null;
       gestured = true;
       for (const id of pointers.keys()) capture(id);
@@ -668,6 +890,20 @@ export function MapStage(props: { store: PlannerStore }) {
         pinch = next;
         return;
       }
+      if (box?.id === event.pointerId) {
+        box.now = stagePoint(event);
+        if (!box.targets) {
+          if (Math.hypot(box.now.x - box.start.x, box.now.y - box.start.y) < box.threshold) return;
+          gestured = true;
+          capture(event.pointerId);
+          box.targets = boxTargets();
+          redrawBox = drawBox;
+          surface.classList.add("zwp-map__surface--boxing");
+          box.frame = requestAnimationFrame(panAtEdge);
+        }
+        drawBox();
+        return;
+      }
       if (!drag || event.pointerId !== drag.id) return;
       const dx = p.x - drag.x;
       const dy = p.y - drag.y;
@@ -683,6 +919,14 @@ export function MapStage(props: { store: PlannerStore }) {
     const onPointerEnd = (event: PointerEvent) => {
       if (!pointers.delete(event.pointerId)) return;
       pinch = null;
+      if (box?.id === event.pointerId) {
+        const done = endBox();
+        if (done && event.type === "pointerup") {
+          keepCamera(() => marks.pickBox(done.ids, done.add));
+          // The press may have focused a node; Space must pan next, not click it.
+          surface.focus({ preventScroll: true });
+        }
+      }
       if (pointers.size === 1) {
         // One finger of a pinch lifted: keep panning with the other from where it is now.
         if (!drag) startDrag(pointers.keys().next().value!, true);
@@ -697,6 +941,27 @@ export function MapStage(props: { store: PlannerStore }) {
     const onLostCapture = (event: PointerEvent) => {
       if (event.target === surface) onPointerEnd(event);
     };
+    const onClick = (event: MouseEvent) => {
+      if (marks.boxTool.value && !event.shiftKey && !(event.target as Element).closest(".zwp-node")) marks.clearSelection();
+    };
+    const onMouseDown = (event: MouseEvent) => {
+      // Keeps the browser's autoscroll off the middle button.
+      if (event.button === 1) event.preventDefault();
+    };
+    const onBoxKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !box?.targets) return;
+      event.preventDefault();
+      event.stopPropagation();
+      endBox();
+    };
+    const setSpace = (down: boolean) => {
+      spaceDown = down;
+      surface.classList.toggle("zwp-map__surface--pan", down);
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === " ") setSpace(false);
+    };
+    const onBlur = () => setSpace(false);
     const onClickCapture = (event: MouseEvent) => {
       if (!suppressClick) return;
       suppressClick = false;
@@ -724,6 +989,11 @@ export function MapStage(props: { store: PlannerStore }) {
     surface.addEventListener("pointercancel", onPointerEnd);
     surface.addEventListener("lostpointercapture", onLostCapture);
     surface.addEventListener("click", onClickCapture, true);
+    surface.addEventListener("click", onClick);
+    surface.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("keydown", onBoxKey, true);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
     root.addEventListener("gesturestart", onGesture);
     root.addEventListener("gesturechange", onGesture);
     root.addEventListener("gestureend", onGesture);
@@ -734,7 +1004,10 @@ export function MapStage(props: { store: PlannerStore }) {
       if (event.key === "+" || event.key === "=") zoomBy(1.2);
       else if (event.key === "-") zoomBy(1 / 1.2);
       else if (event.key === "0") fit();
-      else if (event.target === surface && event.key.startsWith("Arrow")) {
+      else if (event.key === " " && marks.boxTool.value && !(event.target as Element).closest("button, a, [role]")) {
+        event.preventDefault();
+        setSpace(true);
+      } else if (event.target === surface && event.key.startsWith("Arrow")) {
         event.preventDefault();
         const c = cam;
         const dx = event.key === "ArrowRight" ? -KEY_PAN : event.key === "ArrowLeft" ? KEY_PAN : 0;
@@ -754,6 +1027,12 @@ export function MapStage(props: { store: PlannerStore }) {
       surface.removeEventListener("pointercancel", onPointerEnd);
       surface.removeEventListener("lostpointercapture", onLostCapture);
       surface.removeEventListener("click", onClickCapture, true);
+      surface.removeEventListener("click", onClick);
+      surface.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("keydown", onBoxKey, true);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      endBox();
       root.removeEventListener("gesturestart", onGesture);
       root.removeEventListener("gesturechange", onGesture);
       root.removeEventListener("gestureend", onGesture);
@@ -761,6 +1040,7 @@ export function MapStage(props: { store: PlannerStore }) {
     };
   });
 
+  const mapClass = computed(() => "zwp-map" + (marks.boxTool.value ? " zwp-map--box" : ""));
   const worldClass = computed(
     () =>
       "zwp-map__world zwp-map__world--" +
@@ -787,7 +1067,7 @@ export function MapStage(props: { store: PlannerStore }) {
   const noBranches = computed(() => !store.project.value.root.children?.length && !store.project.value.root.collections?.length);
 
   return (
-    <div class="zwp-map" ref={rootRef}>
+    <div class={mapClass} ref={rootRef}>
       <div
         class="zwp-map__surface"
         ref={surfaceRef}
@@ -804,6 +1084,7 @@ export function MapStage(props: { store: PlannerStore }) {
                     () =>
                       "zwp-map__link" +
                       (link.value.hot ? " zwp-map__link--active" : "") +
+                      (marks.lit.value ? " zwp-map__link--dim" : "") +
                       (link.value.group ? " zwp-map__link--group" : ""),
                   )}
                   d={computed(() => link.value.d)}
@@ -823,6 +1104,8 @@ export function MapStage(props: { store: PlannerStore }) {
           </For>
         </div>
       </div>
+      <div class="zwp-map__box" ref={boxRef} hidden aria-hidden="true" />
+      <div class="zwp-map__tally" ref={tallyRef} hidden aria-hidden="true" />
       <MapToolbar
         store={store}
         map={map}
@@ -832,7 +1115,13 @@ export function MapStage(props: { store: PlannerStore }) {
         anyGathered={anyGathered}
         noCollections={noCollections}
         onSpreadAll={spreadAll}
+        onToggleBox={(event) => {
+          marks.boxTool.value = !marks.boxTool.value;
+          // After a pointer click the map takes focus, so Space pans instead of pressing the button again.
+          if (event.detail) surfaceRef.current?.focus({ preventScroll: true });
+        }}
       />
+      <BulkBar store={store} />
       <Minimap ctx={ctx} camera={camera} stage={stage} onJump={(point) => setCamera(centerOn(cam, point, viewport()))} />
       <div class="zwp-map__float zwp-zoom" role="group" aria-label="拡大縮小">
         <button type="button" class="zwp-icon-button" title="縮小" aria-label="縮小" on:click={() => zoomBy(1 / 1.2)}>

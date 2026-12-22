@@ -2,14 +2,14 @@ import { createHash, randomUUID } from "node:crypto";
 import { lstat, open, readFile, rename, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import {
-  applyPagePatches,
-  applySettingsChange,
+  applyProjectPatch,
   parseProject,
   ProjectValidationError,
   serializeProject,
   validateProject,
   type PagePatchInput,
   type PlannerProject,
+  type ProjectPatch,
   type ProjectSettings,
 } from "../model/index.js";
 import { resolveProjectFile } from "./project-files.js";
@@ -25,12 +25,6 @@ export class LocalStoreError extends Error {
   ) {
     super(message);
   }
-}
-
-export interface ProjectPatch {
-  pages?: PagePatchInput[];
-  /** null removes the settings object. */
-  settings?: ProjectSettings | null;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -51,36 +45,6 @@ export function parsePatch(value: unknown): ProjectPatch {
   }
   if (!patch.pages?.length && !("settings" in patch)) throw invalid("変更内容がありません。");
   return patch;
-}
-
-/** Sets or removes settings, keeping the field before root like the canonical layout. */
-function withSettings(project: PlannerProject, settings: ProjectSettings | null): PlannerProject {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(project)) {
-    if (key === "settings") continue;
-    if (key === "root" && settings) out.settings = structuredClone(settings);
-    out[key] = value;
-  }
-  if (settings && !("settings" in out)) out.settings = structuredClone(settings);
-  return out as unknown as PlannerProject;
-}
-
-/**
- * Applies a patch with the model semantics: settings first (renamed props come
- * as page patches in the same request), then pages, validating the whole
- * project once. Throws ProjectValidationError without touching the input.
- */
-export function applyProjectPatch(project: PlannerProject, patch: ProjectPatch): PlannerProject {
-  if (!("settings" in patch)) return applyPagePatches(project, patch.pages ?? []);
-  if (!patch.pages?.length) {
-    if (patch.settings === null) {
-      const next = withSettings(project, null);
-      validateProject(next);
-      return next;
-    }
-    return applySettingsChange(project, patch.settings!);
-  }
-  return applyPagePatches(withSettings(project, patch.settings ?? null), patch.pages);
 }
 
 export interface ProjectSnapshot {

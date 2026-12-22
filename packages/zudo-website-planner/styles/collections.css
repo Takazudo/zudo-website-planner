@@ -61,21 +61,11 @@
   }
   .zwp-node--collection.zwp-node--chosen,
   .zwp-node--collection.zwp-node--chosen:hover {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
+    outline: 0;
   }
   .zwp-node--collection.zwp-node--chosen .zwp-node__card {
-    border-color: var(--zwp-node-chosen-border);
-    background: var(--zwp-color-accent);
-    color: var(--zwp-color-accent-fg);
-    box-shadow: var(--zwp-node-chosen-shadow);
-  }
-  .zwp-node--collection.zwp-node--chosen :is(.zwp-node__icon, .zwp-node__count) {
-    color: var(--zwp-color-accent-fg);
-  }
-  .zwp-node--chosen .zwp-node__layer {
-    border-color: var(--zwp-color-accent);
+    outline: var(--zwp-node-ring);
+    outline-offset: var(--zwp-node-ring-offset);
   }
   /* A page of this collection is selected: the stack is marked, not filled. */
   .zwp-node--holds .zwp-node__card,
@@ -118,8 +108,15 @@
   .zwp-node--spread .zwp-node__label {
     display: inline;
   }
-  .zwp-map__world .zwp-node.zwp-node--spread:is(.zwp-node--chosen, .zwp-node--holds) {
+  .zwp-map__world .zwp-node.zwp-node--spread.zwp-node--holds {
     border-color: var(--zwp-color-accent);
+  }
+  .zwp-map__world .zwp-node.zwp-node--spread.zwp-node--chosen {
+    outline: var(--zwp-node-ring);
+    outline-offset: var(--zwp-node-ring-offset);
+  }
+  .zwp-node--spread.zwp-node--chosen .zwp-node__card {
+    outline: 0;
   }
   .zwp-node--spread.zwp-node--holds .zwp-node__card {
     color: var(--zwp-color-accent-strong);
@@ -131,6 +128,7 @@
     padding: 5px;
   }
   .zwp-spread__page {
+    position: relative;
     display: block;
     min-width: 0;
     min-height: 0;
@@ -164,15 +162,9 @@
   .zwp-spread__path[hidden] {
     display: none;
   }
-  .zwp-spread__page--chosen,
-  .zwp-spread__page--chosen:hover {
-    border-color: var(--zwp-node-chosen-border);
-    background: var(--zwp-color-accent);
-    color: var(--zwp-color-accent-fg);
-    box-shadow: var(--zwp-node-chosen-shadow);
-  }
-  .zwp-spread__page--chosen .zwp-spread__path {
-    color: var(--zwp-color-accent-fg);
+  .zwp-spread__page--chosen {
+    outline: var(--zwp-node-ring);
+    outline-offset: var(--zwp-node-ring-offset);
   }
   .zwp-spread__rest {
     border-style: dashed;
@@ -381,7 +373,6 @@
       border-color: CanvasText;
       background: Canvas;
     }
-    .zwp-node--collection.zwp-node--chosen .zwp-node__card,
     .zwp-node--holds .zwp-node__card {
       border-color: Highlight;
       border-width: 3px;

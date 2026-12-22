@@ -6,6 +6,10 @@ import { MapStage } from "../map/map-stage.js";
 import { deviceTheme, type PlannerStore } from "../state/store.js";
 import { ThemeMenu } from "./theme-menu.js";
 import { TreePanel } from "../tree/tree-panel.js";
+import { LegendDialog } from "../marks/legend-dialog.js";
+import { bindMarkKeys } from "../marks/mark-keys.js";
+import { marksState } from "../marks/marks-state.js";
+import { MarkToast } from "../marks/mark-toast.js";
 import { Glyph } from "../ui/glyph.js";
 import { AboutButton } from "./about-dialog.js";
 import { BrandMark } from "./brand-mark.js";
@@ -116,6 +120,14 @@ export function AppShell(props: { store: PlannerStore }) {
   scope.effect(() => {
     document.documentElement.dataset.zwpMode = store.viewMode.value;
   });
+  scope.onActivate(() => bindMarkKeys(store));
+  // Reading keeps only the primary selection, and coming back to editing starts from it.
+  scope.effect(() => {
+    if (store.canEdit.value) return;
+    const marks = marksState(store);
+    marks.boxTool.value = false;
+    marks.clearSelection();
+  });
   scope.onActivate(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (store.hasUnsavedWork()) event.preventDefault();
@@ -139,7 +151,7 @@ export function AppShell(props: { store: PlannerStore }) {
   let lastSelected = store.selectedId.value;
   scope.effect(() => {
     const id = store.selectedId.value;
-    if (id !== lastSelected && narrow.value) store.leftOpen.value = false;
+    if (id !== lastSelected && narrow.value && store.selection.value.size < 2) store.leftOpen.value = false;
     lastSelected = id;
   });
   const shadeHidden = computed(() => !(narrow.value && store.leftOpen.value));
@@ -219,7 +231,9 @@ export function AppShell(props: { store: PlannerStore }) {
           <MapStage store={store} />
         </div>
         <DetailsHost store={store} />
+        <MarkToast store={store} />
       </main>
+      <LegendDialog store={store} />
     </div>
   );
 }

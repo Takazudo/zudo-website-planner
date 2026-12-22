@@ -1,4 +1,5 @@
-import { expect, mapNode, nodeBoxes, openPlanner, test, treeEntry } from "../support/fixtures.js";
+import { expect, mapNode, nodeBoxes, openPlanner, setMode, test, treeEntry } from "../support/fixtures.js";
+import { boxTool, bulkBar } from "../support/marks.js";
 
 // The full public demo: ~800 production pages over three projects (apps/demo).
 test.use({ initialSelection: null });
@@ -64,4 +65,30 @@ test("switches to the independently derived English site", async ({ page }) => {
   await expect(treeEntry(page, "en-home")).toBeVisible();
   await project(page).selectOption("planner/guides.json");
   await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(10);
+});
+
+test("a selection box over the whole open site toggles classes without rendering nodes", async ({ page }) => {
+  await openPlanner(page);
+  await setMode(page, "edit");
+  await page.getByRole("button", { name: "マップをすべて展開" }).click();
+  await expect(page.locator(".zwp-map [data-node-id]")).toHaveCount(426);
+  await page.getByRole("button", { name: "全体を表示" }).click();
+  await boxTool(page).click();
+  await page.evaluate(() => {
+    const state = window as unknown as { __rendered: number };
+    state.__rendered = 0;
+    new MutationObserver((records) => (state.__rendered += records.length)).observe(document.querySelector(".zwp-map__world")!, {
+      childList: true,
+      subtree: true,
+    });
+  });
+  const map = (await page.locator(".zwp-map").boundingBox())!;
+  await page.mouse.move(map.x + 40, map.y + 140);
+  await page.mouse.down();
+  await page.mouse.move(map.x + map.width - 40, map.y + map.height - 100, { steps: 20 });
+  const hits = await page.locator(".zwp-map__hit").count();
+  expect(hits).toBeGreaterThan(50);
+  expect(await page.evaluate(() => (window as unknown as { __rendered: number }).__rendered)).toBe(0);
+  await page.mouse.up();
+  await expect(bulkBar(page)).toBeVisible();
 });

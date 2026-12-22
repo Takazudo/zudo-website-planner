@@ -1,11 +1,10 @@
 import { batch, computed, signal, type ReadonlySignal, type Signal } from "@takazudo/zfb/zudo-react";
 import { initialViewMode, type AppConfig, type ViewMode } from "../../config/index.js";
 import {
-  applyPagePatches,
+  applyProjectPatch,
   applySettingsChange,
   countChanges,
   createChangeSet,
-  findNode,
   hasSelectable,
   indexCollections,
   indexTree,
@@ -14,6 +13,7 @@ import {
   type FlatNode,
   type PagePatchInput,
   type PlannerProject,
+  type ProjectPatch,
   type ProjectSettings,
   type SettingsChangeOptions,
 } from "../../model/index.js";
@@ -27,6 +27,8 @@ export interface ProjectRecord {
   current: PlannerProject;
   /** Server revision (ETag) of the file on disk. Local mode only. */
   rev?: string;
+  /** A new identity for every imported working copy that kept its baseline, so session undo steps end with it. */
+  imported?: symbol;
 }
 
 export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "failed" | "conflict";
@@ -51,7 +53,7 @@ export type CommitResult = { ok: true } | { ok: false; message: string };
  */
 export interface PersistenceAdapter {
   /** Called after every accepted edit with the affected page patches and/or settings. */
-  enqueue(file: string, change: { pages?: PagePatchInput[]; settings?: ProjectSettings }, options?: { immediate?: boolean }): void;
+  enqueue(file: string, change: ProjectPatch, options?: { immediate?: boolean }): void;
   /** Sends pending work now (explicit 完了 or leaving). */
   flush(): Promise<void>;
   /** True while edits have not reached their destination. */
@@ -81,8 +83,10 @@ export interface PlannerStore {
   /** Collection nodes by id. */
   collections: ReadonlySignal<Map<string, FlatCollection>>;
 
-  /** A page id or a collection id. */
+  /** The primary selection, a page id or a collection id. It drives details, tree reveal and the stored selection. */
   selectedId: Signal<string>;
+  /** Every selected id, always including selectedId. Holds more than one only in edit mode. */
+  selection: ReadonlySignal<ReadonlySet<string>>;
   viewMode: Signal<ViewMode>;
   /** True when content editing controls may be shown and used. */
   canEdit: ReadonlySignal<boolean>;
@@ -111,9 +115,13 @@ export interface PlannerStore {
   setPersistence(adapter: PersistenceAdapter): void;
 
   select(id: string): void;
+  /** Selects several nodes. The primary stays when it is one of them, unless another is given. */
+  selectMany(ids: Iterable<string>, primary?: string): void;
   switchProject(file: string): void;
   /** flush lets an editor that is closing because the mode changed save text it already accepted. */
   commitPage(patch: PagePatchInput, options?: { immediate?: boolean; flush?: boolean }): CommitResult;
+  /** Commits many page and collection changes, and optionally the settings, as one validated change and one write. */
+  commitPatch(patch: ProjectPatch, options?: { immediate?: boolean }): CommitResult;
   commitSettings(settings: ProjectSettings, options?: SettingsChangeOptions): CommitResult;
   /** Replaces a project's working copy, for example after a JSON import. Keeps the baseline. */
   replaceProject(file: string, project: PlannerProject, rev?: string): void;
@@ -171,6 +179,14 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   );
   const viewMode = signal<ViewMode>(initialViewMode(init.config, init.environment));
   const canEdit = computed(() => init.config.allowEdit && viewMode.value === "edit");
+  const many = signal<{ file: string; primary: string; ids: readonly string[] } | null>(null);
+  const selection = computed<ReadonlySet<string>>(() => {
+    const id = selectedId.value;
+    const group = many.value;
+    // Anything that moves the primary by itself (a project switch, a reload from disk) ends the group.
+    if (!group || !canEdit.value || group.file !== activeFile.value || group.primary !== id) return new Set([id]);
+    return new Set(group.ids.filter((other) => index.value.has(other) || collections.value.has(other)));
+  });
   const themePreference = signal<ThemePreference>(storedThemePreference());
   const systemTheme = signal<Theme>(deviceTheme());
   const theme = computed<Theme>(() => (themePreference.value === "system" ? systemTheme.value : themePreference.value));
@@ -179,6 +195,26 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
   const changes = computed(() => createChangeSet(record.value.baseline, record.value.current));
   const changeCount = computed(() => countChanges(changes.value));
   let persistence: PersistenceAdapter = NULL_PERSISTENCE;
+
+  const choose = (id: string, ids: readonly string[] | null) => {
+    batch(() => {
+      selectedId.value = id;
+      many.value = ids && ids.length > 1 ? { file: activeFile.value, primary: id, ids } : null;
+    });
+    writeStored(SELECTION_KEY, { file: activeFile.value, id });
+  };
+  const READ_ONLY: CommitResult = { ok: false, message: "閲覧モードでは編集できません。" };
+  const commit = (patch: ProjectPatch, options?: { immediate?: boolean }): CommitResult => {
+    const file = activeFile.value;
+    try {
+      const next = applyProjectPatch(record.value.current, patch);
+      updateRecord(file, (r) => ({ ...r, current: next }));
+      persistence.enqueue(file, patch, options);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: (error as Error).message };
+    }
+  };
 
   const updateRecord = (file: string, update: (record: ProjectRecord) => ProjectRecord) => {
     projects.value = projects.value.map((r) => (r.file === file ? update(r) : r));
@@ -197,6 +233,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
     index,
     collections,
     selectedId,
+    selection,
     viewMode,
     canEdit,
     themePreference,
@@ -219,8 +256,13 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
     },
     select(id) {
       if (!index.value.has(id) && !collections.value.has(id)) return;
-      selectedId.value = id;
-      writeStored(SELECTION_KEY, { file: activeFile.value, id });
+      choose(id, null);
+    },
+    selectMany(ids, primary) {
+      const known = [...new Set(ids)].filter((id) => index.value.has(id) || collections.value.has(id));
+      if (!known.length) return;
+      const kept = primary ?? selectedId.value;
+      choose(known.includes(kept) ? kept : known[0], known);
     },
     switchProject(file) {
       const next = projects.value.find((p) => p.file === file);
@@ -233,19 +275,14 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       writeStored(SELECTION_KEY, { file, id: next.current.root.id });
     },
     commitPage(patch, { flush = false, ...options } = {}) {
-      if (!init.config.allowEdit || (!canEdit.value && !flush)) return { ok: false, message: "閲覧モードでは編集できません。" };
-      const file = activeFile.value;
-      try {
-        const next = applyPagePatches(record.value.current, [patch]);
-        updateRecord(file, (r) => ({ ...r, current: next }));
-        persistence.enqueue(file, { pages: [patch] }, options);
-        return { ok: true };
-      } catch (error) {
-        return { ok: false, message: (error as Error).message };
-      }
+      if (!init.config.allowEdit || (!canEdit.value && !flush)) return READ_ONLY;
+      return commit({ pages: [patch] }, options);
+    },
+    commitPatch(patch, options) {
+      return canEdit.value ? commit(patch, options) : READ_ONLY;
     },
     commitSettings(settings, options) {
-      if (!canEdit.value) return { ok: false, message: "閲覧モードでは編集できません。" };
+      if (!canEdit.value) return READ_ONLY;
       const file = activeFile.value;
       try {
         const before = record.value.current;
@@ -253,9 +290,10 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
         updateRecord(file, (r) => ({ ...r, current: next }));
         const rewritesPages = Object.keys(options?.renames ?? {}).length > 0 || (options?.removeKeys?.length ?? 0) > 0;
         // Renames and removals rewrite page props, so those pages travel with the settings in one write.
+        const old = indexTree(before.root);
         const pages: PagePatchInput[] = rewritesPages
           ? [...indexTree(next.root).values()]
-              .filter(({ node }) => JSON.stringify(node.props) !== JSON.stringify(findNode(before.root, node.id)?.props))
+              .filter(({ node }) => JSON.stringify(node.props) !== JSON.stringify(old.get(node.id)?.node.props))
               .map(({ node }) => ({ id: node.id, props: node.props ?? null }))
           : [];
         persistence.enqueue(file, { settings, pages }, { immediate: true });
@@ -265,7 +303,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       }
     },
     replaceProject(file, next, rev) {
-      updateRecord(file, (r) => ({ ...r, current: next, rev: rev ?? r.rev }));
+      updateRecord(file, (r) => ({ ...r, current: next, rev: rev ?? r.rev, imported: next === r.current ? r.imported : Symbol() }));
       if (file === activeFile.value && !hasSelectable(next.root, selectedId.value)) selectedId.value = next.root.id;
     },
     setDraft(pageId, text) {
