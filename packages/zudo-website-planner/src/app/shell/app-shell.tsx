@@ -122,8 +122,11 @@ export function AppShell(props: { store: PlannerStore }) {
   });
   scope.onActivate(() => bindMarkKeys(store));
   // Reading keeps only the primary selection, and coming back to editing starts from it.
+  let editing = store.canEdit.value;
   scope.effect(() => {
-    if (store.canEdit.value) return;
+    const before = editing;
+    editing = store.canEdit.value;
+    if (editing || !before) return;
     const marks = marksState(store);
     marks.boxTool.value = false;
     marks.clearSelection();

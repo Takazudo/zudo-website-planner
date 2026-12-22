@@ -222,6 +222,22 @@ test.describe("color marks", () => {
     await drag("left");
     await page.keyboard.up("Space");
 
+    // A clicked card does not keep the focus, so Space still pans.
+    await mapNode(page, "ref")
+      .locator(".zwp-node__card")
+      .click({ modifiers: ["Shift"] });
+    await mapNode(page, "ref")
+      .locator(".zwp-node__card")
+      .click({ modifiers: ["Shift"] });
+    await page.keyboard.down("Space");
+    await drag("left");
+    await page.keyboard.up("Space");
+    // A missed click while adding keeps the selection.
+    await page.keyboard.down("Control");
+    await page.mouse.click(340, 640);
+    await page.keyboard.up("Control");
+    await expect(selectedNodes(page)).toHaveCount(3);
+
     // An empty click with the tool on returns to one selected page.
     await page.mouse.click(340, 640);
     await expect(selectedNodes(page)).toHaveCount(1);
@@ -235,6 +251,10 @@ test.describe("color marks", () => {
     await details(page).getByRole("button", { name: "下層も選択" }).click();
     await expect(bulkBar(page)).toContainText("9 ページ");
     await expect(bulkBar(page)).toContainText("折りたたみ中");
+    await page.locator(".zwp-tree__query").fill("サポート");
+    await page.locator('.zwp-tree__row--result .zwp-tree__entry[data-tree-entry="support"]').click({ modifiers: ["Shift"] });
+    await expect(bulkBar(page)).toContainText("10 ページ");
+    await expect(page.locator(".zwp-tree__row--result.zwp-tree__row--active")).toHaveCount(1);
     await bulkBar(page).getByRole("button", { name: "選択を解除" }).click();
     await expect(bulkBar(page)).toBeHidden();
   });

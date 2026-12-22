@@ -382,6 +382,7 @@
     }
     .zwp-map__toolbar button {
       padding: 0 7px;
+      min-width: 32px;
     }
   }
 

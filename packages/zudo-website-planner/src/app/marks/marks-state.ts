@@ -11,7 +11,7 @@ import {
 } from "../../model/index.js";
 import { formatCount } from "../collections/collection-glyph.js";
 import { openDialog } from "../details/details-state.js";
-import { mapState } from "../map/map-state.js";
+import { mapState, SPREAD_MEMBER_LIMIT } from "../map/map-state.js";
 import type { CommitResult, PlannerStore, ProjectRecord } from "../state/store.js";
 import { markedNodes, MarkHistory, restorePatch, takeSnapshot } from "./mark-history.js";
 
@@ -35,7 +35,7 @@ export interface MarksState {
   countOf(markId: string): number;
   marksOf(id: string): MarkDefinition[];
   /** Marks on the nodes below a folded page or inside a gathered collection, with the number of marked nodes. */
-  hiddenMarks(node: PlannerNode | PlannerCollection): { marks: MarkDefinition[]; count: number };
+  hiddenMarks(node: PlannerNode | PlannerCollection, shown?: number): { marks: MarkDefinition[]; count: number };
 
   /** Highlighted marks. Session state, never saved. */
   highlight: ReadonlySignal<ReadonlySet<string>>;
@@ -45,6 +45,8 @@ export interface MarksState {
   matches: ReadonlySignal<readonly string[]>;
   /** How many matches the map does not draw now. */
   hiddenMatches: ReadonlySignal<number>;
+  /** Matches past the tile limit of their collection: the map never draws them. */
+  undrawableMatches: ReadonlySignal<number>;
   /** Drawn nodes that stay full while highlighting: matches, and the nodes that hold a folded match. Null when off. */
   lit: ReadonlySignal<ReadonlySet<string> | null>;
   /** Unfolds the map down to every match. */
@@ -107,7 +109,14 @@ export function marksState(store: PlannerStore): MarksState {
     const on = highlight.value;
     return on.size ? [...marked.value].filter(([, ids]) => ids.some((id) => on.has(id))).map(([id]) => id) : [];
   });
-  const hiddenMatches = computed(() => matches.value.filter((id) => !map.drawn.value.has(id)).length);
+  const undrawable = computed(
+    () =>
+      new Set(
+        [...store.collections.value.values()].flatMap(({ collection }) => collection.pages.slice(SPREAD_MEMBER_LIMIT).map(({ id }) => id)),
+      ),
+  );
+  const undrawableMatches = computed(() => matches.value.filter((id) => undrawable.value.has(id)).length);
+  const hiddenMatches = computed(() => matches.value.filter((id) => !map.drawn.value.has(id) && !undrawable.value.has(id)).length);
   const lit = computed<ReadonlySet<string> | null>(() => {
     if (!highlight.value.size) return null;
     const out = new Set<string>();
@@ -163,10 +172,10 @@ export function marksState(store: PlannerStore): MarksState {
       const ids = marked.value.get(id);
       return ids ? legend.value.filter((mark) => ids.includes(mark.id)) : [];
     },
-    hiddenMarks(node) {
+    hiddenMarks(node, shown = 0) {
       const inside =
         "pages" in node
-          ? node.pages
+          ? node.pages.slice(shown)
           : [...flattenTree(node).map((entry) => entry.node), ...flattenCollections(node).map((entry) => entry.collection)];
       const used = inside.filter((other) => other !== node && other.marks?.length);
       return { marks: legend.value.filter(({ id }) => used.some((other) => other.marks!.includes(id))), count: used.length };
@@ -183,6 +192,7 @@ export function marksState(store: PlannerStore): MarksState {
     },
     matches,
     hiddenMatches,
+    undrawableMatches,
     lit,
     openMatches() {
       const closed = new Set(map.closed.value);
@@ -226,9 +236,14 @@ export function marksState(store: PlannerStore): MarksState {
       });
     },
     clearSelection() {
+      const id = store.selectedId.value;
+      const folded = entryOf(id)
+        ?.ancestry.slice(0, -1)
+        .find((above) => map.closed.value.has(above));
       batch(() => {
         picked.value = false;
-        store.select(store.selectedId.value);
+        // Like folding a branch with one page selected, this never leaves a selection the map does not show.
+        store.select(folded ?? id);
       });
     },
     holders: computed(() => {

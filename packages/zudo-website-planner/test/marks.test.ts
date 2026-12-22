@@ -21,6 +21,7 @@ import {
 import { reviewEntries } from "../src/app/data/review.js";
 import { rebaseProject } from "../src/app/data/persistence.js";
 import { settingsFromDrafts } from "../src/app/details/property-format.js";
+import { mapState } from "../src/app/map/map-state.js";
 import { marksState } from "../src/app/marks/marks-state.js";
 import { markCardStyle } from "../src/app/marks/mark-colors.js";
 import { createPlannerStore, type PersistenceAdapter } from "../src/app/state/store.js";
@@ -231,6 +232,9 @@ describe("bulk marking and undo", () => {
     state.redo();
     store.replaceProject(FILE, withLegend());
     expect(state.undo()).toBe(false);
+    state.toggleMark("check", ["a"]);
+    rebaseProject(store, FILE, withLegend());
+    expect(state.undo()).toBe(false);
   });
 
   it("does nothing in read mode", () => {
@@ -254,6 +258,40 @@ describe("selection and highlight", () => {
     expect(new Set(state.below.value)).toEqual(new Set(["a1", "a2", "p1", "p2"]));
     store.select("b");
     expect([...store.selection.value]).toEqual(["b"]);
+  });
+
+  it("does not bring a group back after a visit to another project", () => {
+    const { store } = makeStore(withLegend());
+    store.projects.value = [...store.projects.value, { ...store.projects.value[0]!, file: "planner/other.json" }];
+    store.selectMany(["home", "a", "b"], "home");
+    store.switchProject("planner/other.json");
+    store.switchProject(FILE);
+    expect([...store.selection.value]).toEqual(["home"]);
+  });
+
+  it("clearing a group whose primary was folded away selects the folded page", () => {
+    const { store, state } = makeStore(withLegend());
+    const map = mapState(store);
+    map.setClosed(new Set());
+    store.selectMany(["a1", "a2"]);
+    map.setClosed(new Set(["a"]));
+    state.clearSelection();
+    expect([...store.selection.value]).toEqual(["a"]);
+  });
+
+  it("counts matches past the tile limit apart from folded ones", () => {
+    const project = withLegend();
+    findCollection(project.root, "posts")!.pages = Array.from({ length: 250 }, (_, i) => page("m" + i)) as never;
+    const { state } = makeStore(project);
+    state.toggleMark("check", ["m0", "m220"]);
+    state.toggleHighlight("check");
+    expect(state.hiddenMatches.value).toBe(1);
+    expect(state.undrawableMatches.value).toBe(1);
+    state.openMatches();
+    expect(state.hiddenMatches.value).toBe(0);
+    const posts = findCollection(project.root, "posts")!;
+    posts.pages[220]!.marks = ["check"];
+    expect(state.hiddenMarks(posts, 200).count).toBe(1);
   });
 
   it("lights the nearest drawn node for a folded match", () => {

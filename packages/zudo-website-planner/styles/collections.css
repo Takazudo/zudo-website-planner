@@ -166,6 +166,11 @@
     outline: var(--zwp-node-ring);
     outline-offset: var(--zwp-node-ring-offset);
   }
+  /* The selection ring takes the outline here, so keyboard focus is drawn inside it. */
+  .zwp-node--collection.zwp-node--chosen .zwp-node__card:focus-visible,
+  .zwp-spread__page--chosen:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--zwp-color-accent);
+  }
   .zwp-spread__rest {
     border-style: dashed;
     background: none;
@@ -376,6 +381,10 @@
     .zwp-node--holds .zwp-node__card {
       border-color: Highlight;
       border-width: 3px;
+    }
+    .zwp-node--collection.zwp-node--chosen .zwp-node__card:focus-visible,
+    .zwp-spread__page--chosen:focus-visible {
+      outline: 5px double Highlight;
     }
   }
 }

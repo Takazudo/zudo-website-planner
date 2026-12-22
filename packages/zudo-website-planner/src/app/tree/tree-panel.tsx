@@ -240,22 +240,23 @@ function CollectionSearchRow(props: { ctx: TreeContext; match: CollectionMatch; 
   const { ctx, match, query } = props;
   const { store, map } = ctx;
   const collection = match.collection;
-  const active = computed(() => store.selectedId.value === collection.id);
+  const active = computed(() => store.selection.value.has(collection.id));
   const rowClass = computed(
     () => "zwp-tree__row zwp-tree__row--result zwp-tree__row--collection" + (active.value ? " zwp-tree__row--active" : ""),
   );
   const current = computed(() => (active.value ? "page" : null));
   const name = nodeName(collection, map.view.value.full);
   const count = formatCount(collection.pages.length);
+  const markNames = computed(() => markNamesSuffix(ctx.marks.marksOf(collection.id)));
   return (
     <div class={rowClass} data-tree-id={collection.id} data-tree-kind="collection">
       <button
         type="button"
         class="zwp-tree__entry"
         data-tree-entry={collection.id}
-        title={collection.title + "  コレクション · " + count + " ページ"}
+        title={computed(() => collection.title + "  コレクション · " + count + " ページ" + markNames.value)}
         aria-current={current}
-        on:click={() => store.select(collection.id)}
+        on:click={(event) => ctx.marks.pick(collection.id, event)}
       >
         <CollectionStackGlyph class="zwp-tree__icon zwp-tree__stack-icon" />
         <span class="zwp-tree__result">
@@ -266,7 +267,9 @@ function CollectionSearchRow(props: { ctx: TreeContext; match: CollectionMatch; 
             コレクション · {count} ページ · {nodeName(match.holder, map.view.value.full)}
           </span>
         </span>
+        <span class="zwp-visually-hidden">{markNames}</span>
       </button>
+      <NodeMarkDots store={store} id={collection.id} />
     </div>
   );
 }
@@ -275,10 +278,11 @@ function SearchRow(props: { ctx: TreeContext; match: PageMatch; query: string })
   const { ctx, match, query } = props;
   const { store, map } = ctx;
   const node = match.node;
-  const active = computed(() => store.selectedId.value === node.id);
+  const active = computed(() => store.selection.value.has(node.id));
   const rowClass = computed(() => "zwp-tree__row zwp-tree__row--result" + (active.value ? " zwp-tree__row--active" : ""));
   const current = computed(() => (active.value ? "page" : null));
   const name = nodeName(node, map.view.value.full);
+  const markNames = computed(() => markNamesSuffix(ctx.marks.marksOf(node.id)));
   const titleHidden = name === node.title || !match.titleMatch;
   return (
     <div class={rowClass} data-tree-id={node.id}>
@@ -286,9 +290,9 @@ function SearchRow(props: { ctx: TreeContext; match: PageMatch; query: string })
         type="button"
         class="zwp-tree__entry"
         data-tree-entry={node.id}
-        title={node.title + "  " + node.path}
+        title={computed(() => node.title + "  " + node.path + markNames.value)}
         aria-current={current}
-        on:click={() => store.select(node.id)}
+        on:click={(event) => ctx.marks.pick(node.id, event)}
       >
         <NodeIcon store={store} id={node.icon} class="zwp-tree__icon" />
         <span class="zwp-tree__result">
@@ -310,7 +314,9 @@ function SearchRow(props: { ctx: TreeContext; match: PageMatch; query: string })
             </span>
           ) : null}
         </span>
+        <span class="zwp-visually-hidden">{markNames}</span>
       </button>
+      <NodeMarkDots store={store} id={node.id} />
     </div>
   );
 }

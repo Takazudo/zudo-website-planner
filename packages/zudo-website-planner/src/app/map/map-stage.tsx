@@ -96,7 +96,7 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
     const lit = ctx.marks.lit.value;
     return Boolean(lit && !lit.has(id) && !(open.value && item.value.collection.pages.some((page) => lit.has(page.id))));
   });
-  const hiddenMarks = computed(() => (open.value ? { marks: [], count: 0 } : ctx.marks.hiddenMarks(item.value.collection)));
+  const hiddenMarks = computed(() => ctx.marks.hiddenMarks(item.value.collection, open.value ? SPREAD_MEMBER_LIMIT : 0));
   const pressed = computed(() => (chosen.value ? "true" : "false"));
   const placed = computed(() => ctx.geometry.value?.nodes.get(id));
   const className = computed(
@@ -500,6 +500,10 @@ export function MapStage(props: { store: PlannerStore }) {
       .sort((a, b) => Number(a.hot) - Number(b.hot));
   });
 
+  const isFolded = (id: string) => {
+    const entry = store.index.value.get(id) ?? store.collections.value.get(id);
+    return Boolean(entry?.ancestry.slice(0, -1).some((above) => map.closed.value.has(above)));
+  };
   const fold = (id: string) => {
     const closed = new Set(map.closed.value);
     if (closed.has(id)) closed.delete(id);
@@ -541,6 +545,8 @@ export function MapStage(props: { store: PlannerStore }) {
   const pick = (id: string, event: MouseEvent) => {
     if (event.shiftKey || event.metaKey || event.ctrlKey) keepCamera(() => marks.pick(id, event));
     else marks.pick(id, event);
+    // With the tool on, Space pans the map. A focused card would take it as a click.
+    if (marks.boxTool.value && event.detail) surfaceRef.current?.focus({ preventScroll: true });
   };
   const ctx: MapContext = { store, map, marks, pick, geometry, hot, focus, fold, spread, narrow };
 
@@ -562,12 +568,16 @@ export function MapStage(props: { store: PlannerStore }) {
 
   // Selection from anywhere: open the map path to it, then reveal it if it is off screen.
   let firstSelection = true;
+  let wasSeveral = false;
   scope.effect(() => {
     const id = focus.value;
     const several = store.selection.value.size > 1;
     const quiet = quietFocus === id;
     quietFocus = null;
-    if (id === selectedNow && !firstSelection) return;
+    // Folding leaves a group selected. If one of its folded pages is then chosen alone, it must show.
+    const alone = wasSeveral && !several;
+    wasSeveral = several;
+    if (id === selectedNow && !firstSelection && !(alone && isFolded(id))) return;
     selectedNow = id;
     if (firstSelection) {
       firstSelection = false;
@@ -942,7 +952,8 @@ export function MapStage(props: { store: PlannerStore }) {
       if (event.target === surface) onPointerEnd(event);
     };
     const onClick = (event: MouseEvent) => {
-      if (marks.boxTool.value && !event.shiftKey && !(event.target as Element).closest(".zwp-node")) marks.clearSelection();
+      if (marks.boxTool.value && !(event.shiftKey || event.metaKey || event.ctrlKey) && !(event.target as Element).closest(".zwp-node"))
+        marks.clearSelection();
     };
     const onMouseDown = (event: MouseEvent) => {
       // Keeps the browser's autoscroll off the middle button.

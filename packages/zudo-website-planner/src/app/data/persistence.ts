@@ -78,7 +78,13 @@ export function rebaseProject(store: PlannerStore, file: string, project: Planne
   batch(() => {
     store.projects.value = store.projects.value.map((r) =>
       r.file === file
-        ? { ...r, baseline: Object.freeze(structuredClone(project)) as PlannerProject, current: project, rev: rev ?? r.rev }
+        ? {
+            ...r,
+            baseline: Object.freeze(structuredClone(project)) as PlannerProject,
+            current: project,
+            rev: rev ?? r.rev,
+            imported: undefined,
+          }
         : r,
     );
     if (file === store.activeFile.value && !hasSelectable(project.root, store.selectedId.value)) store.selectedId.value = project.root.id;

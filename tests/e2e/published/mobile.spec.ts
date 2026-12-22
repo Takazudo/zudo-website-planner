@@ -58,9 +58,15 @@ async function smallControls(page: Page, selectors: string[]): Promise<string[]>
 
 test("map controls and tree rows have touch-sized hit boxes", async ({ page }) => {
   await openPlanner(page);
-  expect(await smallControls(page, [".zwp-zoom button:visible", ".zwp-map__prefs", ".zwp-map__expand", ".zwp-project__select"])).toEqual(
-    [],
-  );
+  expect(
+    await smallControls(page, [
+      ".zwp-zoom button:visible",
+      ".zwp-map__prefs",
+      ".zwp-map__legend",
+      ".zwp-map__expand",
+      ".zwp-project__select",
+    ]),
+  ).toEqual([]);
   await page.getByRole("button", { name: "サイトツリーの表示切替" }).click();
   const entry = (await treeEntry(page, "products").boundingBox())!;
   expect(entry.height).toBeGreaterThanOrEqual(32);

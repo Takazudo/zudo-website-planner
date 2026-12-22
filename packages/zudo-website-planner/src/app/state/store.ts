@@ -269,6 +269,7 @@ export function createPlannerStore(init: StoreInit): PlannerStore {
       if (!next || file === activeFile.value) return;
       batch(() => {
         activeFile.value = file;
+        many.value = null;
         selectedId.value = next.current.root.id;
         store.query.value = "";
       });
