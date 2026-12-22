@@ -33,6 +33,7 @@ export const UI_ICON_IDS = [
   "search",
   "settings",
   "eye",
+  "eye-off",
   "pen",
   "code",
   "moon",

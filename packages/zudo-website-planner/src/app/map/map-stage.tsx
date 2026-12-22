@@ -87,6 +87,7 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
   const count = computed(() => item.value.collection.pages.length);
   const countText = computed(() => formatCount(count.value) + " ページ");
   const own = computed(() => ctx.marks.marksOf(id));
+  const colored = computed(() => ctx.marks.mapMarksOf(id));
   const showNames = computed(() => map.view.value.markNames);
   const accessibleName = computed(() => {
     const c = item.value.collection;
@@ -112,13 +113,13 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
       (holds.value ? " zwp-node--holds" : "") +
       (placed.value?.stack ? " zwp-node--stack" : "") +
       (count.value === 0 ? " zwp-node--empty" : "") +
-      (own.value.length ? " zwp-node--marked" : "") +
+      (colored.value.length ? " zwp-node--marked" : "") +
       (dim.value ? " zwp-node--dim" : "") +
       (ctx.hot.value.has(id) ? " zwp-node--path" : ""),
   );
   const style = computed(() => {
     const p = placed.value;
-    return { ...(p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" }), ...markCardStyle(own.value) };
+    return { ...(p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" }), ...markCardStyle(colored.value) };
   });
   const title = computed(() => item.value.collection.title + "  " + countText.value + markNamesSuffix(own.value));
   const members = computed(() => (open.value ? item.value.collection.pages.slice(0, SPREAD_MEMBER_LIMIT) : []));
@@ -148,9 +149,9 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
         <span class="zwp-node__copy">
           <span class="zwp-node__label">{name}</span>
           <span class="zwp-node__count">{countText}</span>
-          <MarkNames marks={own} on={showNames} />
+          <MarkNames marks={colored} on={showNames} />
         </span>
-        <MarkBar marks={own} />
+        <MarkBar marks={colored} />
       </button>
       <HiddenMarks hidden={hiddenMarks} />
       <Show when={open}>
@@ -161,6 +162,7 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
                 const memberId = page.value.id;
                 const active = computed(() => store.selection.value.has(memberId));
                 const marks = computed(() => ctx.marks.marksOf(memberId));
+                const colored = computed(() => ctx.marks.mapMarksOf(memberId));
                 const names = computed(() => markNamesSuffix(marks.value));
                 const faded = computed(() => Boolean(ctx.marks.lit.value && !ctx.marks.lit.value.has(memberId)));
                 return (
@@ -170,10 +172,10 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
                       () =>
                         "zwp-spread__page" +
                         (active.value ? " zwp-spread__page--chosen" : "") +
-                        (marks.value.length ? " zwp-spread__page--marked" : "") +
+                        (colored.value.length ? " zwp-spread__page--marked" : "") +
                         (faded.value ? " zwp-spread__page--dim" : ""),
                     )}
-                    style={computed(() => markCardStyle(marks.value))}
+                    style={computed(() => markCardStyle(colored.value))}
                     data-member-id={memberId}
                     title={computed(() => page.value.title + "  " + page.value.path + names.value)}
                     aria-pressed={computed(() => (active.value ? "true" : "false"))}
@@ -183,9 +185,9 @@ function MapCollectionView(props: { ctx: MapContext; item: ReadonlySignal<Visibl
                     <span class="zwp-spread__path" hidden={hidePath}>
                       {computed(() => relativePath(page.value.path, false))}
                     </span>
-                    <MarkNames marks={marks} on={showNames} />
+                    <MarkNames marks={colored} on={showNames} />
                     <span class="zwp-visually-hidden">{names}</span>
-                    <MarkBar marks={marks} />
+                    <MarkBar marks={colored} />
                   </button>
                 );
               }}
@@ -232,6 +234,7 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
   const isRoot = computed(() => item.value.parentId === null);
   const name = computed(() => nodeName(item.value.node, map.view.value.full));
   const own = computed(() => ctx.marks.marksOf(id));
+  const colored = computed(() => ctx.marks.mapMarksOf(id));
   const showNames = computed(() => map.view.value.markNames);
   const title = computed(() => item.value.node.title + "  " + item.value.node.path + markNamesSuffix(own.value));
   const accessibleName = computed(() => {
@@ -251,7 +254,7 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
     () =>
       "zwp-node" +
       (isRoot.value ? " zwp-node--root" : "") +
-      (own.value.length ? " zwp-node--marked" : "") +
+      (colored.value.length ? " zwp-node--marked" : "") +
       (dim.value ? " zwp-node--dim" : "") +
       (chosen.value ? " zwp-node--chosen" : "") +
       (placed.value?.stack ? " zwp-node--stack" : "") +
@@ -259,7 +262,7 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
   );
   const style = computed(() => {
     const p = placed.value;
-    return { ...(p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" }), ...markCardStyle(own.value) };
+    return { ...(p ? { left: p.x + "px", top: p.y + "px" } : { visibility: "hidden" }), ...markCardStyle(colored.value) };
   });
   const icon = computed(() => [{ icon: item.value.node.icon ?? "" }]);
   const branch = computed(() => item.value.branch);
@@ -285,9 +288,9 @@ function MapNodeView(props: { ctx: MapContext; item: ReadonlySignal<VisiblePage>
           <span class="zwp-node__path" hidden={hidePath}>
             {path}
           </span>
-          <MarkNames marks={own} on={showNames} />
+          <MarkNames marks={colored} on={showNames} />
         </span>
-        <MarkBar marks={own} />
+        <MarkBar marks={colored} />
       </button>
       <HiddenMarks hidden={hiddenMarks} />
       <Show when={branch}>
@@ -372,7 +375,7 @@ function Minimap(props: {
             );
             const fill = computed(() => {
               const on = ctx.marks.highlight.value;
-              const mark = chosen.value ? undefined : ctx.marks.marksOf(id).find((m) => !on.size || on.has(m.id));
+              const mark = chosen.value ? undefined : ctx.marks.mapMarksOf(id).find((m) => !on.size || on.has(m.id));
               return mark ? { fill: "var(--zwp-mark)", ...markColorStyle(mark.color) } : {};
             });
             const cls = computed(
@@ -684,6 +687,7 @@ export function MapStage(props: { store: PlannerStore }) {
   scope.effect(() => {
     void marks.legend.value;
     void marks.marked.value;
+    void marks.hiddenOnMap.value;
     if (!map.view.value.markNames && !namesShown) return;
     namesShown = map.view.value.markNames;
     queueMicrotask(() => {
