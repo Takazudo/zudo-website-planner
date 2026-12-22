@@ -37,7 +37,9 @@ npm は、レジストリにまだ存在しないパッケージに trusted publ
 
 ## 通常の手順
 
-1. 両パッケージの `version` と `RUNTIME_VERSION` を揃えて更新する PR を作り、`main` にマージします。
+Claude Code や Codex では `/l-make-release` を実行します。バージョンの決定、変更履歴の作成、公開、公開後の確認までを行います。手順の詳細は `.claude/skills/l-make-release/SKILL.md` にあり、以下はその概要です。
+
+1. 両パッケージの `version` と `RUNTIME_VERSION` を揃えて更新し、両言語の `changelog/v<version>.mdx` と各パッケージの `CHANGELOG.md` を書いた PR を作り、`main` にマージします。変更履歴は公開前に書きます。
 2. 手元で検証できます (ワークフローも同じ検証を行います)。
 
    ```sh
@@ -68,4 +70,4 @@ npm は、レジストリにまだ存在しないパッケージに trusted publ
    - `github-release`: `v<version>` のタグと GitHub Release を作ります。
 
 5. 空のディレクトリで `npm create @takazudo/zudo-website-planner@latest check-plan` を実行し、`npm install`、`npm run validate`、`npm run build` が通ることを確認します。
-6. `AGENTS.md` に従い、確認できた変更を両言語の `changelog/v<version>.mdx` に移し、インストール案内を更新します。
+6. GitHub Release の本文を、英語の `changelog/v<version>.mdx` の内容に置き換えます。

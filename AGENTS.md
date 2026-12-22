@@ -7,6 +7,6 @@ For changes to planner behavior, schema, CLI, initializer, public demo, compatib
 
 Keep matching paths, ordering and links. Put newest changes first, cite the issue or PR inline, and link to instructions instead of repeating them. Skip typo-only changes. Keep the two CategoryNav indexes as the only history navigation.
 
-Follow `docs/release.md` for maintainer-approved publication. Manifest versions and schema numbers are not releases. Check both scoped packages with `npm view` and compare GitHub release records. After publication, move only verified changes to matching `changelog/v<version>.mdx` pages with package names, verified date and evidence links. Keep Unreleased first and published pages newest first via sidebar_position. Update installation guidance in both languages.
+Follow `docs/release.md` for maintainer-approved publication. Manifest versions and schema numbers are not releases. Check both scoped packages with `npm view` and compare GitHub release records. To release, use `/l-make-release` (`.claude/skills/l-make-release/SKILL.md`): its release PR moves the Unreleased notes to matching `changelog/v<version>.mdx` pages and updates each package's `CHANGELOG.md` before publication. Keep Unreleased first and version pages newest first via sidebar_position.
 
 Use the Node version from mise.toml. Run `npm ci`, `npm ci --prefix apps/docs`, `npm run build:package`, `npm run check:docs-examples`, `npm --prefix apps/docs run check` and `npm run docs:build` (includes check:dist). Check both home links and locale switching in the built site.

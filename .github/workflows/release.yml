@@ -88,7 +88,7 @@ jobs:
     name: Publish to npm
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -121,13 +121,13 @@ jobs:
           }
           publish @takazudo/zudo-website-planner "takazudo-zudo-website-planner-$VERSION.tgz"
           publish @takazudo/create-zudo-website-planner "takazudo-create-zudo-website-planner-$VERSION.tgz"
-      # The registry can take minutes to list a new version after publish succeeds.
+      # The registry can take minutes to list a new version after publish succeeds (0.1.5 took more than three).
       - name: Confirm both versions on the registry
         env:
           VERSION: ${{ inputs.version }}
         run: |
           for name in @takazudo/zudo-website-planner @takazudo/create-zudo-website-planner; do
-            for i in $(seq 18); do
+            for i in $(seq 60); do
               got="$(npm view "$name@$VERSION" version 2>/dev/null || true)"
               [ "$got" = "$VERSION" ] && { echo "$name@$VERSION OK"; continue 2; }
               sleep 10
