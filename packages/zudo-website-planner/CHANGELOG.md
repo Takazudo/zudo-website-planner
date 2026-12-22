@@ -6,6 +6,12 @@ All notable changes to `@takazudo/zudo-website-planner` are documented in this f
 
 No unreleased changes yet.
 
+## [0.1.6] - 2026-12-22
+
+### Other Changes
+
+- The package now includes this `CHANGELOG.md` ([#61](https://github.com/Takazudo/zudo-website-planner/pull/61)).
+
 ## [0.1.5] - 2026-12-22
 
 ### Features
@@ -52,6 +58,7 @@ No unreleased changes yet.
 - Branches in the sidebar tree can be expanded, collapsed and focused ([#13](https://github.com/Takazudo/zudo-website-planner/pull/13)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.1.6]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.6
 [0.1.5]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.3

@@ -69,7 +69,7 @@ npx @takazudo/create-zudo-website-planner [directory] [options]
     "icons": "zudo-website-planner icons"
   },
   "dependencies": {
-    "@takazudo/zudo-website-planner": "0.1.5",
+    "@takazudo/zudo-website-planner": "0.1.6",
     "@takazudo/zfb": "10.0.1",
     "@takazudo/zfb-runtime": "10.0.1"
   },
@@ -111,9 +111,9 @@ AI エージェントには `AGENTS.md` を読ませてください。
 1. `npm ci` を実行し、ランタイムパッケージをビルドします: `npm run build:package`
 2. 両方のパッケージをパックします: `npm pack -w @takazudo/zudo-website-planner -w @takazudo/create-zudo-website-planner --pack-destination <dir>`
 3. リポジトリの外にある空のフォルダーで、tarball からイニシャライザーを実行します。
-   `npm exec --yes --package=<dir>/takazudo-create-zudo-website-planner-0.1.5.tgz -- create-zudo-website-planner my-plan`
+   `npm exec --yes --package=<dir>/takazudo-create-zudo-website-planner-0.1.6.tgz -- create-zudo-website-planner my-plan`
 4. `cd my-plan` を実行し、tarball からランタイムをインストールします。ほかの依存関係も npm からインストールされます。
-   `npm install <dir>/takazudo-zudo-website-planner-0.1.5.tgz`
+   `npm install <dir>/takazudo-zudo-website-planner-0.1.6.tgz`
    これにより、`package.json` のランタイムの依存関係が tarball のパスに書き換わります。
 5. あとは `npm run validate`、`npm run dev`、`npm run build` が通常どおり使えます。
 

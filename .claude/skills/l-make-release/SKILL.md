@@ -55,7 +55,7 @@ On a new branch from `origin/main`, change the old version to the new one in:
 - `docs/release.md` (the example command)
 - In `apps/docs/src/content/docs/` and `docs-ja/`: `getting-started/first-project.mdx`, `reference/cli.mdx`, `reference/initializer.mdx`, `reference/runtime-exports.mdx`
 
-Then find leftovers with `git grep -nF "<old version>"`. Statements about the past (changelog pages, "0.1.3 and earlier reject it") keep the old version.
+Another dependency can have the same version number (`@takazudo/zudo-editor` was also at 0.1.5), so read the diff instead of trusting a blanket replacement. Then find leftovers with `git grep -nF "<old version>"`. Statements about the past (changelog pages, "0.1.3 and earlier reject it") keep the old version.
 
 ## 4. Write the changelog
 
