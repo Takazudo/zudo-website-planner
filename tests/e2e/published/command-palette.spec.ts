@@ -41,6 +41,22 @@ test("opens by key and by button, closes by key, Escape and backdrop, and gives 
   await expect(palette(page)).toBeHidden();
 });
 
+test("reopening before the browser reports the close keeps the palette open", async ({ page }) => {
+  await openPlanner(page);
+  await openPalette(page);
+  await page.evaluate(() => {
+    const press = (init: KeyboardEventInit) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
+    press({ key: "Escape" });
+    press({ key: "k", ctrlKey: true });
+    // The close event of the first dialog arrives in a later task.
+    return new Promise((resolve) => document.querySelector(".zwp-palette")!.addEventListener("close", () => setTimeout(resolve)));
+  });
+  await expect(paletteQuery(page)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(palette(page)).toBeHidden();
+});
+
 test("every command of the palette is there in edit mode", async ({ page }) => {
   await openPlanner(page);
   await setMode(page, "edit");

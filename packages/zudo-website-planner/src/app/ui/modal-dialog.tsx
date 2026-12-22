@@ -20,6 +20,10 @@ export function ModalDialog(props: {
   const close = () => {
     session.value = 0;
   };
+  // The close event arrives a task late. By then the dialog may be open again, and that opening must stay.
+  const onClose = () => {
+    if (!dialog.current?.open) session.value = 0;
+  };
   getScope().effect(() => {
     const open = session.value > 0;
     const element = dialog.current;
@@ -29,7 +33,7 @@ export function ModalDialog(props: {
   });
   const sessions = computed(() => (session.value > 0 ? [{ id: session.value }] : []));
   return (
-    <dialog ref={dialog} class={"zwp-dialog " + props.class} aria-labelledby={props.titleId} on:close={close}>
+    <dialog ref={dialog} class={"zwp-dialog " + props.class} aria-labelledby={props.titleId} on:close={onClose}>
       <div class="zwp-dialog__body">
         <div class="zwp-dialog__head">
           <h2 id={props.titleId}>{props.title}</h2>

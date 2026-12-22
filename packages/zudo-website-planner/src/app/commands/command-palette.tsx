@@ -303,8 +303,9 @@ export function CommandPalette(props: { store: PlannerStore }) {
   const { session } = commandState(store);
   const dialog: { current: HTMLDialogElement | null } = { current: null };
   const onBack = { current: () => false };
-  const close = () => {
-    session.value = 0;
+  // The close event arrives a task late. By then the dialog may be open again, and that opening must stay.
+  const onClose = () => {
+    if (!dialog.current?.open) session.value = 0;
   };
   scope.effect(() => {
     const open = session.value > 0;
@@ -335,7 +336,7 @@ export function CommandPalette(props: { store: PlannerStore }) {
       ref={dialog}
       class="zwp-dialog zwp-palette"
       aria-label={LABEL}
-      on:close={close}
+      on:close={onClose}
       // Reached by the close request of a phone; the Escape key is handled below, before the page sees it.
       on:cancel={(event) => {
         if (event.target === dialog.current && onBack.current()) event.preventDefault();
