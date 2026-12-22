@@ -1,7 +1,7 @@
 ---
 title: Copying and applying changes with AI
 description: How edits made in a static planner become a changes JSON document with instructions, and how an AI agent applies it safely to the source files.
-sidebar_position: 10
+sidebar_position: 11
 ---
 
 Edits made in a static build of the planner never touch the source files. Instead, the planner can copy them as a short set of instructions plus a changes JSON document (`zudo-website-planner/changes-v1`). You give that text to an AI agent working in the project, and the agent applies it. Nothing is applied automatically.

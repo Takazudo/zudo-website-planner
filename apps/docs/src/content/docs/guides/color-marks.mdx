@@ -1,0 +1,88 @@
+---
+title: Color marks and the legend
+description: Marking pages with colors whose meaning you decide, reading them in the legend, and marking many pages at once with a selection box.
+sidebar_position: 8
+---
+
+A color mark is a color with a meaning you choose, for example yellow for "check the details" or purple for "has a video". Put marks on pages to see at a glance which ones need attention. The meanings belong to the project and are listed in its legend, 「凡例」 (Legend). A new project has no marks.
+
+![A sitemap with colored cards; one page has two marks and its card is split into two colors](/img/screenshots/color-marks.webp)
+
+A marked card is tinted with the color and has a solid bar along its bottom edge. A card with several marks is split into equal parts in legend order. A folded branch or a gathered collection shows the colors inside it with the number of marked pages. The site tree and the minimap show the colors too.
+
+The selected page has an orange outline, so its mark stays visible.
+
+## Setting up the legend
+
+1. Switch to 「編集」 (Edit) and click 「凡例」 in the map toolbar.
+2. Click 「マークを追加」 (Add a mark), or 「例から始める」 (Start from examples) for four examples you can change.
+3. For each mark choose a color and type its meaning, then click 「凡例を保存」 (Save the legend).
+
+Open 「凡例」 and click 「凡例を編集」 (Edit the legend) to change it later. The order in the legend is also the order on the cards and the number key of each mark. Choosing a color that another mark uses swaps the two. Deleting a mark that is in use asks first and also removes it from every page. A legend holds up to eight marks.
+
+## Marking one page
+
+Select a page and use the 「マーク」 (Marks) section in the page details, or press <kbd>1</kbd> to <kbd>8</kbd> for the first to eighth mark. The same control or key removes the mark. A page can have several marks, and a [collection](../reference/page-collections.mdx) can be marked too.
+
+## Marking many pages at once
+
+1. Turn on 「範囲選択」 (Select an area) in the map toolbar, or press <kbd>V</kbd>.
+2. Drag over the map. Every card the box touches is selected.
+3. Click a mark in the bar that appears, or press its number.
+
+Each click is one change, however many pages it covers. A mark that only some of the selected pages have shows a dash; clicking it adds the mark to the others. Clicking a mark that all of them have removes it.
+
+| To                                     | Do this                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Draw a box without the tool            | <kbd>Shift</kbd> + drag.                                                                  |
+| Add another box to the selection       | Hold <kbd>Shift</kbd>, <kbd>Ctrl</kbd> or <kbd>⌘</kbd> while dragging.                      |
+| Add or remove one page                 | <kbd>Shift</kbd>, <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + click, on the map or in the tree.       |
+| Include everything below the selection | 「下層のページも選択」 (Select the pages below too). It includes folded pages and collection pages. |
+| Move the map while the tool is on      | Hold <kbd>Space</kbd> and drag, drag with the middle button, or use two fingers.           |
+| Clear the selection                    | <kbd>Esc</kbd>, or click an empty place while the tool is on.                              |
+
+## Undo
+
+After a change, a message offers 「元に戻す」 (Undo) for a few seconds. <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Z</kbd> undoes and adding <kbd>Shift</kbd> redoes, up to 50 steps while the tab is open. Undo covers marks and the legend only; it never changes notes or properties.
+
+## Highlighting pages with a mark
+
+Click a row in the legend to highlight its pages. The other cards fade, and choosing several rows shows pages with any of them. The legend then offers 「開いて表示」 (Open and show) for matches inside folded branches and, in Edit mode, 「すべて選択」 (Select all).
+
+Highlighting stays on after you close the legend. The toolbar button then reads 「強調中」 (Highlighting) with the active colors. Click the × beside it, or press <kbd>Esc</kbd>, to stop. Highlighting also works in 「閲覧」 (Read) mode and is never saved.
+
+## If colors are hard to tell apart
+
+Turn on 「マーク名を表示」 (Show mark names) in 「表示設定」 (Display settings) to print the meanings on the cards. Card tooltips and screen reader names include them as well.
+
+## Where marks are saved
+
+The legend is in the project's `settings.marks`, and each page or collection lists its mark IDs in `marks`:
+
+```json title="planner/sitemap.json" check="valid-sitemap"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": {
+    "marks": [
+      { "id": "check", "color": "yellow", "label": "Check details" },
+      { "id": "missing", "color": "red", "label": "Content missing" }
+    ]
+  },
+  "root": {
+    "id": "home",
+    "title": "Home",
+    "path": "/",
+    "children": [
+      { "id": "products", "title": "Products", "path": "/products/", "marks": ["check", "missing"] },
+      { "id": "about", "title": "About us", "path": "/about/" }
+    ]
+  }
+}
+```
+
+Local editing saves them to the file. In a published planner they are part of the [changes you copy for an AI agent](./copy-changes-to-ai.mdx). The rules are in [Page node fields](../reference/page-node-fields.mdx#marks-color-marks).
+
+:::warning[Update every copy of the planner first]
+Versions up to 0.1.3 reject a file in which a page or a collection has `marks`. Update the runtime package wherever the file is opened or validated before you save the first mark.
+:::

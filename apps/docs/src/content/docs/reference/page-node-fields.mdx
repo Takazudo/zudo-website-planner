@@ -15,6 +15,7 @@ Every page in a project, including the root, is an object with the fields below.
 | `icon`     | No       | string | A zudo-icons subject ID in lowercase kebab case (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), for example `home` or `book-open`. Omit the field for a text-only node. See [Icon families and IDs](./icons.mdx). |
 | `body`     | No       | string | Free Markdown notes. See [Markdown support](./markdown-support.mdx).                                                                                                       |
 | `props`    | No       | array  | Ordered `{ "key": ..., "value": ... }` entries. See [Property definitions and value types](./property-definitions.mdx).                                                    |
+| `marks`    | No       | array  | IDs of the color marks on this page, each defined in `settings.marks`. See [`marks`](#marks-color-marks).                                                                 |
 | `children` | No       | array  | Ordered child pages. Omit it when the page has no children.                                                                                                                |
 | `collections` | No    | array  | Groups of real pages drawn as one stacked node below this page, after its child pages. See [Page collections](./page-collections.mdx).                                       |
 
@@ -41,6 +42,29 @@ Each entry is an object with a `key` and a `value`:
 - A key may appear once per page. To store several values, use an array.
 - The order of entries is kept and is the display order in the page details.
 
+## `marks`: color marks
+
+The project's `settings.marks` defines up to eight marks in legend order:
+
+| Field   | Required | Rule                                                                                                        |
+| ------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `id`    | Yes      | Same pattern as a page ID. Unique among the marks.                                                          |
+| `color` | Yes      | `red`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink` or `gray`. Each color is used once.              |
+| `label` | Yes      | The meaning: 1 to 40 characters, without leading or trailing spaces. Unique among the marks.                |
+
+A page, a collection page or a [collection](./page-collections.mdx) lists mark IDs in `marks`, each at most once. The planner always shows them in legend order and removes the field when the last mark is taken off. An ID without a definition is an error that names the page:
+
+```json title="planner/sitemap.json" check="invalid-sitemap" expect="Home (home) の marks にある video は settings.marks に定義されていません。"
+{
+  "version": 2,
+  "name": "Example Shop",
+  "settings": { "marks": [{ "id": "check", "color": "yellow", "label": "Check details" }] },
+  "root": { "id": "home", "title": "Home", "path": "/", "marks": ["video"] }
+}
+```
+
+See [Color marks and the legend](../guides/color-marks.mdx) for how to use them.
+
 ## Unknown fields are errors
 
 A page field outside the list fails validation with a message that tells you to move it into `props`:
@@ -57,9 +81,9 @@ The CLI reports `home の status は props に入れてください。` ("put `s
 
 ## Which fields the planner edits
 
-The planner UI edits three page fields: `body` (the 「ノート」 (Notes) section), `props` (the 「プロパティ」 (Properties) section) and `icon` (the 「ページのアイコン」 (Page icon) dialog). It also edits project `settings` through 「プロパティ設定」 (Property settings).
+The planner UI edits four page fields: `body` (the 「ノート」 (Notes) section), `props` (the 「プロパティ」 (Properties) section), `icon` (the 「ページのアイコン」 (Page icon) dialog) and `marks` (the 「マーク」 (Marks) section and the map). It also edits project `settings` through 「プロパティ設定」 (Property settings) and 「凡例」 (Legend).
 
-It has no controls to add, delete, move or rename pages, and it does not edit `id`, `title`, `label` or `path`. Structural changes are made in the JSON file, usually by an AI agent, and then checked with `npm run validate`. (The 「データ」 (Data) dialog can replace the whole project with pasted JSON, but that is an import, not a page edit.) This is also why a [changes JSON](./changes-json.mdx) only carries `props`, `body`, `icon` and `settings`.
+It has no controls to add, delete, move or rename pages, and it does not edit `id`, `title`, `label` or `path`. Structural changes are made in the JSON file, usually by an AI agent, and then checked with `npm run validate`. (The 「データ」 (Data) dialog can replace the whole project with pasted JSON, but that is an import, not a page edit.) This is also why a [changes JSON](./changes-json.mdx) only carries `props`, `body`, `icon`, `marks` and `settings`.
 
 ## Related pages
 

@@ -50,7 +50,7 @@ Read versus edit mode and local versus published environment are separate:
 `PlannerStore` in `src/app/state/store.ts` holds the whole application state. zudo-react has no context API, so the store is passed down as a prop.
 
 - For each project the store keeps an immutable **baseline** (the data as loaded) and a **working copy**. In published mode, the change list is computed by comparing the two with `createChangeSet` from the model.
-- All edits go through `commitPage` (page fields `props`, `body`, `icon`) or `commitSettings` (property definitions). Each builds a new project, validates all of it, and on failure returns an error while leaving the previous data untouched.
+- All edits go through `commitPage` (page fields `props`, `body`, `icon`), `commitSettings` (property definitions) or `commitPatch` (marks on many pages and collections, with the legend, as one change). Each builds a new project, validates all of it, and on failure returns an error while leaving the previous data untouched.
 - Saving is delegated to a `PersistenceAdapter`. Locally it is a write queue against the local API; in published mode it does nothing.
 - Unconfirmed Markdown note drafts are kept separately in `drafts`, so they never mix with committed changes and are not part of the changes JSON.
 
@@ -89,6 +89,7 @@ Each UI area under `src/app` has its own directory and stylesheet under `styles/
 | `shell/` | Header, panel layout, theme, mode switch | `shell.css` |
 | `tree/` | Site tree, search, counts, focused branches | `tree.css` |
 | `map/` | Sitemap canvas, layout, minimap, display settings | `map.css` |
+| `marks/`   | Color marks: legend dialog, marking a selection, undo, highlighting | `marks.css` |
 | `details/` | Page details, properties, property definitions, icon picker, docked and floating panel | `details.css`, `float.css` |
 | `editor/`, `markdown/` | zudo-editor, safe Markdown rendering, user preferences | `editor.css` |
 | `data/` | Save state, change list, Data dialog, persistence | `dialogs.css` |

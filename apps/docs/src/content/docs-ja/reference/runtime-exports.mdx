@@ -145,8 +145,9 @@ try {
 | `parseProject(text)`                                | `JSON.parse`、`upgradeProject`、検証の順に行います。プランナーとビルドがファイルを読むときに使う関数です。        |
 | `upgradeProject(value)`                             | バージョン 1 のデータをバージョン 2 に変換します。それ以外の入力はそのまま返します。[バージョン 1 からの移行](./v1-migration.mdx)を参照してください。 |
 | `serializeProject(project)`                         | 正規のファイルテキスト。2 スペースインデントで末尾に改行のある JSON です。                                     |
-| `applyPagePatches(project, patches)`                | 指定したページの `props`、`body`、`icon` を置き換えた、検証済みの新しいプロジェクトを返します。`null` で `icon` や `body` を削除します。入力は変更しません。 |
+| `applyPagePatches(project, patches)`                | 指定したページの `props`、`body`、`icon`、`marks`、またはコレクションの `marks` を置き換えた、検証済みの新しいプロジェクトを返します。`null` で `icon`、`body`、`marks` を削除します。入力は変更しません。 |
 | `applySettingsChange(project, settings, options)`   | 新しい `settings` を持つ検証済みの新しいプロジェクトを返します。すべてのページでキーの名前を変える（`renames`）、値を削除する（`removeKeys`）こともできます。 |
+| `applyProjectPatch(project, { pages, settings })`   | ページの変更と新しい `settings` をまとめて適用し、結果を一度だけ検証します。 |
 | `createChangeSet(base, project)`                    | [変更 JSON](./changes-json.mdx) を作ります。2 つのプロジェクトのページ ID のツリーは同じでなければなりません。 |
 | `changeSetInstructions(changes)`                    | プランナーがコピーするものと同じ、日本語のエージェント向け指示と JSON。                                         |
 | `projectInstructions(project)`                      | 「生成用の指示をコピー」がコピーする日本語のプロンプト。同じ設定で新しいプロジェクトを作るようエージェントに求めます。 |

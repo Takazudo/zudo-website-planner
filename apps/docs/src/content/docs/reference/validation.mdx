@@ -35,6 +35,9 @@ The validator stops at the first problem it finds and reports that one message. 
 | The file is an object with `version: 2`, a non-blank `name` and a `root` | `version: 2、name、root が必要です。` |
 | `settings` is an object                                    | `settings はオブジェクトにしてください。`        |
 | Property definitions are valid                             | See [Property definitions](./property-definitions.mdx#definition-errors). |
+| `settings.marks` is an array of at most eight marks | `settings.marks は配列にしてください。` or `マークは8個までです。` |
+| A mark has a valid `id`, `color` and `label`, and no other field | `マーク <id> の color は … から選んでください。` |
+| Mark IDs, colors and labels are each unique | `マークの色が重複しています → <color>` |
 
 ### Pages
 
@@ -48,6 +51,7 @@ The validator stops at the first problem it finds and reports that one message. 
 | `label`, `icon`, `body` are strings                        | `<id> の label は文字列で指定してください。` (or `icon`, `body`)                     |
 | `icon` is a valid ID form                                  | `<id> の icon には zudo-icons の ID を指定するか、項目を省略してください。`             |
 | No fields other than the page fields                       | `<id> の <field> は props に入れてください。`                                       |
+| `marks` lists defined mark IDs, each once | `<title> (<id>) の marks にある <mark> は settings.marks に定義されていません。` |
 | `children` is an array                                     | `<id> の children は配列にしてください。`                                           |
 | `collections` is an array                                  | `<id> の collections は配列にしてください。`                                        |
 | Collection rules                                           | See [Page collections](./page-collections.mdx#rules).                              |
