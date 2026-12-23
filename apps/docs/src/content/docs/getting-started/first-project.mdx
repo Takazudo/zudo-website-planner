@@ -44,18 +44,18 @@ npm pack --pack-destination /tmp/zwp-packs \
   -w @takazudo/create-zudo-website-planner
 ```
 
-This produces `takazudo-zudo-website-planner-0.2.0.tgz` (the runtime) and `takazudo-create-zudo-website-planner-0.2.0.tgz` (the initializer). Then create the project **outside** the repository:
+This produces `takazudo-zudo-website-planner-0.2.1.tgz` (the runtime) and `takazudo-create-zudo-website-planner-0.2.1.tgz` (the initializer). Then create the project **outside** the repository:
 
 ```sh title="In a directory outside the repository"
-npm exec --yes --package=/tmp/zwp-packs/takazudo-create-zudo-website-planner-0.2.0.tgz \
+npm exec --yes --package=/tmp/zwp-packs/takazudo-create-zudo-website-planner-0.2.1.tgz \
   -- create-zudo-website-planner my-plan --sample zzmod
 cd my-plan
-npm install /tmp/zwp-packs/takazudo-zudo-website-planner-0.2.0.tgz
+npm install /tmp/zwp-packs/takazudo-zudo-website-planner-0.2.1.tgz
 npm run validate
 npm run dev
 ```
 
-Installing the runtime tarball replaces the `0.2.0` dependency that the initializer wrote with a `file:` reference to the tarball; `@takazudo/zfb` and the other dependencies come from npm as usual. Omit `--sample zzmod` for the minimal sample.
+Installing the runtime tarball replaces the `0.2.1` dependency that the initializer wrote with a `file:` reference to the tarball; `@takazudo/zfb` and the other dependencies come from npm as usual. Omit `--sample zzmod` for the minimal sample.
 
 ## What the initializer does
 

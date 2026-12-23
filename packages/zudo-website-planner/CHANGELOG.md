@@ -6,6 +6,12 @@ All notable changes to `@takazudo/zudo-website-planner` are documented in this f
 
 No unreleased changes yet.
 
+## [0.2.1] - 2026-12-23
+
+### Other Changes
+
+- The planner now uses ZFB 10.1.0, and the peer dependency is exactly `@takazudo/zfb` 10.1.0. Update `@takazudo/zfb` and `@takazudo/zfb-runtime` to 10.1.0 together with this package. `sitemap.json` files work in both directions between v0.2.0 and this version ([#76](https://github.com/Takazudo/zudo-website-planner/pull/76), [Runtime exports](https://zudo-website-planner.zudolab.dev/docs/reference/runtime-exports/)).
+
 ## [0.2.0] - 2026-12-23
 
 ### Breaking Changes
@@ -74,6 +80,7 @@ No unreleased changes yet.
 - Branches in the sidebar tree can be expanded, collapsed and focused ([#13](https://github.com/Takazudo/zudo-website-planner/pull/13)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.2.1]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0
 [0.1.6]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.6
 [0.1.5]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.5
