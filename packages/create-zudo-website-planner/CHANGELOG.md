@@ -6,6 +6,12 @@ All notable changes to `@takazudo/create-zudo-website-planner` are documented in
 
 No unreleased changes yet.
 
+## [0.2.0] - 2026-12-23
+
+### Other Changes
+
+- No package-specific changes.
+
 ## [0.1.6] - 2026-12-22
 
 ### Other Changes
@@ -49,6 +55,7 @@ No unreleased changes yet.
 - First npm release: `npm create @takazudo/zudo-website-planner` creates a planning project with the minimal or the `zzmod` sample ([Initializer](https://zudo-website-planner.zudolab.dev/docs/reference/initializer/)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.2.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0
 [0.1.6]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.6
 [0.1.5]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.4

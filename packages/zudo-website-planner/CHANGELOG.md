@@ -6,6 +6,22 @@ All notable changes to `@takazudo/zudo-website-planner` are documented in this f
 
 No unreleased changes yet.
 
+## [0.2.0] - 2026-12-23
+
+### Breaking Changes
+
+- Pages you build yourself: the zudo-wind radius `lg` is gone, and the radius `round` is new. Use `rounded-md` in place of `rounded-lg`. The CSS properties `--zwp-radius-lg` and `--zwp-float-radius` are gone too, and `--zwp-node-shadow` is now `--zwp-shadow-node`. Projects that only use the planner page need no change, and `sitemap.json` files work in both directions between v0.1.6 and this version ([#72](https://github.com/Takazudo/zudo-website-planner/pull/72)).
+
+### Features
+
+- <kbd>⌘</kbd>+<kbd>K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> opens the new command palette: find and run commands by name in Japanese or English, open a page or switch the project. The header has a button for it, which replaces the ⓘ button on phones ([#74](https://github.com/Takazudo/zudo-website-planner/pull/74), [Command palette](https://zudo-website-planner.zudolab.dev/docs/guides/command-palette/)).
+- Buttons, site tree rows and map cards now explain themselves with the planner's own tooltips, which also work with the keyboard and show the shortcut. They replace the browser's tooltips ([#73](https://github.com/Takazudo/zudo-website-planner/pull/73), [What a button does](https://zudo-website-planner.zudolab.dev/docs/guides/search-navigation-map-controls/#what-a-button-does)).
+- Each mark in 「凡例」 (Legend) has an eye button that shows or hides its color on the map. The choice is kept in your browser for each project and is not saved to `sitemap.json` ([#65](https://github.com/Takazudo/zudo-website-planner/pull/65), [Choosing which colors the map shows](https://zudo-website-planner.zudolab.dev/docs/guides/color-marks/#choosing-which-colors-the-map-shows)).
+
+### Other Changes
+
+- Dialogs, popovers, toolbars and input fields now have square corners. Only things you press stay round ([#72](https://github.com/Takazudo/zudo-website-planner/pull/72)).
+
 ## [0.1.6] - 2026-12-22
 
 ### Other Changes
@@ -58,6 +74,7 @@ No unreleased changes yet.
 - Branches in the sidebar tree can be expanded, collapsed and focused ([#13](https://github.com/Takazudo/zudo-website-planner/pull/13)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.2.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0
 [0.1.6]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.6
 [0.1.5]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.5
 [0.1.4]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.4

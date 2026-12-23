@@ -1,0 +1,24 @@
+---
+title: v0.2.0
+description: "A command palette, the planner's own tooltips, and a choice of which mark colors the map shows."
+sidebar_position: 2
+---
+
+Released: 2026-12-23 ([GitHub release](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0), [`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.2.0), [`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.2.0))
+
+### Breaking Changes
+
+- Pages you build yourself: the zudo-wind radius `lg` is gone, and the radius `round` is new. Use `rounded-md` in place of `rounded-lg`. The CSS properties `--zwp-radius-lg` and `--zwp-float-radius` are gone too, and `--zwp-node-shadow` is now `--zwp-shadow-node`. Projects that only use the planner page need no change, and `sitemap.json` files work in both directions between v0.1.6 and this version ([#72](https://github.com/Takazudo/zudo-website-planner/pull/72)).
+
+### Features
+
+- <kbd>⌘</kbd>+<kbd>K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd> opens the new command palette: find and run commands by name in Japanese or English, open a page or switch the project. The header has a button for it, which replaces the ⓘ button on phones ([#74](https://github.com/Takazudo/zudo-website-planner/pull/74), [Command palette](../guides/command-palette.mdx)).
+- Buttons, site tree rows and map cards now explain themselves with the planner's own tooltips, which also work with the keyboard and show the shortcut. They replace the browser's tooltips ([#73](https://github.com/Takazudo/zudo-website-planner/pull/73), [What a button does](../guides/search-navigation-map-controls.mdx#what-a-button-does)).
+- Each mark in 「凡例」 (Legend) has an eye button that shows or hides its color on the map. The choice is kept in your browser for each project and is not saved to `sitemap.json` ([#65](https://github.com/Takazudo/zudo-website-planner/pull/65), [Choosing which colors the map shows](../guides/color-marks.mdx#choosing-which-colors-the-map-shows)).
+
+### Other Changes
+
+- Dialogs, popovers, toolbars and input fields now have square corners. Only things you press stay round ([#72](https://github.com/Takazudo/zudo-website-planner/pull/72)).
+- For contributors: the design rules are written down and checked by `npm run lint:css` ([#72](https://github.com/Takazudo/zudo-website-planner/pull/72), [Design rules](../development/architecture.mdx#design-rules)).
+- For contributors: end-to-end tests now fail on a `console.error`, a spec that no Playwright project runs fails `npm test`, and the rules for writing tests are documented ([#71](https://github.com/Takazudo/zudo-website-planner/pull/71), [Which test a change needs](../development/testing.mdx#which-test-a-change-needs)).
+- GitHub releases now list the changes of the version, taken from this changelog ([#64](https://github.com/Takazudo/zudo-website-planner/pull/64)).

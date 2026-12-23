@@ -1,0 +1,24 @@
+---
+title: v0.2.0
+description: コマンドパレットと独自のツールチップを追加し、マップに表示するマークの色を選べるようにしました。
+sidebar_position: 2
+---
+
+リリース日: 2026-12-23（[GitHub リリース](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0)、[`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.2.0)、[`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.2.0)）
+
+### 破壊的変更
+
+- 独自のページを作っている場合: zudo-wind の角の丸み `lg` をなくし、`round` を加えました。`rounded-lg` の代わりに `rounded-md` を使ってください。CSS プロパティ `--zwp-radius-lg` と `--zwp-float-radius` もなくし、`--zwp-node-shadow` は `--zwp-shadow-node` に変わりました。プランナーのページだけを使うプロジェクトでは変更は不要です。`sitemap.json` は v0.1.6 とこのバージョンのどちらでもそのまま使えます（[#72](https://github.com/Takazudo/zudo-website-planner/pull/72)）。
+
+### 機能
+
+- <kbd>⌘</kbd>+<kbd>K</kbd> または <kbd>Ctrl</kbd>+<kbd>K</kbd> で開くコマンドパレットを追加しました。コマンドを日本語か英語の名前で探して実行し、ページを開いたりプロジェクトを切り替えたりできます。ヘッダーにもボタンがあり、スマートフォンでは ⓘ ボタンの代わりに表示されます（[#74](https://github.com/Takazudo/zudo-website-planner/pull/74)、[コマンドパレット](../guides/command-palette.mdx)）。
+- ボタン、サイトツリーの行、マップのカードの説明を、プランナー独自のツールチップで表示するようにしました。キーボードでも表示でき、ショートカットもわかります。ブラウザー標準のツールチップは使わなくなりました（[#73](https://github.com/Takazudo/zudo-website-planner/pull/73)、[ボタンの説明](../guides/search-navigation-map-controls.mdx#ボタンの説明)）。
+- 「凡例」の各マークに、マップでの色の表示と非表示を切り替える目のアイコンを追加しました。選択はプロジェクトごとにブラウザーに保存され、`sitemap.json` には保存されません（[#65](https://github.com/Takazudo/zudo-website-planner/pull/65)、[マップに表示する色を選ぶ](../guides/color-marks.mdx#マップに表示する色を選ぶ)）。
+
+### その他の変更
+
+- ダイアログ、ポップオーバー、ツールバー、入力欄の角を直角にしました。押せるものだけが丸いままです（[#72](https://github.com/Takazudo/zudo-website-planner/pull/72)）。
+- コントリビューター向け: デザインの決まりを文書にし、`npm run lint:css` で検査するようにしました（[#72](https://github.com/Takazudo/zudo-website-planner/pull/72)、[デザインの決まり](../development/architecture.mdx#デザインの決まり)）。
+- コントリビューター向け: エンドツーエンドテストは `console.error` でも失敗し、どの Playwright プロジェクトも実行しない spec があると `npm test` が失敗するようになりました。テストの書き方の決まりも文書にしました（[#71](https://github.com/Takazudo/zudo-website-planner/pull/71)、[変更に必要なテスト](../development/testing.mdx#変更に必要なテスト)）。
+- GitHub Release に、この変更履歴からそのバージョンの変更内容を載せるようにしました（[#64](https://github.com/Takazudo/zudo-website-planner/pull/64)）。
