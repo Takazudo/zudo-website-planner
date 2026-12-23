@@ -60,7 +60,7 @@ Claude Code や Codex では `/l-make-release` を実行します。バージョ
 4. Actions の `Release` を `main` で起動し、`version` に公開するバージョンを入れます。
 
    ```sh
-   gh workflow run release.yml --ref main -f version=0.2.0
+   gh workflow run release.yml --ref main -f version=0.2.1
    ```
 
    ワークフローは次の順に進みます。

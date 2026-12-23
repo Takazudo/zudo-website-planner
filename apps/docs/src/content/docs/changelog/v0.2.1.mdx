@@ -1,0 +1,12 @@
+---
+title: v0.2.1
+description: The planner and new projects use ZFB 10.1.0.
+sidebar_position: 2
+---
+
+Released: 2026-12-23 ([GitHub release](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.1), [`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.2.1), [`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.2.1))
+
+### Other Changes
+
+- The planner and new projects now use ZFB 10.1.0, and the runtime package's peer dependency is exactly `@takazudo/zfb` 10.1.0. In an existing project, update `@takazudo/zfb` and `@takazudo/zfb-runtime` to 10.1.0 together with the planner. `sitemap.json` files work in both directions between v0.2.0 and this version ([#76](https://github.com/Takazudo/zudo-website-planner/pull/76), [Runtime exports](../reference/runtime-exports.mdx)).
+- For contributors: `npm ci` no longer links ZFB into `apps/demo` after an install, because ZFB 10.1.0 finds the hoisted packages itself ([#28](https://github.com/Takazudo/zudo-website-planner/issues/28), [#76](https://github.com/Takazudo/zudo-website-planner/pull/76)).
