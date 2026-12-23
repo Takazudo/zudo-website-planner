@@ -4,4 +4,7 @@ description: Changes on main that are not yet in a published npm version.
 sidebar_position: 1
 ---
 
-No changes since [v0.2.0](./v0.2.0.mdx) yet.
+Changes since [v0.2.0](./v0.2.0.mdx):
+
+- The planner and new projects now use ZFB 10.1.0. The runtime package's peer dependency is exactly `@takazudo/zfb` 10.1.0. In an existing project, update `@takazudo/zfb` and `@takazudo/zfb-runtime` to 10.1.0 together with the planner ([runtime exports](../reference/runtime-exports.mdx)).
+- `npm ci` in this repository no longer links ZFB into `apps/demo` after an install. ZFB 10.1.0 finds the hoisted packages itself ([#28](https://github.com/Takazudo/zudo-website-planner/issues/28)).
