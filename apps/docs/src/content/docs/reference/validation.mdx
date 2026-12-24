@@ -216,7 +216,7 @@ A warning marks something that the format allows but the planner ignores. It doe
 
 ## Validation in the planner
 
-- **Loading.** Under `npm run dev` and when building, each configured project file is parsed, converted from version 1 if needed, and validated. A file that fails stops the build, and under `npm run dev` the planner shows the error instead of the project.
+- **Loading.** Under `npm run dev` and when building, each configured project file is parsed, converted from version 1 if needed, and validated. A file that fails stops the build. The build names every file that failed and the first problem in each; `npm run validate` shows the rest. Under `npm run dev` the planner shows the error instead of the project.
 - **Editing.** Every edit is applied to a copy of the project, and the whole copy is validated. A rejected edit leaves the previous valid data intact and shows the message.
 - **Saving.** The local editing API validates the complete project again before it replaces the file, and writes the file atomically.
 - **Importing.** The 「データ」 (Data) dialog validates pasted or loaded JSON as you type and shows the page count or the first error.
