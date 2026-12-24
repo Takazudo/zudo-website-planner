@@ -52,7 +52,7 @@ npm run preview
 
 `dist/` の中身を任意の静的ホスティングにアップロードします。アセットの URL はサイトのルートから始まる（`/assets/...`）ので、サブディレクトリではなく、ドメインやサブドメインのルートで配信してください。
 
-たとえばライブデモは、Cloudflare Workers の静的アセットで配信しています。デプロイ前に、リポジトリの `scripts/prepare-public.mjs` が `apps/demo/dist` から `index.html` と `assets/*.js` / `assets/*.css` だけを `apps/demo/public-dist` にコピーし、秘密鍵や API トークンを含んでいそうなファイルがあれば処理を中止し、セキュリティとキャッシュのヘッダーを指定する `_headers` ファイルを追加します。自分のデプロイでも、ページに必要なものだけを公開するという同じ考え方が使えます。[デモとドキュメントのビルドとデプロイ](../development/deployment.mdx)を参照してください。
+たとえばライブデモは、Cloudflare Workers の静的アセットで配信しています。デプロイ前に、リポジトリの `scripts/prepare-public.mjs` が `apps/demo/dist` から `index.html` と `assets/*.js` / `assets/*.css` だけを `apps/demo/public-dist` にコピーし、秘密鍵や API トークンを含んでいそうなファイルがあれば処理を中止し、セキュリティとキャッシュのヘッダーを指定する `_headers` ファイルを追加します。自分のデプロイでも、ページに必要なものだけを公開するという同じ考え方が使えます。
 
 ## 共有したプランナーを更新する
 

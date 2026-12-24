@@ -1,32 +1,10 @@
 ---
 title: Testing and verification
-description: The checks CI runs on every change, from formatting and type checking to unit tests, Playwright end-to-end tests against a fixture site and the full demo, and the packed initializer test.
-sidebar_position: 4
+description: Which test a change needs, the rules for writing tests, and how to run the unit, end-to-end and packed initializer tests.
+sidebar_position: 2
 ---
 
-CI (`.github/workflows/ci.yml`, job `verify`) runs the same commands you can run locally, on the Node.js version in `mise.toml` (26.15.0), in this order:
-
-```sh
-npm ci
-npm run format:check
-npm run typecheck
-npm test
-npm run build:public
-npm run check:docs-examples
-npx playwright install --with-deps chromium
-npm run test:e2e
-npm run test:packed-init
-```
-
-It also dry-runs the demo's Wrangler configuration without credentials. A separate job, `verify-docs`, builds this documentation site on the same `mise.toml` Node.js and checks its output. Run at least `format:check`, `typecheck` and `npm test` before opening a pull request, and the end-to-end tests when you touch the UI, the ZFB integration or the local API.
-
-## Formatting
-
-Prettier 3 with `printWidth: 140` (`.prettierrc.json`) formats source files other than Markdown. `@takazudo/mdx-formatter` 1.3.3 formats `.md` and `.mdx` (`.mdx-formatter.json`). `npm run format` writes both; `npm run format:check` fails on any difference. `.prettierignore` excludes build output, test fixtures, planner sample data (`**/planner/*.json`), documentation content from Prettier, and all Markdown so the two formatters do not overlap.
-
-## Type checking
-
-`npm run typecheck` runs `tsc --noEmit` for the runtime package and `tsc -p tests/e2e/tsconfig.json` for the Playwright tests.
+The checks to run before a pull request are listed in [CONTRIBUTING.md](https://github.com/Takazudo/zudo-website-planner/blob/main/CONTRIBUTING.md#run-the-checks). This page explains the tests.
 
 ## Which test a change needs
 
@@ -52,52 +30,27 @@ The rules follow [zudo-test-wisdom](https://github.com/Takazudo/zudo-test-wisdom
 
 ## Unit tests
 
-`npm test` first runs `scripts/check-e2e-specs.mjs`, which fails when a Playwright spec is in a folder that no project runs, and then Vitest in both packages.
-
-- `packages/zudo-website-planner/test`: the model (validation, JSON Schema agreement, serialization, change sets, edits, property keys, rebasing), the CLI, the local API and persistence, the published review data, Markdown rendering including XSS cases, map layout and camera, tree search, focused branches and the initial fold state, the details panel geometry and editor preferences. Fixtures are in `test/fixtures`.
-- `packages/zudo-website-planner/test/public-demo.test.ts`: the full demo data in `apps/demo`. It checks the order and names of the three projects, the validator limits, that every icon is a rounded zudo-icons ID, that every sitemap.xml URL of the snapshot is represented with its `sourceUrl`, the documented nesting, and the ids and notes carried over from the earlier curated demo.
-- `packages/create-zudo-website-planner/test`: the initializer (arguments, samples, conflict handling, generated `package.json`, version agreement with the runtime package) and the template (every sample validates with the model, the config normalizes, the CLI accepts the project).
+`npm test` runs Vitest in both packages. Before that, it fails when a Playwright spec is in a folder that no project runs.
 
 :::note
-The initializer test requires the `zzmod` sample in `packages/create-zudo-website-planner/template/_variants/zzmod/planner/` to match two copies byte for byte: its `sitemap.json` must equal `tests/e2e/fixture-site/planner/sitemap.json`, and its `guides.json` must equal `apps/demo/planner/guides.json`. If you change the compact sample, change those copies too. The demo's Japanese and English projects are not tied to the sample.
+The initializer test requires the `zzmod` sample in `packages/create-zudo-website-planner/template/_variants/zzmod/planner/` to match two copies byte for byte: its `sitemap.json` must equal `tests/e2e/fixture-site/planner/sitemap.json`, and its `guides.json` must equal `apps/demo/planner/guides.json`. If you change the compact sample, change those copies too.
 :::
 
 ## End-to-end tests
 
-`npm run test:e2e` builds the runtime package and runs Playwright (`playwright.config.ts`, tests in `tests/e2e`). Install the browser once with `npx playwright install chromium` (CI adds `--with-deps`).
-
-Most tests run against `tests/e2e/fixture-site/`, a small planner site wired like a generated project with the compact 25-page Takazudo Modular sample and the 10-page guide sample, so their assertions do not depend on the full demo data. Playwright starts three web servers:
-
-| Project | Tests | Server | Notes |
-| --- | --- | --- | --- |
-| `published` | `tests/e2e/published/*.spec.ts` | Static build of the fixture site served by `zfb preview` on 127.0.0.1:4311 | Read mode, in-tab edits, map, tree focus, keyboard, docked and floating details, editor settings, mobile layout |
-| `local` | `tests/e2e/local/*.spec.ts` | `zfb dev` for the fixture site on 127.0.0.1:4312 | Edit mode and saving through the real local API; runs with one worker because all tests share one dev server |
-| `demo` | `tests/e2e/demo/*.spec.ts` | Production build of `apps/demo` served by `zfb preview` on 127.0.0.1:4314 | The full public demo: project menu and page counts, the first-level outline of a large project, site-wide and scoped search, unfolding a 140-page branch without overlapping cards, switching to the English project |
-
-The `local` project edits `tests/e2e/fixture-site/planner.config.json` and `tests/e2e/fixture-site/planner/*.json` for real. Global setup refuses to start if those files have uncommitted changes and backs them up to the OS temp directory; a fixture restores them around every local test, and global teardown restores them and fails if git still sees a change. The `allowEdit: false` test starts its own dev server on a temporary copy of the fixture site, on port 4313. The end-to-end suite never writes to `apps/demo`.
-
-Useful variations:
+Install the browser once with `npx playwright install chromium`, then run `npm run test:e2e`. It builds the runtime package first. When you call Playwright directly, run `npm run build:package` yourself:
 
 ```sh
 npx playwright test --project=published
 npx playwright test tests/e2e/local/saving.spec.ts
 ```
 
-Run `npm run build:package` first when you call Playwright directly, because `test:e2e` normally does that for you. Outside CI, Playwright reuses a server that is already listening on the port.
+The `published` and `local` projects use `tests/e2e/fixture-site/`, a small planner site with the compact sample, so that their assertions do not depend on the demo data. Only the `demo` project reads `apps/demo`, and nothing writes to it.
+
+The `local` project edits the planner files of the fixture site for real and restores them afterwards. It refuses to start if those files have uncommitted changes. Its tests share one dev server, so they run with one worker.
+
+Outside CI, Playwright reuses a server that is already listening on its port. Stop an old one if you see results from an earlier build.
 
 ## Packed initializer test
 
-`npm run test:packed-init` checks what users would actually install. It:
-
-1. builds the runtime package and packs both packages with `npm pack`, checking that required files are in each tarball and tests are not;
-2. runs the initializer from its tarball in a fresh directory outside the repository, including a refusal case for a non-empty directory;
-3. installs the runtime tarball in the generated project;
-4. runs `npm run validate`, including a broken file that must fail;
-5. runs `npm run build` and checks the static output, then loads it in a browser and checks that no local API request is made (skipped if Playwright cannot be loaded);
-6. starts `npm run dev`, edits `planner/sitemap.json` through the local API, and validates the result.
-
-It needs network access, because `npm install` in the generated project fetches ZFB and other dependencies from the npm registry. Pass `-- --keep` to leave the temporary directory on disk for inspection.
-
-## Documentation build
-
-The documentation site is checked separately with Node.js 26.15.0: `cd apps/docs && npm ci && npm run build && npm run check:dist`. The build uses `--strict-broken`, so broken internal links fail it.
+`npm run test:packed-init` checks what users actually install: it packs both packages, runs the initializer outside the repository, and tries `validate`, `build` and `dev` in the new project. It needs network access. Pass `-- --keep` to leave the project on disk for inspection.

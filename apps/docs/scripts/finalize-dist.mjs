@@ -24,4 +24,16 @@ writeFileSync(
     "",
   ].join("\n"),
 );
-console.log("dist: wrote .assetsignore and _headers");
+// Removed pages. Cloudflare matches the trailing slash exactly, so each page needs a rule with and without it.
+const repo = "https://github.com/Takazudo/zudo-website-planner/blob/main/";
+const redirects = ["", "/ja"].flatMap((locale) => {
+  const development = `${locale}/docs/development/`;
+  return [
+    [`${development}architecture`, development],
+    [`${development}repository-structure`, development],
+    [`${development}deployment`, `${repo}docs/deployment.md`],
+    [`${development}contributing`, `${repo}CONTRIBUTING.md`],
+  ];
+});
+writeFileSync(dist + "_redirects", redirects.map(([from, to]) => `${from} ${to} 301\n${from}/ ${to} 301\n`).join(""));
+console.log("dist: wrote .assetsignore, _headers and _redirects");

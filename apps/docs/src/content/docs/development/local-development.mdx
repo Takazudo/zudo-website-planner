@@ -1,7 +1,7 @@
 ---
 title: Local development
 description: Set up the repository, run the demo in local edit mode, rebuild the runtime package, and work on the documentation site.
-sidebar_position: 3
+sidebar_position: 1
 ---
 
 ## Requirements
@@ -27,27 +27,7 @@ npm run dev
 These files are the public demo data, and tests read them: `packages/zudo-website-planner/test/public-demo.test.ts` checks the projects against the committed production snapshot, the `demo` Playwright project expects their page counts, and the initializer test requires `apps/demo/planner/guides.json` to equal the `zzmod` sample's guide file. Revert accidental edits (`git checkout -- apps/demo/planner`) before you commit, and do not commit demo data changes unless that is the point of your change.
 :::
 
-The demo is no longer a copy of the initializer's `zzmod` sample. The compact 25-page sample lives in `packages/create-zudo-website-planner/template/_variants/zzmod/` and, as the end-to-end fixture, in `tests/e2e/fixture-site/`; see [Testing and verification](./testing.mdx).
-
-## Root scripts
-
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | `build:package`, then the demo's dev server on 127.0.0.1 |
-| `npm run build:package` | Compiles `packages/zudo-website-planner` with `tsc` into `dist/` |
-| `npm run build` | Builds the runtime package and the static demo (`apps/demo/dist`) |
-| `npm run build:public` | `build`, then `scripts/prepare-public.mjs` copies the allowlisted files to `apps/demo/public-dist` |
-| `npm run typecheck` | Type-checks the runtime package and the e2e tests |
-| `npm test` | Vitest unit tests of both packages |
-| `npm run test:e2e` | `build:package`, then the Playwright suite |
-| `npm run test:packed-init` | Packs both packages and runs the initializer in a temporary project |
-| `npm run format` / `npm run format:check` | Prettier for non-Markdown files, and `@takazudo/mdx-formatter` for `.md` / `.mdx` |
-| `npm run lint:css` | Design rules: `@takazudo/zudo-design-token-lint` and stylelint on the planner's styles ([Design rules](./architecture.mdx#design-rules)) |
-| `npm run demo:snapshot:crawl` | Crawls the production Takazudo Modular site and updates `apps/demo/snapshot/inventory.json` (network access) |
-| `npm run demo:snapshot` | `build:package`, then regenerates the demo projects and `apps/demo/snapshot/coverage.md` from the inventory |
-| `npm run demo:snapshot:check` | `build:package`, then checks that the generated output equals the committed files |
-
-Details on the test scripts are in [Testing and verification](./testing.mdx).
+The compact 25-page `zzmod` sample is separate from the demo. It lives in `packages/create-zudo-website-planner/template/_variants/zzmod/`, with a copy for the end-to-end tests in `tests/e2e/fixture-site/`; see [Testing and verification](./testing.mdx).
 
 ## Working on the runtime package
 
@@ -77,9 +57,7 @@ npm run demo:snapshot         # generate the Japanese and English projects and c
 npm run demo:snapshot:check   # confirm the generated files match the committed ones
 ```
 
-- The crawler (`scripts/demo-snapshot/crawl.mjs`) stores only paths, status codes, titles, headings, meta descriptions, breadcrumbs, canonical and hreflang links, never page bodies or images. Excluded paths are listed in `scripts/demo-snapshot/policy.mjs` and are not requested at all.
-- The generator (`scripts/demo-snapshot/generate.mjs`, hierarchy rules in `rules.mjs`) is deterministic. Pages that keep their path keep their `id`, their note and editorial properties such as status and owner; titles, labels, icons, page types and source properties come from the generator. It fails if a URL from the site's sitemap.xml cannot be represented.
-- `apps/demo/snapshot/coverage.md` lists page counts per project and section, public pages outside sitemap.xml, and excluded paths with the reason.
+The crawler stores only paths, status codes, titles, headings, meta descriptions, breadcrumbs, canonical and hreflang links, never page bodies or images, and does not request excluded paths at all. Pages that keep their path keep their `id`, note, status and owner when the projects are generated again.
 
 The full procedure and the hierarchy rules are in [docs/demo-snapshot.md](https://github.com/Takazudo/zudo-website-planner/blob/main/docs/demo-snapshot.md) (Japanese).
 

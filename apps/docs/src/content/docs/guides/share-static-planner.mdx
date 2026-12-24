@@ -52,7 +52,7 @@ Reviewers who edit in the published planner hand their edits back as described i
 
 Upload the contents of `dist/` to any static host. Asset URLs start at the site root (`/assets/...`), so serve the planner at the root of a domain or subdomain rather than in a subdirectory.
 
-The live demo, for example, is served from Cloudflare Workers static assets. Before deploying, the repository's `scripts/prepare-public.mjs` copies only `index.html` and `assets/*.js` / `assets/*.css` from `apps/demo/dist` into `apps/demo/public-dist`, refuses to continue if a file looks like it contains a private key or API token, and adds a `_headers` file with security and caching headers. You can use the same idea for your own deployment: publish only what the page needs. See [Building and deploying the demo and documentation](../development/deployment.mdx).
+The live demo, for example, is served from Cloudflare Workers static assets. Before deploying, the repository's `scripts/prepare-public.mjs` copies only `index.html` and `assets/*.js` / `assets/*.css` from `apps/demo/dist` into `apps/demo/public-dist`, refuses to continue if a file looks like it contains a private key or API token, and adds a `_headers` file with security and caching headers. You can use the same idea for your own deployment: publish only what the page needs.
 
 ## Updating the shared planner
 
