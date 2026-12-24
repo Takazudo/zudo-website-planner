@@ -70,7 +70,7 @@ The project's family is set in [planner.config.json](./planner-config.mdx):
 - `icons.family` defaults to `rounded`.
 - `icons.enabled: false` hides node icons everywhere. The `icon` values stay in the file.
 - The planner's own interface glyphs (buttons, toolbar) always use the `rounded` family, whatever `icons.family` says.
-- `planner.config.json` only checks that the family is lowercase letters, digits and hyphens. A family name that zudo-icons does not have fails later, when the planner builds or starts (`Unknown zudo-icons family: ...`), and `zudo-website-planner icons` reports it with exit code 1.
+- `planner.config.json` only checks that the family is lowercase letters, digits and hyphens. A family name that zudo-icons does not have fails later, when the planner builds or starts (`planner.config.json の icons.family を確認してください。…`, "check icons.family in planner.config.json"), and `zudo-website-planner icons` reports it with exit code 1.
 
 ## Choosing an icon in the planner
 
