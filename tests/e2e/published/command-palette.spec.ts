@@ -214,6 +214,19 @@ for (const vim of [false, true])
     await expect(page.locator(".zwp-note .cm-content")).toContainText("typed after");
   });
 
+test("closing the palette gives the note editor its text selection back at once", async ({ page }) => {
+  await openPlanner(page);
+  await setMode(page, "edit");
+  await openNoteEditor(page);
+  await openPalette(page);
+  // Checked in the same task: the editor repairs the selection itself a moment later, and keys typed until then were lost.
+  const selected = await palette(page).evaluate((dialog: HTMLDialogElement) => {
+    dialog.close();
+    return document.activeElement!.contains(getSelection()!.anchorNode);
+  });
+  expect(selected).toBe(true);
+});
+
 test("reading dims the edit commands with a reason, and choosing one does nothing", async ({ page }) => {
   await openPlanner(page);
   await openPalette(page);
