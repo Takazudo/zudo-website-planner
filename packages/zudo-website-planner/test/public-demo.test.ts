@@ -2,6 +2,8 @@
 // fixtures in ./fixtures; this file checks the production-scale data the demo actually ships.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { fileURLToPath } from "node:url";
+import { runCli } from "../src/cli/main.js";
 import { normalizeAppConfig } from "../src/config/index.js";
 import { MAX_PAGES, validateProject, type PlannerNode, type PlannerProject } from "../src/model/index.js";
 import { buildIconCatalog } from "../src/zfb/icons.js";
@@ -42,6 +44,12 @@ describe("public demo projects", () => {
     }
     expect(validateProject(projects[0]!.project).pageCount).toBeGreaterThan(400);
     expect(validateProject(projects[1]!.project).pageCount).toBeGreaterThan(350);
+  });
+
+  it("passes the validate command without errors or warnings", async () => {
+    const err: string[] = [];
+    expect(await runCli(["validate"], { cwd: fileURLToPath(demo(".")), out: () => {}, err: (line) => err.push(line) })).toBe(0);
+    expect(err).toEqual([]);
   });
 
   it("uses only rounded zudo-icons ids", async () => {

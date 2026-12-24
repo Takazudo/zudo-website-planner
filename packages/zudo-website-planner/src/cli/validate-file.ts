@@ -1,6 +1,14 @@
 import { readFile } from "node:fs/promises";
-import { parseProject, upgradeProject, validateProject, ProjectValidationError } from "../model/index.js";
+import {
+  collectProjectProblems,
+  PROJECT_FIELDS_MESSAGE,
+  ProjectValidationError,
+  upgradeProject,
+  validateProject,
+  type ProjectProblem,
+} from "../model/index.js";
 import { findDuplicateKeys } from "./json-check.js";
+import { findProjectWarnings, type KnownIcons } from "./warnings.js";
 
 export interface FileReport {
   file: string;
@@ -11,46 +19,30 @@ export interface FileReport {
   collectionCount?: number;
   collectionPageCount?: number;
   errors: string[];
+  /** Likely mistakes that do not make the file invalid. */
+  warnings: string[];
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 
-interface Located {
-  where: string;
-  id: string;
-  path: unknown;
+/** Enough places to find the mistake without a line that nobody can read. */
+const MAX_PLACES = 10;
+
+function describe({ message, where }: ProjectProblem): string {
+  if (message === PROJECT_FIELDS_MESSAGE) return message + "（足りないか正しくない項目: " + where.join("、") + "）";
+  // Some messages already start with the only place they have.
+  if (!where.length || message.startsWith(where[0] + " ")) return message;
+  const rest = where.length - MAX_PLACES;
+  return message + "（場所: " + where.slice(0, MAX_PLACES).join("、") + (rest > 0 ? `、ほか${rest}か所` : "") + "）";
 }
 
-/** Every node that has a string id, with its JSON path. */
-function nodeLocations(project: unknown): Located[] {
-  const out: Located[] = [];
-  const visit = (node: unknown, where: string, depth: number) => {
-    if (!isRecord(node) || depth > 64) return;
-    if (typeof node.id === "string") out.push({ where, id: node.id, path: node.path });
-    if (Array.isArray(node.children)) node.children.forEach((child, index) => visit(child, `${where}.children[${index}]`, depth + 1));
-    if (Array.isArray(node.collections))
-      node.collections.forEach((collection, index) => visit(collection, `${where}.collections[${index}]`, depth + 1));
-    if (Array.isArray(node.pages)) node.pages.forEach((page, index) => visit(page, `${where}.pages[${index}]`, depth + 1));
-  };
-  if (isRecord(project)) visit(project.root, "root", 0);
-  return out;
-}
-
-/** Points a validator message at the JSON path of the node it names. */
-export function locateValidationError(project: unknown, message: string): string[] {
-  const nodes = nodeLocations(project);
-  if (/(^|\s)root(\.(children|collections|pages)\[\d+\])*\s/.test(message)) return [];
-  const duplicateId = /^id が重複しています → (.+)$/.exec(message);
-  if (duplicateId) return nodes.filter((n) => n.id === duplicateId[1]).map((n) => n.where);
-  const duplicatePath = /^path が重複しています → (.+)$/.exec(message);
-  if (duplicatePath) return nodes.filter((n) => n.path === duplicatePath[1]).map((n) => n.where);
-  const named = /^.* \(([A-Za-z0-9_-]+)\) — /.exec(message) ?? /^([A-Za-z0-9_-]+) (?:(?:に|の) |はコレクション)/.exec(message);
-  if (named) {
-    const hit = nodes.filter((n) => n.id === named[1]);
-    // Duplicate ids are reported separately; a validator message names the node visited last.
-    if (hit.length) return [hit[hit.length - 1].where];
+function upgradedProblems(value: unknown): string[] {
+  try {
+    return collectProjectProblems(upgradeProject(value)).map(describe);
+  } catch (error) {
+    if (!(error instanceof ProjectValidationError)) throw error;
+    return [error.message];
   }
-  return [];
 }
 
 /**
@@ -58,8 +50,8 @@ export function locateValidationError(project: unknown, message: string): string
  * duplicate object keys and legacy version 1 data are errors here, because
  * planner/sitemap.json is the canonical file an agent edits.
  */
-export async function validateProjectFile(file: string, absolutePath: string): Promise<FileReport> {
-  const report: FileReport = { file, ok: false, errors: [] };
+export async function validateProjectFile(file: string, absolutePath: string, icons?: KnownIcons): Promise<FileReport> {
+  const report: FileReport = { file, ok: false, errors: [], warnings: [] };
   let text: string;
   try {
     text = await readFile(absolutePath, "utf8");
@@ -82,33 +74,18 @@ export async function validateProjectFile(file: string, absolutePath: string): P
       `キー "${dup.key}" が同じオブジェクト内で重複しています（${dup.path || "最上位"}、${dup.line}行${dup.column}列）。後の値だけが使われるため、1つにまとめてください。`,
     );
   if (isRecord(value) && value.version === 1) {
-    let hint: string;
-    try {
-      validateProject(upgradeProject(value));
-      hint = "変換後の内容は検証を通ります。";
-    } catch (error) {
-      hint = "変換後の内容にも問題があります: " + (error as Error).message;
-    }
+    const problems = upgradedProblems(value);
     report.errors.push(
       "旧形式（version 1）のデータです。summary・sections・type・status は version 2 では body と props に移ります。" +
         "アプリのデータ画面で読み込むと version 2 に変換できます。変換した JSON を保存してから再度検証してください。" +
-        hint,
+        (problems.length ? `変換後の内容にも問題があります: ${problems[0]}` : "変換後の内容は検証を通ります。"),
+      ...problems.slice(1).map((problem) => "変換後の内容の問題: " + problem),
     );
     return report;
   }
+  report.errors.push(...collectProjectProblems(value).map(describe));
+  report.warnings.push(...findProjectWarnings(value, icons).map(describe));
   if (report.errors.length) return report;
-  try {
-    const project = parseProject(text);
-    const result = validateProject(project);
-    report.ok = true;
-    report.pageCount = result.pageCount;
-    report.depth = result.depth;
-    report.collectionCount = result.collectionCount;
-    report.collectionPageCount = result.collectionPageCount;
-  } catch (error) {
-    if (!(error instanceof ProjectValidationError)) throw error;
-    const where = locateValidationError(value, error.message);
-    report.errors.push(error.message + (where.length ? "（場所: " + where.join("、") + "）" : ""));
-  }
-  return report;
+  const { pageCount, depth, collectionCount, collectionPageCount } = validateProject(value);
+  return { ...report, ok: true, pageCount, depth, collectionCount, collectionPageCount };
 }

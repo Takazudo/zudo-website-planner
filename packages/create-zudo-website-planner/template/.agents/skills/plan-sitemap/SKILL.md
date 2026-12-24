@@ -11,5 +11,5 @@ description: サイトや資料から zudo-website-planner のサイト構成、
 4. `icon` は `docs/icon-ids.json` の ID からだけ選ぶ。合うものがなければ省略する。`marks` は `settings.marks` にある `id` だけを使い、`label` の意味に合うページに付ける。依頼がなければ既存のマークと凡例を変えない。
 5. 新規作成ではテンプレートの見本データを置き換える。既存データの更新では、関係のないフィールドと配列の順序を保ち、必要な変更だけを行う。
 6. 変更 JSON（`zudo-website-planner/changes-v1`）を受け取った場合は `docs/applying-changes.md` の手順に従い、`before` が一致しなければ書き込まずに報告する。
-7. `npm run validate` を実行し、エラーがなくなるまで直す。
+7. `npm run validate` を実行する。すべてのエラーが一度に出るので、まとめて直し、エラーがなくなるまで繰り返す。`⚠` の警告も確認して直す。
 8. 対象のファイル、ページ数、検証結果を報告する。JSON だけを求められた場合は検証済みの JSON だけを返す。

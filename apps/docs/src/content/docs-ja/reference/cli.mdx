@@ -33,9 +33,9 @@ npx zudo-website-planner validate
 npx zudo-website-planner validate planner/sitemap.json planner/guides.json
 ```
 
-**対象のファイル。** ファイルを引数に指定すると、現在のディレクトリから解決した各ファイルを検証します。引数がない場合は、現在のディレクトリの `planner.config.json` を読み、`projects` にあるすべてのファイルを検証します。`planner.config.json` がなければ `planner/sitemap.json` を検証します。`planner.config.json` が不正な場合は `✗ planner.config.json: <message>` と報告して終了コード 1 で終わり、プロジェクトは 1 つも確認されません。ファイルを引数に指定した場合、`planner.config.json` はまったく読まれません。
+**対象のファイル。** ファイルを引数に指定すると、現在のディレクトリから解決した各ファイルを検証します。引数がない場合は、現在のディレクトリの `planner.config.json` を読み、`projects` にあるすべてのファイルを検証します。`planner.config.json` がなければ `planner/sitemap.json` を検証します。`planner.config.json` が不正な場合は `✗ planner.config.json: <message>` と報告して終了コード 1 で終わり、プロジェクトは 1 つも確認されません。ファイルを引数に指定した場合、`planner.config.json` はアイコン ID を照合するファミリーを決めるためだけに使い、内容が不正なら無視します。
 
-**確認する内容。** 各ファイルについて、読み込めること、JSON であること、オブジェクト内でキーが重複していないこと、バージョン 1 のデータではないことを確認し、続いて[検証ルール、エラー、上限](./validation.mdx)のすべてのルールを確認します。失敗したファイルがあっても処理を続けるため、1 回の実行ですべてのファイルの結果がわかります。
+**確認する内容。** 各ファイルについて、読み込めること、JSON であること、オブジェクト内でキーが重複していないこと、バージョン 1 のデータではないことを確認し、続いて[検証ルール、エラー、上限](./validation.mdx)のすべてのルールを確認します。1 回の実行で、すべてのファイルのすべての問題を報告します。知らないアイコン ID や打ち間違えたキーには警告を出します。
 
 **出力。** 検証に通ったファイルは、ページ数と最大階層を含む 1 行を標準出力に出します。
 
@@ -51,7 +51,14 @@ npx zudo-website-planner validate planner/sitemap.json planner/guides.json
 1件中1件のファイルにエラーがあります。
 ```
 
-ファイルごとに出るエラーには、ほかに `ファイルが見つかりません。`、`ファイルを読めません（<code>）。`、`JSON として読めません: <parser message>` があります。
+エラーは 1 ファイルにつき 50 件まで表示し、残りは `ほか12件` のように件数で示します。ファイルごとに出るエラーには、ほかに `ファイルが見つかりません。`、`ファイルを読めません（<code>）。`、`JSON として読めません: <parser message>` があります。
+
+警告も標準エラーに、独立した見出しの下に出ます。検証に通ったファイルにも、失敗したファイルにも出ます。終了コードは変わりません。[警告](./validation.mdx#cli-だけが行うチェック-警告)を参照してください。
+
+```text
+⚠ planner/sitemap.json: 警告1件。検証の結果には影響しません。
+  - icon の "no-such-icon" は zudo-icons（rounded）にない ID です。zudo-website-planner icons で一覧を確認してください。（場所: root.children[2]）
+```
 
 **`validate` には `--json` オプションはありません。** このコマンドは `--help` 以外のオプションを受け付けません。`--json` などほかのオプションを付けると `✗ Unknown option '--json'. ...` で失敗し、終了コード 1 になります。スクリプトからは終了コードと、必要なら標準エラー出力のテキストを使ってください。
 

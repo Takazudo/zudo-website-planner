@@ -8,6 +8,7 @@ import {
   createChangeSet,
   findNode,
   parseProject,
+  collectProjectProblems,
   ProjectValidationError,
   removePropertyValues,
   serializeProject,
@@ -96,6 +97,56 @@ describe("validateProject", () => {
       mutate(copy);
       expect(() => validateProject(copy)).toThrow(error);
     }
+  });
+
+  it("collects every problem, starting with the one that validateProject throws", () => {
+    const project = {
+      version: 2,
+      root: { id: "a", title: "A", path: "/", children: [3, { id: "a", title: "B", path: "/" }, { id: "a", title: "C", path: "/c" }] },
+    };
+    const problems = collectProjectProblems(project);
+    expect(problems).toEqual([
+      { message: "version: 2、name、root が必要です。", where: ["name"] },
+      { message: "root.children[0] の id は半角英数字・ハイフン・_ で指定してください。", where: ["root.children[0]"] },
+      { message: "id が重複しています → a", where: ["root", "root.children[1]", "root.children[2]"] },
+      { message: "path が重複しています → /", where: ["root", "root.children[1]"] },
+    ]);
+    expect(() => validateProject(project)).toThrow(problems[0]!.message);
+    expect(collectProjectProblems(fixture("zzmod.json"))).toEqual([]);
+  });
+
+  it("leaves out problems that only follow from another one", () => {
+    const page = { id: "a", title: "A", path: "/", props: [{ key: "s", value: 1 }], marks: ["m"] };
+    const messages = (value: unknown) => collectProjectProblems(value).map((problem) => problem.message);
+    expect(messages({ version: 2, name: "x", settings: { properties: {}, marks: {} }, root: page })).toEqual([
+      "settings.properties は配列にしてください。",
+      "settings.marks は配列にしてください。",
+    ]);
+    expect(messages({ version: 2, name: "x", settings: { properties: [{ key: "s", type: "txt" }], marks: [] }, root: page })).toEqual([
+      "s の型を選んでください。",
+      "A (a) の marks にある m は settings.marks に定義されていません。",
+    ]);
+    expect(messages({ version: 3, name: "x", root: {} })).toHaveLength(1);
+    const required = { properties: [{ key: "s", type: "text", required: true }] };
+    expect(messages({ version: 2, name: "x", settings: required, root: { ...page, marks: [], props: [{ kye: "s", value: "" }] } })).toEqual(
+      ["A (a) — 各項目にキーと値が必要です。"],
+    );
+  });
+
+  it("reports each limit once however many nodes are over it", () => {
+    const nest = (depth: number, id: string): object => ({
+      id: id + depth,
+      title: "T",
+      path: "/" + id + depth,
+      children: depth > 1 ? [nest(depth - 1, id)] : [],
+    });
+    const wide = Array.from({ length: 520 }, (_, i) => ({ id: "p" + i, title: "P", path: "/p" + i }));
+    const root = { id: "r", title: "R", path: "/", children: [nest(13, "x"), nest(12, "y"), ...wide] };
+    const problems = collectProjectProblems({ version: 2, name: "x", root });
+    expect(problems.map(({ message, where }) => [message, where.length])).toEqual([
+      ["500ページ、12階層までです。", 2],
+      ["500ページ、12階層までです。", 1],
+    ]);
   });
 
   it("enforces the 500 page and 12 level limits", () => {

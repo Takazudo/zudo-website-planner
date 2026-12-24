@@ -58,4 +58,4 @@ In local mode the change is saved to the file right away. In a static build it i
 
 If a page's `icon` is not a known ID, for example after a typo or a family change, the planner shows no icon for that page and keeps the value unchanged. The page details show the unknown ID so you can fix it, and the icon dialog marks it as 「（未登録）」 (not registered).
 
-Choose a valid icon, choose 「アイコンなし」, or ask your agent to correct the data. `npm run validate` checks that `icon` is a well-formed ID, but not that the ID exists, so check icon IDs against `docs/icon-ids.json`.
+Choose a valid icon, choose 「アイコンなし」, or ask your agent to correct the data. `npm run validate` warns about IDs that do not exist and shows the pages that use them. The valid IDs are in `docs/icon-ids.json`.

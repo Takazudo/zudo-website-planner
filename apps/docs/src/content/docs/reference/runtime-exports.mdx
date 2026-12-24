@@ -141,6 +141,7 @@ Commonly used model exports:
 | Export                                              | Purpose                                                                                                   |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `validateProject(value)`                            | Validates a version 2 project; returns `{ pageCount, depth }` or throws `ProjectValidationError`. Does not convert version 1. |
+| `collectProjectProblems(value)` | Lists every problem as `{ message, where }`, where `where` holds JSON locations. Empty when the project is valid. |
 | `assertProject(value)`                              | Same check, returning the value typed as `PlannerProject`.                                                |
 | `parseProject(text)`                                | `JSON.parse`, then `upgradeProject`, then validation. What the planner and the build use to read files.   |
 | `upgradeProject(value)`                             | Converts version 1 data to version 2; returns other input unchanged. See [Version 1 migration](./v1-migration.mdx). |
