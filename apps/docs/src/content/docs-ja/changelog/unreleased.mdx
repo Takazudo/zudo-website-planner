@@ -8,4 +8,5 @@ sidebar_position: 1
 
 - 依存パッケージを更新しました。ノートのエディターは `@codemirror/view` 6.44.5、このドキュメントサイトは zudo-doc 19.2.0 を使います（[#81](https://github.com/Takazudo/zudo-website-planner/issues/81)）。
 - コントリビューター向け: エンドツーエンドテストが再試行でだけ通った場合、CI が失敗するようになりました（[#81](https://github.com/Takazudo/zudo-website-planner/issues/81)、[テスト](../development/testing.mdx#変更に必要なテスト)）。
+- `zudo-website-planner validate` が、最初の 1 件で止まらず、すべての問題を場所つきで一度に報告するようになりました。存在しないアイコン ID と、`settings` のキーの打ち間違いも警告します。警告で終了コードは変わりません（[#83](https://github.com/Takazudo/zudo-website-planner/issues/83)、[検証ルール](../reference/validation.mdx#cli-だけが行うチェック-警告)）。
 - コントリビューター向け: 「開発」のセクションから、コードの内部の説明をなくしました。[ローカル開発](../development/local-development.mdx)と[テスト](../development/testing.mdx)を短くし、報告、プルリクエスト、チェックの案内は [CONTRIBUTING.md](https://github.com/Takazudo/zudo-website-planner/blob/main/CONTRIBUTING.md) にまとめました。以前の URL は転送されます（[#79](https://github.com/Takazudo/zudo-website-planner/issues/79)）。

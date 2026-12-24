@@ -10,7 +10,7 @@ A project file is checked in up to three places. They share one validator for th
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | JSON Schema (`schema/sitemap.schema.json`) | Your editor, or any JSON Schema tool                                                              | Structure only: required fields, types, ID / path / icon / key patterns, allowed page fields, `select` needs `options`. |
 | Validator                                  | Every time the planner loads, imports, edits or saves a project, and when it builds                | All format rules below, including cross-page rules and limits.                                                          |
-| `zudo-website-planner validate`            | `npm run validate`, CI, AI agents                                                                 | The validator, plus duplicate object keys and a refusal of version 1 files.                                             |
+| `zudo-website-planner validate`            | `npm run validate`, CI, AI agents                                                                 | The validator, plus duplicate object keys, a refusal of version 1 files, and warnings about likely mistakes.                                             |
 
 The schema cannot express uniqueness across pages, property types and required values, `allowUnknown`, or the limits. Treat the CLI as the authority: an AI agent should run `npm run validate` before it reports that a file is done.
 
@@ -26,7 +26,9 @@ Exceeding either limit gives `500ページ、12階層までです。` ("up to 50
 
 ## Rules and messages
 
-The validator stops at the first problem it finds and reports that one message. Fix it and run the check again to see the next one. Messages are in Japanese. In the table, `<id>`, `<title>` and `<key>` are replaced by the actual values.
+The CLI reports every problem it finds in one run. The planner and the build stop at the first one. Messages are in Japanese. In the table, `<id>`, `<title>` and `<key>` are replaced by the actual values. A page whose `id` cannot be used is named by its JSON location instead.
+
+Problems that only follow from another one are left out, so a second run can still find something new. For example, a broken property definition hides the property checks of every page until it is fixed.
 
 ### Project
 
@@ -166,7 +168,7 @@ A number stored as a string for a `number` property:
 }
 ```
 
-A missing `name`:
+A missing `name`. The CLI adds which of the three fields is missing or wrong, here `（足りないか正しくない項目: name）`:
 
 ```json title="planner/sitemap.json" check="invalid-sitemap" expect="version: 2、name、root が必要です。"
 {
@@ -179,7 +181,7 @@ A missing `name`:
 
 ### Duplicate object keys
 
-`JSON.parse`, and therefore the planner, keeps only the last value of a repeated key. The CLI reports every repeated key with its object path, line and column, and does not run the other checks until they are fixed:
+`JSON.parse`, and therefore the planner, keeps only the last value of a repeated key. The CLI reports every repeated key with its object path, line and column, together with any other problems:
 
 ```json title="planner/sitemap.json" check="invalid-sitemap" expect="が同じオブジェクト内で重複しています（root、4行44列）"
 {
@@ -201,7 +203,16 @@ The application converts version 1 data when it loads it. The CLI does not: a ve
 
 ### Locations
 
-When a message names a page, the CLI appends its JSON location, for example `（場所: root.children[1]）` ("location: root.children[1]"). For a duplicate ID or path it lists every page involved.
+When a message names a page, the CLI appends its JSON location, for example `（場所: root.children[1]）` ("location: root.children[1]"). For a duplicate ID or path it lists every page involved, up to ten.
+
+### Warnings
+
+A warning marks something that the format allows but the planner ignores. It does not change the result or the exit code.
+
+| Warning | Message |
+| --- | --- |
+| `icon` has a valid form but is not in the family set in `planner.config.json`. Not checked when `icons.enabled` is `false`. | `icon の "<id>" は zudo-icons（<family>）にない ID です。…` |
+| An unknown key at the top level, in `settings` or in a property definition. A similar valid key is suggested. | `settings の "allowUnknwon" は定義にないキーです。"allowUnknown" の誤りではありませんか。` |
 
 ## Validation in the planner
 

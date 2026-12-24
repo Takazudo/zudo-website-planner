@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseProject, validateProject } from "../../zudo-website-planner/src/model/index.ts";
 import { normalizeAppConfig } from "../../zudo-website-planner/src/config/index.ts";
@@ -44,6 +45,12 @@ describe("template", () => {
       };
       visit(JSON.parse(await read(template(rel))).root);
     }
+  });
+
+  it.each(["./", "_variants/zzmod/"])("passes the validate command without errors or warnings: %s", async (rel) => {
+    const err = [];
+    expect(await runCli(["validate"], { cwd: fileURLToPath(template(rel)), out: () => {}, err: (l) => err.push(l) })).toBe(0);
+    expect(err).toEqual([]);
   });
 
   it("documents the real commands and limits", async () => {
