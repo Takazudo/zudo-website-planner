@@ -3,6 +3,15 @@
   "version": "0.2.1",
   "description": "Creates a zudo-website-planner project: a ZFB sitemap planner that AI coding agents can author.",
   "license": "MIT",
+  "keywords": [
+    "create",
+    "initializer",
+    "sitemap",
+    "website-planning",
+    "ai-agents"
+  ],
+  "homepage": "https://zudo-website-planner.zudolab.dev/",
+  "bugs": "https://github.com/Takazudo/zudo-website-planner/issues",
   "type": "module",
   "bin": {
     "create-zudo-website-planner": "./bin/create.js"
