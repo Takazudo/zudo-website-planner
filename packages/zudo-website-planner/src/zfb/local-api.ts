@@ -54,6 +54,8 @@ export interface LocalApiOptions {
  * Reads require a loopback Host; writes additionally require the same-origin
  * Origin, the per-process session, JSON content, a current If-Match and
  * allowEdit=true in planner.config.json (re-read on every request).
+ * ZFB does not pass the client's address to dev middleware, so it cannot be checked here.
+ * Keeping other machines out relies on `zfb dev --host 127.0.0.1`.
  */
 export async function createLocalApi({ projectRoot, logger, session: fixedSession }: LocalApiOptions) {
   const session = fixedSession ?? randomBytes(32).toString("hex");
