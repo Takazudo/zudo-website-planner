@@ -12,7 +12,7 @@ The page's `icon` field holds a zudo-icons subject ID such as `home`, `book-open
 
 - The field is optional. Omit it for a text-only node. Do not write an empty string.
 - The validator checks only the ID's form: lowercase letters and digits in hyphen-separated words (`^[a-z0-9]+(?:-[a-z0-9]+)*$`). `Home`, `book_open` and `""` fail.
-- The validator does not check that the ID exists. An ID with a valid form that is not in the catalog passes `npm run validate`, renders no icon, and the 「ページのアイコン」 (Page icon) dialog marks it 「（未登録）」 (not registered). The stored value is left unchanged.
+- An ID that does not exist is not an error. An ID with a valid form that is not in the catalog passes `npm run validate` with a [warning](./validation.mdx#checks-only-the-cli-makes-warnings), renders no icon, and the 「ページのアイコン」 (Page icon) dialog marks it 「（未登録）」 (not registered). The stored value is left unchanged.
 
 ```json title="planner/sitemap.json" check="invalid-sitemap" expect="home の icon には zudo-icons の ID を指定するか、項目を省略してください。"
 {

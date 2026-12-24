@@ -266,7 +266,7 @@ Things to look for in the result:
    ✓ planner/sitemap.json: 11ページ、最大3階層。検証を通りました。
    ```
 
-   A failing run lists one error per file with its location, for example a duplicated path:
+   A failing run lists every error with its location, for example a duplicated path:
 
    ```text
    ✗ planner/sitemap.json
@@ -274,7 +274,7 @@ Things to look for in the result:
    1件中1件のファイルにエラーがあります。
    ```
 
-   Send the error output back to the agent and ask it to fix the file. See [Validation rules](../reference/validation.mdx) for every rule.
+   A line that starts with `⚠` is a warning, for example about an icon ID that does not exist. Send the output back to the agent and ask it to fix the file. See [Validation rules](../reference/validation.mdx) for every rule.
 
 2. Start the planner with `npm run dev` and open `http://127.0.0.1:3000/`. Check the site tree and the canvas: the top-level pages should match the site's main navigation, and pages such as the allergen page should sit under the parent you expect. Search for a title or path to find a page quickly (see [Search, navigation and map controls](../guides/search-navigation-map-controls.mdx)).
 

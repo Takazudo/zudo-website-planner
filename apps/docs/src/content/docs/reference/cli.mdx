@@ -33,9 +33,9 @@ npx zudo-website-planner validate
 npx zudo-website-planner validate planner/sitemap.json planner/guides.json
 ```
 
-**Which files.** With file arguments, each argument is validated, resolved from the current directory. Without arguments, it reads `planner.config.json` in the current directory and validates every file in `projects`; without that file, it validates `planner/sitemap.json`. An invalid `planner.config.json` is reported as `✗ planner.config.json: <message>` with exit code 1, and no project is checked. File arguments skip `planner.config.json` entirely.
+**Which files.** With file arguments, each argument is validated, resolved from the current directory. Without arguments, it reads `planner.config.json` in the current directory and validates every file in `projects`; without that file, it validates `planner/sitemap.json`. An invalid `planner.config.json` is reported as `✗ planner.config.json: <message>` with exit code 1, and no project is checked. With file arguments, `planner.config.json` only decides which icon family the icon IDs are compared with, and an invalid one is ignored.
 
-**What it checks.** For each file: that it can be read, that it is JSON, that no object repeats a key, that it is not version 1 data, and then every rule in [Validation rules, errors and limits](./validation.mdx). It keeps going after a failing file, so one run reports all files.
+**What it checks.** For each file: that it can be read, that it is JSON, that no object repeats a key, that it is not version 1 data, and then every rule in [Validation rules, errors and limits](./validation.mdx). It reports every problem in every file in one run, and warns about unknown icon IDs and mistyped keys.
 
 **Output.** A passing file prints one line to standard output with its page count and maximum depth:
 
@@ -53,7 +53,14 @@ A failing file prints its name and each error to standard error, followed by a s
 1件中1件のファイルにエラーがあります。
 ```
 
-("1 of 1 files has errors.") Other errors you may see per file: `ファイルが見つかりません。` (file not found), `ファイルを読めません（<code>）。` (cannot read the file), `JSON として読めません: <parser message>` (not valid JSON).
+("1 of 1 files has errors.") At most 50 errors are shown per file, then the number left, as `ほか12件` ("12 more"). Other errors you may see per file: `ファイルが見つかりません。` (file not found), `ファイルを読めません（<code>）。` (cannot read the file), `JSON として読めません: <parser message>` (not valid JSON).
+
+Warnings also go to standard error, under their own heading, for passing and failing files. They do not change the exit code. See [Warnings](./validation.mdx#checks-only-the-cli-makes-warnings).
+
+```text
+⚠ planner/sitemap.json: 警告1件。検証の結果には影響しません。
+  - icon の "no-such-icon" は zudo-icons（rounded）にない ID です。zudo-website-planner icons で一覧を確認してください。（場所: root.children[2]）
+```
 
 **There is no `--json` option for `validate`.** The command accepts no options besides `--help`; any other option, such as `--json`, fails with `✗ Unknown option '--json'. ...` and exit code 1. Scripts should use the exit code and, if needed, the text on standard error.
 

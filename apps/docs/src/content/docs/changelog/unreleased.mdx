@@ -4,4 +4,8 @@ description: Changes on main that are not yet in a published npm version.
 sidebar_position: 1
 ---
 
-No changes since [v0.2.1](./v0.2.1.mdx) yet.
+Changes since [v0.2.1](./v0.2.1.mdx).
+
+### Features
+
+- `zudo-website-planner validate` reports every problem in one run, each with its location, instead of stopping at the first one. It also warns about icon IDs that do not exist and mistyped keys in `settings`, without changing the exit code ([#83](https://github.com/Takazudo/zudo-website-planner/issues/83), [Validation rules](../reference/validation.mdx#checks-only-the-cli-makes-warnings)).

@@ -1,9 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { readAppConfig } from "../zfb/project-files.js";
+import { normalizeAppConfig, type AppConfig } from "../config/index.js";
+import { CONFIG_FILE, readAppConfig } from "../zfb/project-files.js";
 import { listIcons } from "./icons.js";
 import { validateProjectFile } from "./validate-file.js";
+import type { KnownIcons } from "./warnings.js";
 
 export interface CliIo {
   cwd: string;
@@ -35,22 +37,43 @@ const display = (cwd: string, path: string) => {
   return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel.split("\\").join("/") : path;
 };
 
+/** Messages shown per file and kind. More would push the first ones out of an agent's view. */
+const MAX_MESSAGES = 50;
+
+function printMessages(heading: string, messages: string[], io: CliIo): void {
+  if (!messages.length) return;
+  io.err(heading);
+  for (const message of messages.slice(0, MAX_MESSAGES)) io.err("  - " + message);
+  if (messages.length > MAX_MESSAGES) io.err(`  ほか${messages.length - MAX_MESSAGES}件`);
+}
+
+async function knownIcons({ icons: { enabled, family } }: AppConfig, io: CliIo): Promise<KnownIcons | undefined> {
+  if (!enabled) return undefined;
+  try {
+    return { family, ids: new Set((await listIcons(family)).map(({ id }) => id)) };
+  } catch (error) {
+    io.err(`⚠ ${CONFIG_FILE}: ${(error as Error).message}`);
+    return undefined;
+  }
+}
+
 async function runValidate(files: string[], io: CliIo): Promise<number> {
-  let targets: { file: string; path: string }[];
-  if (files.length) {
-    targets = files.map((file) => ({ file, path: resolve(io.cwd, file) }));
-  } else {
-    try {
-      const config = await readAppConfig(io.cwd);
-      targets = config.projects.map(({ file }) => ({ file, path: resolve(io.cwd, file) }));
-    } catch (error) {
+  let config: AppConfig;
+  try {
+    config = await readAppConfig(io.cwd);
+  } catch (error) {
+    if (!files.length) {
       io.err("✗ " + (error as Error).message);
       return 1;
     }
+    // Named files do not depend on the config; it only says which icon family to compare with.
+    config = normalizeAppConfig(undefined);
   }
+  const targets = (files.length ? files : config.projects.map(({ file }) => file)).map((file) => ({ file, path: resolve(io.cwd, file) }));
+  const icons = await knownIcons(config, io);
   let failed = 0;
   for (const target of targets) {
-    const report = await validateProjectFile(target.file, target.path);
+    const report = await validateProjectFile(target.file, target.path, icons);
     const name = display(io.cwd, target.path);
     if (report.ok) {
       io.out(
@@ -58,11 +81,9 @@ async function runValidate(files: string[], io: CliIo): Promise<number> {
           (report.collectionCount ? `（コレクション${report.collectionCount}件、うち${report.collectionPageCount}ページ）` : "") +
           "。検証を通りました。",
       );
-      continue;
-    }
-    failed++;
-    io.err(`✗ ${name}`);
-    for (const message of report.errors) io.err("  - " + message);
+    } else failed++;
+    printMessages(`✗ ${name}`, report.errors, io);
+    printMessages(`⚠ ${name}: 警告${report.warnings.length}件。検証の結果には影響しません。`, report.warnings, io);
   }
   if (failed) io.err(`${targets.length}件中${failed}件のファイルにエラーがあります。`);
   return failed ? 1 : 0;

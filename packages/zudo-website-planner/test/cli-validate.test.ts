@@ -92,6 +92,83 @@ describe("zudo-website-planner validate", () => {
     expect(err[1]).toContain('キー "title" が同じオブジェクト内で重複しています（root、1行60列）');
   });
 
+  it("reports every problem in one run, each with its place", async () => {
+    const page = (id: string, change: object = {}) => ({ id, title: id.toUpperCase(), path: `/${id}/`, ...change });
+    await write("site.json", {
+      version: 2,
+      name: "Site",
+      settings: { properties: [{ key: "count", type: "number" }] },
+      root: page("home", {
+        children: [
+          page("a", { title: "" }),
+          page("b", { path: "b/" }),
+          page("c", { props: [{ key: "count", value: "3" }] }),
+          page("d", { status: "draft", children: [page("a")] }),
+        ],
+        collections: [{ id: "posts", title: "Posts", pages: [page("bad id")] }],
+      }),
+    });
+    expect(await run("validate", "site.json")).toBe(1);
+    expect(err).toEqual([
+      "✗ site.json",
+      "  - a に title が必要です。（場所: root.children[0]）",
+      "  - b の path は / で始まるサイト内パスにしてください。（場所: root.children[1]）",
+      "  - C (c) — count の値を確認してください（数値）。（場所: root.children[2]）",
+      "  - d の status は props に入れてください。（場所: root.children[3]）",
+      "  - id が重複しています → a（場所: root.children[0]、root.children[3].children[0]）",
+      "  - path が重複しています → /a/（場所: root.children[0]、root.children[3].children[0]）",
+      "  - root.collections[0].pages[0] の id は半角英数字・ハイフン・_ で指定してください。",
+      "  - root.collections[0].pages[0] の path は / で始まるサイト内パスにしてください。",
+      "1件中1件のファイルにエラーがあります。",
+    ]);
+  });
+
+  it("reports duplicate keys together with the other problems", async () => {
+    await write("site.json", '{"version":2,"name":"S","root":{"id":"home","title":"Home","title":"Top","path":"x"}}');
+    expect(await run("validate", "site.json")).toBe(1);
+    expect(err[1]).toContain('キー "title"');
+    expect(err[2]).toContain("home の path は");
+  });
+
+  it("names the missing project fields", async () => {
+    await write("site.json", { version: 2, root: { id: "home", title: "Home", path: "/" } });
+    expect(await run("validate", "site.json")).toBe(1);
+    expect(err[1]).toBe("  - version: 2、name、root が必要です。（足りないか正しくない項目: name）");
+  });
+
+  it("shows 50 problems per file and counts the rest", async () => {
+    const children = Array.from({ length: 60 }, (_, i) => ({ id: "p" + i, title: "P", path: "p" + i }));
+    await write("site.json", { version: 2, name: "S", root: { id: "home", title: "Home", path: "/", children } });
+    expect(await run("validate", "site.json")).toBe(1);
+    expect(err.filter((line) => line.startsWith("  - "))).toHaveLength(50);
+    expect(err.at(-2)).toBe("  ほか10件");
+  });
+
+  it("warns about unknown icon ids and mistyped keys without failing", async () => {
+    const project = {
+      version: 2,
+      name: "Site",
+      setings: {},
+      settings: { allowUnknwon: false, properties: [{ key: "a", type: "text", requird: true, colour: 1 }] },
+      root: { id: "home", title: "Home", path: "/", icon: "no-such-icon", children: [{ id: "b", title: "B", path: "/b/", icon: "home" }] },
+    };
+    await write("site.json", project);
+    expect(await run("validate", "site.json")).toBe(0);
+    expect(out).toHaveLength(1);
+    expect(err).toEqual([
+      "⚠ site.json: 警告5件。検証の結果には影響しません。",
+      '  - 最上位の "setings" は定義にないキーです。',
+      '  - settings の "allowUnknwon" は定義にないキーです。"allowUnknown" の誤りではありませんか。',
+      '  - settings.properties[0] の "requird" は定義にないキーです。"required" の誤りではありませんか。',
+      '  - settings.properties[0] の "colour" は定義にないキーです。',
+      '  - icon の "no-such-icon" は zudo-icons（rounded）にない ID です。zudo-website-planner icons で一覧を確認してください。（場所: root）',
+    ]);
+    err = [];
+    await write("planner.config.json", { icons: { enabled: false } });
+    expect(await run("validate", "site.json")).toBe(0);
+    expect(err.join()).not.toContain("no-such-icon");
+  });
+
   it("explains legacy version 1 data instead of accepting it silently", async () => {
     await write("old.json", { version: 1, name: "Old", root: { id: "home", title: "Home", path: "/", summary: "概要", type: "top" } });
     expect(await run("validate", "old.json")).toBe(1);

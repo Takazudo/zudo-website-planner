@@ -141,6 +141,7 @@ try {
 | エクスポート                                        | 役割                                                                                                      |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `validateProject(value)`                            | バージョン 2 のプロジェクトを検証し、`{ pageCount, depth }` を返すか `ProjectValidationError` を投げます。バージョン 1 は変換しません。 |
+| `collectProjectProblems(value)` | すべての問題を `{ message, where }` の配列で返します。`where` は JSON 上の場所です。問題がなければ空です。 |
 | `assertProject(value)`                              | 同じチェックを行い、値を `PlannerProject` 型として返します。                                                  |
 | `parseProject(text)`                                | `JSON.parse`、`upgradeProject`、検証の順に行います。プランナーとビルドがファイルを読むときに使う関数です。        |
 | `upgradeProject(value)`                             | バージョン 1 のデータをバージョン 2 に変換します。それ以外の入力はそのまま返します。[バージョン 1 からの移行](./v1-migration.mdx)を参照してください。 |
