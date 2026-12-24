@@ -308,9 +308,9 @@ export function PropertySection(props: { store: PlannerStore; node: ReadonlySign
   return (
     <section class="zwp-details__block zwp-props" aria-labelledby="zwp-details-props">
       <div class="zwp-details__block-head">
-        <h3 id="zwp-details-props" class="zwp-details__heading">
+        <h2 id="zwp-details-props" class="zwp-details__heading">
           プロパティ
-        </h3>
+        </h2>
         <span class="zwp-spacer" />
         <Show when={store.canEdit}>
           {() => (

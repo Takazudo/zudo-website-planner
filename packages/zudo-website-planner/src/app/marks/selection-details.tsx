@@ -24,9 +24,9 @@ export function SelectionDetails(props: { store: PlannerStore }) {
       <MarkBlock store={store} ids={store.selection} />
       <section class="zwp-details__block" aria-labelledby="zwp-selection-list">
         <div class="zwp-details__block-head">
-          <h3 id="zwp-selection-list" class="zwp-details__heading">
+          <h2 id="zwp-selection-list" class="zwp-details__heading">
             選択中のページ
-          </h3>
+          </h2>
           <span class="zwp-spacer" />
           <button
             type="button"
