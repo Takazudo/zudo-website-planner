@@ -113,3 +113,16 @@ export async function nodeBoxes(page: Page): Promise<{ id: string; x: number; y:
     }),
   );
 }
+
+/** Pairs of boxes that overlap, for one assertion on the whole list. */
+export function overlaps(boxes: Awaited<ReturnType<typeof nodeBoxes>>): string[] {
+  const hits: string[] = [];
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      // 0.5px tolerance for subpixel rounding of touching borders.
+      if (a.x + a.w - 0.5 > b.x && b.x + b.w - 0.5 > a.x && a.y + a.h - 0.5 > b.y && b.y + b.h - 0.5 > a.y) hits.push(a.id + "×" + b.id);
+    }
+  return hits;
+}

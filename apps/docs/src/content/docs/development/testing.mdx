@@ -24,7 +24,7 @@ Rules for the Playwright tests:
 - Use assertions that retry (`toHaveCount`, `toHaveText`, `expect.poll`) for anything that may still be settling.
 - Load the page once per test. A reload belongs in a test only when what survives it is the subject.
 - An uncaught exception or a `console.error` fails the test. When a test causes one on purpose, it announces the exact text with `expectConsoleError`.
-- When a test goes, name the test that still covers its behavior. Never weaken, skip or slow down a test to make it pass.
+- When a test goes, name the test that still covers its behavior. Never weaken, skip or slow down a test to make it pass. CI retries a failed test once to record the cause, and still fails when the retry passes.
 
 The rules follow [zudo-test-wisdom](https://github.com/Takazudo/zudo-test-wisdom).
 
