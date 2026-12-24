@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createProject, main, outputPath, packageNameFor, planEntries, resolveInside, RUNTIME_VERSION, ZFB_VERSION } from "../bin/init.js";
 
@@ -29,6 +31,38 @@ afterEach(async () => {
 });
 
 describe("create-zudo-website-planner", () => {
+  it("explains a place it cannot write to, without a stack", async () => {
+    const name = "x".repeat(300);
+    expect(await run(name)).toBe(1);
+    expect(err).toEqual([
+      `✗ ${join(dir, name)} に書き込めません（ENAMETOOLONG: 名前が長すぎます）。`,
+      "何も書き込んでいません。原因を解消するか、別の場所を指定してください。",
+    ]);
+  });
+
+  it("says what is left behind when writing stops halfway, and --force finishes the project", async () => {
+    // A file size limit makes the large docs/icon-ids.json fail the way a full disk does, for root too.
+    const create = fileURLToPath(new URL("../bin/create.js", import.meta.url));
+    const { code, stderr } = await new Promise((done) =>
+      execFile("sh", ["-c", 'ulimit -f 16; exec "$0" "$1" my-plan', process.execPath, create], { cwd: dir }, (error, _out, stderr) =>
+        done({ code: error?.code, stderr }),
+      ),
+    );
+    const broken = join(dir, "my-plan/docs/icon-ids.json");
+    const files = await listFiles(join(dir, "my-plan"));
+    expect(code).toBe(1);
+    expect(stderr.trim().split("\n")).toEqual([
+      `✗ ${broken} に書き込めません（EFBIG）。`,
+      `  ${files.length - 1}件を書き込んだところで止まりました。書き込んだファイルは消していません。`,
+      `  ${broken} は途中までしか書かれていない可能性があります。削除してください。`,
+      "原因を解消してから --force を付けて再実行すると、まだないファイルだけを書き込みます。",
+    ]);
+    expect(files.length).toBeGreaterThan(1);
+    await rm(broken);
+    expect(await run("my-plan", "--force")).toBe(0);
+    expect(await listFiles(join(dir, "my-plan"))).toHaveLength(18);
+  });
+
   it("creates the minimal project in a new directory", async () => {
     expect(await run("my-plan")).toBe(0);
     const files = await listFiles(join(dir, "my-plan"));
