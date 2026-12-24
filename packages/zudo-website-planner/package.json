@@ -63,6 +63,15 @@
   },
   "description": "AI-assisted website sitemap planner on ZFB: data model, validator, planner UI and ZFB integration.",
   "license": "MIT",
+  "keywords": [
+    "sitemap",
+    "website-planning",
+    "information-architecture",
+    "ai-agents",
+    "zfb"
+  ],
+  "homepage": "https://zudo-website-planner.zudolab.dev/",
+  "bugs": "https://github.com/Takazudo/zudo-website-planner/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Takazudo/zudo-website-planner.git",
