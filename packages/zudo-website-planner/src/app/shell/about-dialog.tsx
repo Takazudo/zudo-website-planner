@@ -5,7 +5,7 @@ import { Glyph } from "../ui/glyph.js";
 import { commandState } from "../commands/command-state.js";
 import { BrandMark } from "./brand-mark.js";
 
-export const PROJECT_SITE_URL = "https://zudo-website-planner.zudolab.dev/";
+const PROJECT_SITE_URL = "https://zudo-website-planner.zudolab.dev/";
 
 /** Header info button and the dialog that says what this app is and where its documentation lives. */
 export function AboutButton(props: { store: PlannerStore }) {

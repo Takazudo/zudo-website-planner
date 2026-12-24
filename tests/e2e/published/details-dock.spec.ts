@@ -245,7 +245,7 @@ test.describe("floating window parking", () => {
   });
 });
 
-// R07: stage resizes refit only while the camera is still auto-fitted; undocking keeps it.
+// Stage resizes refit only while the camera is still auto-fitted; undocking keeps it.
 test("stage resizes refit an auto-fitted map and keep a moved one", async ({ page }) => {
   const cam = async () => (await mapSnapshot(page)).camera;
   const initial = await cam();

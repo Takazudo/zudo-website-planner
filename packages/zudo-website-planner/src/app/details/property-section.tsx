@@ -23,7 +23,7 @@ import {
   withProp,
 } from "./property-format.js";
 
-export const TYPE_GLYPHS: Record<PropertyType, string> = {
+const TYPE_GLYPHS: Record<PropertyType, string> = {
   text: "type",
   url: "link",
   select: "circle-chevron",

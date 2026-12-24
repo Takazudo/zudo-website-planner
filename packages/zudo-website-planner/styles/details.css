@@ -1,4 +1,4 @@
-/* Page details content, property forms and the details dialogs (R07 inspector.css). */
+/* Page details content, property forms and the details dialogs. */
 @layer zwp-components {
   .zwp-details {
     container-type: inline-size;
@@ -69,7 +69,7 @@
   .zwp-details__dock--bottom .zwp-glyph {
     rotate: 90deg;
   }
-  /* R07 draws the minimize bar 14 units wide, 5 units below centre; zudo minus spans 18 at centre. */
+  /* The minimize bar is 14 units wide, 5 units below centre; zudo minus spans 18 at centre. */
   .zwp-details__dock--minimized .zwp-glyph-svg {
     --zwp-glyph-stroke: 2.26;
     width: 12.4px;
@@ -358,7 +358,7 @@
     margin: var(--zwp-space-xs) 0 0 calc(-1 * var(--zwp-space-xs));
     font-size: var(--zwp-text-sm);
   }
-  /* R07's plus spans 14 of 24 units in a 14x18 box; zudo's spans 18. The 18px box height also sets the button baseline. */
+  /* The plus should span 14 of 24 units in a 14x18 box; zudo's spans 18. The 18px box height also sets the button baseline. */
   .zwp-props__add .zwp-glyph-svg {
     --zwp-glyph-stroke: 2.25;
     width: 10.9px;

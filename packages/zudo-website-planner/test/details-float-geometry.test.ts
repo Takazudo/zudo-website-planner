@@ -8,7 +8,7 @@ import {
   type FloatSide,
 } from "../src/app/details/float-geometry.js";
 
-describe("floatingBounds (R07 float-geometry.test.cjs)", () => {
+describe("floatingBounds", () => {
   it("keeps a reachable square on screen and leaves in-range positions untouched", () => {
     let count = 0;
     for (const [vw, vh, w, h] of [
@@ -49,7 +49,7 @@ describe("floatingBounds (R07 float-geometry.test.cjs)", () => {
   });
 });
 
-describe("parkedSide and recallPosition (R07 partial return test)", () => {
+describe("parkedSide and recallPosition", () => {
   it("reports a parked side only when 32px or less remain on an axis, and keeps every recall size on screen", () => {
     for (const [vw, vh, w, h] of [
       [1363, 936, 474, 592],

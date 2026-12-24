@@ -16,7 +16,7 @@ The planner is a quiet working tool: square surfaces, thin lines, one accent col
 1. Corner radius is 0. Only something you press is round, and only `styles/shape.css` declares a radius. → [shape.md](references/shape.md)
 2. No raw color, font size, font weight, spacing, shadow or `z-index` in a component. Use a `--zwp-*` token from `styles/tokens.css`. → [tokens.md](references/tokens.md)
 3. Components use semantic tokens (`--zwp-color-*`), never `--zwp-palette-*`. The dark theme overrides semantic tokens only; a component has no dark rule of its own.
-4. The app has 7 layers and 12 local ones, each with a name. A new raw number is never the fix. → [layering.md](references/layering.md)
+4. The app has 6 layers and 12 local ones, each with a name. A new raw number is never the fix. → [layering.md](references/layering.md)
 5. Every modal dialog is `.zwp-dialog`. No second frame, backdrop or heading style. → [components.md](references/components.md)
 6. A control explains itself with `data-zwp-tip`, never `title`. → [components.md](references/components.md)
 7. One primary button per surface, at most. Accent color marks the selected thing or that button, nothing else.

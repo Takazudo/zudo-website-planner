@@ -84,18 +84,18 @@ export const COMMAND_GROUPS = [
   },
 ] as const;
 
-export type CommandId = (typeof COMMAND_GROUPS)[number]["ids"][number];
+type CommandId = (typeof COMMAND_GROUPS)[number]["ids"][number];
 
 /** A palette row that belongs to a group. A command that does not exist in this setup is not provided at all. */
 export interface Command extends PaletteItem {
   id: CommandId;
 }
 
-export interface GroupedCommand extends Command {
+interface GroupedCommand extends Command {
   group: string;
 }
 
-export type CommandSource = () => readonly Command[];
+type CommandSource = () => readonly Command[];
 
 export interface CommandState {
   /** Increments each time the palette opens; 0 means closed. */
@@ -136,7 +136,7 @@ export function commandState(store: PlannerStore): CommandState {
 }
 
 export const RECENT_COMMANDS_KEY = "recent-commands:v1";
-export const RECENT_LIMIT = 5;
+const RECENT_LIMIT = 5;
 
 const readRecent = (): string[] => {
   const raw = readStored(RECENT_COMMANDS_KEY);

@@ -93,7 +93,7 @@ describe("computeLayout", () => {
     expect(g.single).toBe(false);
   });
 
-  it("horizontal centres nodes of different widths within their level (R07)", () => {
+  it("horizontal centres nodes of different widths within their level", () => {
     const g = computeLayout(
       tree,
       sizes((id) => ({ w: id === "b" ? 120 : 300, h: 67 })),

@@ -169,7 +169,7 @@
   .zwp-node__toggle-icon {
     display: inline-flex;
   }
-  /* zudo plus/minus span 18 of 24 units (R07: 14 at 14px, stroke 2): scaled box, same visual stroke. */
+  /* zudo plus/minus span 18 of 24 units (wanted: 14 at 14px, stroke 2): scaled box, same visual stroke. */
   .zwp-node__toggle .zwp-glyph-svg {
     --zwp-glyph-stroke: 2.57;
     width: 10.9px;
@@ -304,7 +304,7 @@
   .zwp-zoom button {
     color: var(--zwp-color-fg);
   }
-  /* zudo-icons plus/minus span 18 of 24 units (R07: 14): scale the box, keep the visual stroke. */
+  /* zudo-icons plus/minus span 18 of 24 units (wanted: 14): scale the box, keep the visual stroke. */
   .zwp-zoom__step .zwp-glyph-svg {
     --zwp-glyph-stroke: 2.25;
     width: 14px;

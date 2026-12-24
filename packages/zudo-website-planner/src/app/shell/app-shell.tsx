@@ -64,7 +64,7 @@ function ProjectSwitcher(props: { store: PlannerStore }) {
 function ModeSwitch(props: { store: PlannerStore }) {
   const { store } = props;
   if (!store.config.allowEdit) {
-    // R07 keeps the group with only the pressed 閲覧 segment when editing is not allowed.
+    // Keep the group with only the pressed 閲覧 segment when editing is not allowed.
     return (
       <div class="zwp-segmented zwp-mode-locked" role="group" aria-label="操作モード">
         <span class="zwp-segmented__current" data-zwp-tip="このプランナーは閲覧専用です">

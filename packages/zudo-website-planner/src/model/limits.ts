@@ -1,4 +1,3 @@
-/** Reference limits carried over from the accepted R07 prototype. */
 /** Nodes drawn in the tree and on the map: pages outside collections plus collection nodes. */
 export const MAX_PAGES = 500;
 export const MAX_DEPTH = 12;

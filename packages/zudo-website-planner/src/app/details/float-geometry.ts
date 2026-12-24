@@ -1,7 +1,4 @@
-/**
- * Geometry for the floating details window, in viewport coordinates.
- * Ported from the accepted R07 prototype (float-geometry.js).
- */
+/** Geometry for the floating details window, in viewport coordinates. */
 
 export type FloatSide = "left" | "right" | "top" | "bottom";
 

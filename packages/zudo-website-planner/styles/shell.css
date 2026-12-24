@@ -54,7 +54,7 @@
     white-space: nowrap;
   }
 
-  /* Project switcher: a native select sized to the chosen name, caret drawn after it (R07 #project). */
+  /* Project switcher: a native select sized to the chosen name, caret drawn after it. */
   .zwp-project {
     --zwp-project-pad: 9px;
     --zwp-project-gap: 9px;
@@ -90,7 +90,7 @@
     color: var(--zwp-color-muted);
     pointer-events: none;
   }
-  /* zudo-icons chevrons span 16 of 24 units (R07: 12): draw at 3/4 size, keeping the visual stroke. */
+  /* zudo-icons chevrons span 16 of 24 units (wanted: 12): draw at 3/4 size, keeping the visual stroke. */
   .zwp-project__caret .zwp-glyph-svg {
     --zwp-glyph-stroke: 2.33;
     width: calc(var(--zwp-project-caret) * 0.75);
@@ -112,7 +112,7 @@
     width: 18px;
     height: 18px;
   }
-  /* R07 draws interface glyphs with a 1.75 stroke; zudo-icons rounded ships 2–2.3. */
+  /* Interface glyphs have a 1.75 stroke; zudo-icons rounded ships 2–2.3. */
   .zwp-glyph-svg [stroke-width] {
     stroke-width: var(--zwp-glyph-stroke, 1.75);
   }
@@ -129,7 +129,7 @@
   .zwp-panel-toggle {
     color: var(--zwp-color-fg);
   }
-  /* Pressed panel toggles fill their panel half (R07); the box matches zudo panel-left/right at 18px. */
+  /* Pressed panel toggles fill their panel half; the box matches zudo panel-left/right at 18px. */
   .zwp-panel-toggle .zwp-glyph {
     position: relative;
   }
@@ -179,7 +179,6 @@
   .zwp-segmented button:hover {
     color: var(--zwp-color-fg);
   }
-  /* Header spacing (R07 #access and #json margins). */
   .zwp-header .zwp-segmented {
     margin-right: var(--zwp-space-xs);
   }
@@ -377,7 +376,7 @@
     }
   }
 
-  /* Touch screens get 32px hit boxes; desktop sizes keep matching R07. */
+  /* Touch screens get 32px hit boxes; desktop keeps the smaller sizes. */
   @media (pointer: coarse) {
     .zwp-header .zwp-icon-button,
     .zwp-header .zwp-data-button {

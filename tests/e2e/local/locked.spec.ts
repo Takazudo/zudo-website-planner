@@ -27,7 +27,7 @@ function createDemoCopy(): { root: string; demo: string; config: string; sitemap
   return { root, demo, config: join(demo, "planner.config.json"), sitemap: join(demo, "planner/sitemap.json") };
 }
 
-/** R07 fixtures/locked.config.json semantics: allowEdit=false even though localMode asks for edit. */
+/** localMode always asks for edit, so that allowEdit=false has something to refuse. */
 function setAllowEdit(configFile: string, allowEdit: boolean) {
   writeJson(configFile, { ...readJson<Record<string, unknown>>(configFile), allowEdit, localMode: "edit" });
 }

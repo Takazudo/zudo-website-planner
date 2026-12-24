@@ -1,7 +1,6 @@
 /**
  * Sitemap geometry. Pure functions: callers measure node boxes in the DOM and
- * pass them in, so the same code runs in unit tests. Spacing values are the
- * R07 reference measurements.
+ * pass them in, so the same code runs in unit tests.
  */
 
 export interface LayoutTree {
@@ -34,7 +33,7 @@ export interface Point {
   y: number;
 }
 
-export interface Connector {
+interface Connector {
   /** Child node id; one connector per non-root node. */
   id: string;
   parentId: string;
@@ -58,8 +57,6 @@ export interface MapGeometry {
 
 const H_GAP = 17;
 const H_LEVEL_GAP = 68;
-const V_GAP = 25;
-const V_LEVEL_GAP = 65;
 const STACK_INDENT = 27;
 const STACK_GAP = 17;
 const COLUMN_GAP = 32;
@@ -120,7 +117,7 @@ function layoutTree(root: Work, wide: ReadonlySet<string>): Size {
   const extent = Math.max(...range.high) - begin;
   const position = (n: Work, middle: number) => {
     n.mid = middle;
-    // Centred in its level like R07; links still share the elbow line left of the level.
+    // Centred in its level; links still share the elbow line left of the level.
     n.level = offset[n.depth];
     n.x = n.level + (wide.has(n.id) ? 0 : ((columns[n.depth] ?? n.w) - n.w) / 2);
     n.y = middle - n.h / 2;
@@ -257,8 +254,8 @@ export interface Viewport {
   row: number;
 }
 
-export const MIN_SCALE = 0.1;
-export const MAX_SCALE = 2.5;
+const MIN_SCALE = 0.1;
+const MAX_SCALE = 2.5;
 
 /** Below this fitted scale a narrowed horizontal map opens at READABLE_SCALE instead. */
 const UNREADABLE_SCALE = 0.4;
@@ -284,7 +281,7 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 /**
  * The automatic view after a layout change: fit, except that a wide vertical
  * map stays readable around the selection and a narrow single column fills
- * the width (R07 behaviour). With readable, a horizontal map too tall to read
+ * the width. With readable, a horizontal map too tall to read
  * when fitted starts at its root instead.
  */
 export function autoCamera(
@@ -374,7 +371,7 @@ export function centerOn(camera: Camera, point: Point, view: Viewport): Camera {
   return { scale: camera.scale, x: view.cx - point.x * camera.scale, y: view.cy - point.y * camera.scale };
 }
 
-/** What a stage resize does to the camera (R07 workspace ResizeObserver). */
+/** What a stage resize does to the camera. */
 export interface StageResize {
   /** The camera is still the automatic fit: no pan, zoom, reveal or minimap jump since. */
   autoFit: boolean;

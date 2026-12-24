@@ -33,7 +33,7 @@ export function preferenceDiff(prefs: EditorPreferences, defaults: EditorPrefere
   return diff as Partial<EditorPreferences>;
 }
 
-export function samePreferences(a: EditorPreferences, b: EditorPreferences): boolean {
+function samePreferences(a: EditorPreferences, b: EditorPreferences): boolean {
   return PREFERENCE_KEYS.every((key) => a[key] === b[key]);
 }
 

@@ -445,7 +445,7 @@ export function MapStage(props: { store: PlannerStore }) {
   let lastOrientation = "";
   let pendingReveal: string | null = null;
   let anchorId: string | null = null;
-  // Set when the details panel leaves a docked mode: the canvas it uncovers keeps the current camera (R07).
+  // Set when the details panel leaves a docked mode: the canvas it uncovers keeps the current camera.
   let undocking = false;
   let spreadAnchor: string | null = null;
   let namesShown = false;

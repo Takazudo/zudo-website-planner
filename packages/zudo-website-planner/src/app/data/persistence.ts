@@ -20,12 +20,12 @@ import {
 } from "../state/store.js";
 import { treeState } from "../tree/tree-state.js";
 
-export const LOCAL_API_BASE = "/__zwp/api";
+const LOCAL_API_BASE = "/__zwp/api";
 const SESSION_HEADER = "x-zwp-session";
-/** Browser preference key shared with the editor settings (R07 `zudo-website-planner:editor:v1`). */
-export const EDITOR_PREFERENCES_KEY = "editor:v1";
+/** Browser preference key shared with the editor settings. */
+const EDITOR_PREFERENCES_KEY = "editor:v1";
 
-export const SAVE_MESSAGES = {
+const SAVE_MESSAGES = {
   failed: "保存に失敗しました",
   conflict: "ファイルが更新されました。最新の内容を確認してください。",
   forbidden: "編集が許可されていません。",

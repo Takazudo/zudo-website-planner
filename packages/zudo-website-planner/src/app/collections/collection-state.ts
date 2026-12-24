@@ -5,7 +5,7 @@ import type { PlannerStore } from "../state/store.js";
 /** Member rows a collection list mounts at first; "show more" adds the same number again. */
 export const MEMBER_PAGE_SIZE = 50;
 
-export interface CollectionView {
+interface CollectionView {
   /** Filter text of the member list. */
   query: Signal<string>;
   /** Index of the first mounted match. */
