@@ -352,7 +352,15 @@ function NoteEditor(props: { store: PlannerStore; target: NoteTarget; area: Note
   return (
     <div class="zwp-note__form" on:keydown={onKeydown}>
       <Show when={loading}>{() => <p class="zwp-note__loading">エディターを読み込み中…</p>}</Show>
-      <div class="zwp-note__editor" ref={host} hidden={editorHidden} />
+      <div
+        class="zwp-note__editor"
+        ref={host}
+        hidden={editorHidden}
+        // A closing dialog gives the focus back without a text selection, and Chrome drops keys typed before there is one.
+        on:focusin={(event) => {
+          if ((event.target as HTMLElement).isContentEditable) handle?.editor.focus();
+        }}
+      />
       <div class="zwp-editor-status" ref={status} hidden />
       <Show when={previewing}>
         {() => (

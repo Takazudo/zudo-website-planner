@@ -19,7 +19,6 @@ export default defineConfig({
   // A retry records why a test failed once; it does not turn the run green.
   retries: process.env.CI ? 1 : 0,
   failOnFlakyTests: !!process.env.CI,
-  workers: process.env.CI ? 4 : undefined,
   timeout: 60_000,
   expect: { timeout: 7_000 },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
