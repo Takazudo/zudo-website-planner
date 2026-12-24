@@ -9,7 +9,8 @@ import type { IconCatalog } from "../app/boot.js";
 export async function buildIconCatalog(family: string): Promise<IconCatalog> {
   const { subjects } = await import("@takazudo/zudo-icons/metadata");
   const { isFamily } = await import("@takazudo/zudo-icons/validate");
-  if (!isFamily(family)) throw new Error("Unknown zudo-icons family: " + family);
+  if (!isFamily(family))
+    throw new Error(`planner.config.json の icons.family を確認してください。zudo-icons に ${family} というファミリーはありません。`);
   const icons: IconCatalog["icons"] = {};
   for (const { id, label, aliases } of subjects) {
     const svg = (

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { BootData } from "../app/boot.js";
 import { buildIconCatalog, buildUiIcons } from "./icons.js";
 import { createLocalApi } from "./local-api.js";
-import { CONFIG_FILE, readAppConfig, readProjectFile } from "./project-files.js";
+import { CONFIG_FILE, readAppConfig, readProjectFiles, VALIDATE_HINT } from "./project-files.js";
 
 import { BOOT_MODULE } from "./constants.js";
 
@@ -16,12 +16,15 @@ export default definePlugin({
   name: "zudo-website-planner",
   async setup({ command, projectRoot, addVirtualModule }) {
     const environment = command === "dev" ? "local" : "published";
-    const config = await readAppConfig(projectRoot);
+    const config = await readAppConfig(projectRoot).catch((error: Error) => {
+      throw new Error(error.message + "\n" + VALIDATE_HINT);
+    });
     const icons = await buildIconCatalog(config.icons.family);
     const projects =
       environment === "published"
-        ? await Promise.all(
-            config.projects.map(async ({ file }) => ({ file, project: (await readProjectFile(projectRoot, file)).project })),
+        ? await readProjectFiles(
+            projectRoot,
+            config.projects.map(({ file }) => file),
           )
         : [];
     const boot: BootData = { environment, config, icons, uiIcons: await buildUiIcons(), projects };

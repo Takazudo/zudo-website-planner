@@ -8,4 +8,5 @@ sidebar_position: 1
 
 ### 機能
 
+- エラーから次に何をすればよいかわかるようになりました。ビルドは使えないプロジェクトファイルの名前をすべて示し、イニシャライザーは書き込めない理由を説明し、読めない `planner.config.json` は 1 行で報告します（[#84](https://github.com/Takazudo/zudo-website-planner/issues/84)、[プランナーでの検証](../reference/validation.mdx#プランナーでの検証)）。
 - `zudo-website-planner validate` が、最初の 1 件で止まらず、すべての問題を場所つきで一度に報告するようになりました。存在しないアイコン ID と、`settings` のキーの打ち間違いも警告します。警告で終了コードは変わりません（[#83](https://github.com/Takazudo/zudo-website-planner/issues/83)、[検証ルール](../reference/validation.mdx#cli-だけが行うチェック-警告)）。

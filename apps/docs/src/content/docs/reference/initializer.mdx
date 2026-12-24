@@ -88,6 +88,7 @@ The initializer never overwrites or deletes anything.
 - **Without `--force`:** if any file it would write already exists, or a file sits where it needs a directory, it lists the conflicts, writes nothing and exits with code 1.
 - **With `--force`:** it writes only the missing files and lists the ones it skipped. If `package.json` was skipped, it prints the `scripts` and `dependencies` you need to add yourself.
 - If the target exists and is a file, it exits with code 1.
+- If it cannot write, for example without permission or on a full disk, it shows the path and the error code and exits with code 1. When some files were already written, it keeps them and says how many. Fix the cause, delete the file it names as incomplete if there is one, and run it again with `--force`.
 - An invalid `--sample` value, an unknown option or more than one directory also exit with code 1.
 
 ## After it finishes

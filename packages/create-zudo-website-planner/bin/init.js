@@ -110,7 +110,32 @@ export async function planEntries(target, sample, templateRoot = TEMPLATE_ROOT) 
   return entries.sort((a, b) => outputPath(a.rel).localeCompare(outputPath(b.rel)));
 }
 
-const lstatOrNull = (path) => lstat(path).catch((error) => (error.code === "ENOENT" ? null : Promise.reject(error)));
+const REASONS = {
+  EACCES: "権限がありません",
+  EPERM: "権限がありません",
+  EROFS: "読み取り専用の場所です",
+  ENOSPC: "空き容量がありません",
+  EDQUOT: "空き容量がありません",
+  ENAMETOOLONG: "名前が長すぎます",
+};
+
+/** The file system refused something in the target directory. */
+export class TargetError extends Error {
+  constructor(path, code, { written = 0, partial = false } = {}) {
+    super(`${path} に書き込めません（${code}${REASONS[code] ? ": " + REASONS[code] : ""}）。`);
+    this.path = path;
+    /** Files written before the failure. */
+    this.written = written;
+    /** True when the file at path was created but may be cut short. */
+    this.partial = partial;
+  }
+}
+
+/** Only failed system calls become a TargetError, so a bug in this program still shows its stack. */
+const isSystemError = (error) => typeof error?.syscall === "string" && typeof error.code === "string";
+const targetError = (path, error, progress) => (isSystemError(error) ? new TargetError(path, error.code, progress) : error);
+
+const lstatOrNull = (path) => lstat(path).catch((error) => (error.code === "ENOENT" ? null : Promise.reject(targetError(path, error))));
 
 /**
  * Classifies each entry: "free" can be written, "exists" already has something
@@ -140,7 +165,7 @@ export async function inspect(target, entries) {
  */
 export async function createProject({ target, sample = "minimal", force = false, templateRoot = TEMPLATE_ROOT }) {
   const info = await stat(target).catch((error) =>
-    error.code === "ENOENT" ? null : error.code === "ENOTDIR" ? { isDirectory: () => false } : Promise.reject(error),
+    error.code === "ENOENT" ? null : error.code === "ENOTDIR" ? { isDirectory: () => false } : Promise.reject(targetError(target, error)),
   );
   if (info && !info.isDirectory()) return { status: "not-directory", written: [], skipped: [] };
   const entries = await planEntries(target, sample, templateRoot);
@@ -153,12 +178,17 @@ export async function createProject({ target, sample = "minimal", force = false,
     if (state !== "free") continue;
     const path = resolveInside(target, entry.rel);
     const data = entry.content ?? (await readFile(/** @type {string} */ (entry.source)));
-    await mkdir(dirname(path), { recursive: true });
+    await mkdir(dirname(path), { recursive: true }).catch((error) => {
+      throw targetError(dirname(path), error, { written: written.length });
+    });
     try {
       await writeFile(path, data, { flag: "wx" });
       written.push(rel);
     } catch (error) {
-      if (error.code !== "EEXIST") throw error;
+      if (error.code !== "EEXIST") {
+        const partial = Boolean(await lstat(path).catch(() => null));
+        throw targetError(path, error, { written: written.length, partial });
+      }
       skipped.push(rel);
     }
   }
@@ -225,7 +255,19 @@ export async function main(argv, io) {
   const dirArg = positionals[0] ?? DEFAULT_DIR;
   const target = resolve(io.cwd, dirArg);
   const shown = relative(io.cwd, target) || ".";
-  const result = await createProject({ target, sample: values.sample, force: values.force });
+  let result;
+  try {
+    result = await createProject({ target, sample: values.sample, force: values.force });
+  } catch (error) {
+    if (!(error instanceof TargetError)) throw error;
+    io.err("✗ " + error.message);
+    if (error.written || error.partial) {
+      io.err(`  ${error.written}件を書き込んだところで止まりました。書き込んだファイルは消していません。`);
+      if (error.partial) io.err(`  ${error.path} は途中までしか書かれていない可能性があります。削除してください。`);
+      io.err("原因を解消してから --force を付けて再実行すると、まだないファイルだけを書き込みます。");
+    } else io.err("何も書き込んでいません。原因を解消するか、別の場所を指定してください。");
+    return 1;
+  }
 
   if (result.status === "not-directory") {
     io.err(`✗ ${shown} はディレクトリではありません。別の場所を指定してください。`);
