@@ -5,7 +5,7 @@ import { renderMarkdown, safeLink } from "../src/app/markdown/render.js";
 const ALLOWED_TAGS = new Set(
   "p h1 h2 h3 h4 h5 h6 strong em del code pre ul ol li a br blockquote hr table thead tbody tr th td input".split(" "),
 );
-const ALLOWED_ATTRS = new Set(["href", "title", "target", "rel", "type", "disabled", "checked", "align", "class", "start"]);
+const ALLOWED_ATTRS = new Set(["href", "title", "target", "rel", "type", "disabled", "checked", "align", "class", "start", "aria-label"]);
 
 /**
  * Checks the output as markup: every "<" opens an allowed tag with allowed,
@@ -51,11 +51,27 @@ describe("renderMarkdown structure", () => {
     assertSafe(html);
   });
 
-  it("renders GFM task lists as disabled checkboxes", () => {
+  it("renders GFM task lists as disabled checkboxes named by their item", () => {
     const html = renderMarkdown("- [x] done\n- [ ] todo");
-    expect(html).toContain('<input type="checkbox" disabled="" checked=""> done');
-    expect(html).toContain('<input type="checkbox" disabled=""> todo');
+    expect(html).toContain('<input type="checkbox" disabled="" checked="" aria-label="done"> done');
+    expect(html).toContain('<input type="checkbox" disabled="" aria-label="todo"> todo');
     assertSafe(html);
+  });
+
+  it("names a task by the text of its own line, without markup and escaped", () => {
+    const names = (text: string) => {
+      const html = renderMarkdown(text);
+      assertSafe(html);
+      return [...html.matchAll(/<input [^>]*aria-label="([^"]*)"/g)].map((match) => match[1]);
+    };
+    expect(names('- [ ] **b** [link](/x/ "t") `a<b` "q" &amp; &\n  - [ ] child')).toEqual([
+      "b link a&lt;b &quot;q&quot; &amp; &amp;",
+      "child",
+    ]);
+    expect(names("- [ ] loose\n\n  second paragraph\n- [x] next")).toEqual(["loose", "next"]);
+    expect(names('- [ ] <b title="x">y</b> " onclick="alert(1)')).toEqual([
+      "&lt;b title=&quot;x&quot;&gt;y&lt;/b&gt; &quot; onclick=&quot;alert(1)",
+    ]);
   });
 
   it("renders GFM tables", () => {

@@ -109,15 +109,25 @@ export function DetailsHost(props: { store: PlannerStore }) {
     const { b, w, h, vw, vh } = floatGeom.value;
     return { side, ...recallPosition(b, side, w, h, vw, vh, RECALL_SIZE, RECALL_SIZE, RECALL_GAP) };
   });
+  const rightMax = computed(() => Math.max(RIGHT_MIN, viewport.value.vw - viewport.value.leftW - 410));
   const rightWidth = computed(() => {
     const r = layout.value.right;
-    if (r === null) return null;
-    const { vw, leftW } = viewport.value;
-    return clamp(r, RIGHT_MIN, Math.max(RIGHT_MIN, vw - leftW - 410));
+    return r === null ? null : clamp(r, RIGHT_MIN, rightMax.value);
   });
-  const bottomHeight = computed(() => {
+  const bottomRange = computed(() => {
     const { mainH } = viewport.value;
-    return clamp(layout.value.bottom, Math.min(200, mainH * 0.5), Math.max(mainH * 0.5, mainH - 220));
+    return { min: Math.min(200, mainH * 0.5), max: Math.max(mainH * 0.5, mainH - 220) };
+  });
+  const bottomHeight = computed(() => clamp(layout.value.bottom, bottomRange.value.min, bottomRange.value.max));
+  /** Rendered panel width. Until the user chooses one, only the style sheet knows it. */
+  const panelWidth = signal(RIGHT_MIN);
+  /** What the resize handle tells assistive technology, in whole pixels. */
+  const grip = computed(() => {
+    const [now, min, max] =
+      mode.value === "bottom"
+        ? [bottomHeight.value, bottomRange.value.min, bottomRange.value.max]
+        : [rightWidth.value ?? clamp(panelWidth.value, RIGHT_MIN, rightMax.value), RIGHT_MIN, rightMax.value];
+    return { now: Math.round(now), min: Math.round(min), max: Math.round(max) };
   });
   const panelStyle = computed(() => {
     switch (mode.value) {
@@ -136,8 +146,9 @@ export function DetailsHost(props: { store: PlannerStore }) {
     }
   });
 
+  const several = computed(() => store.selection.value.size > 1);
   const title = computed(() =>
-    store.selection.value.size > 1
+    several.value
       ? marksState(store).countText(store.selection.value) + "を選択中"
       : mode.value === "minimized"
         ? (store.index.value.get(store.selectedId.value)?.node.title ??
@@ -264,9 +275,8 @@ export function DetailsHost(props: { store: PlannerStore }) {
     if (mode.value === "bottom") {
       layout.value = { ...layout.value, bottom: clamp(bottomHeight.value + delta, BOTTOM_MIN, viewport.value.mainH - 140) };
     } else {
-      const { vw, leftW } = viewport.value;
       const current = panel.current?.getBoundingClientRect().width ?? RIGHT_MIN;
-      layout.value = { ...layout.value, right: clamp(current + delta, RIGHT_MIN, Math.max(RIGHT_MIN, vw - leftW - 410)) };
+      layout.value = { ...layout.value, right: clamp(current + delta, RIGHT_MIN, rightMax.value) };
     }
   };
   const startGrip = (event: PointerEvent) => {
@@ -282,10 +292,9 @@ export function DetailsHost(props: { store: PlannerStore }) {
         if (mode.value === "bottom") {
           layout.value = { ...layout.value, bottom: clamp(origin.h + origin.y - e.clientY, BOTTOM_MIN, viewport.value.mainH - 140) };
         } else {
-          const { vw, leftW } = viewport.value;
           layout.value = {
             ...layout.value,
-            right: clamp(origin.w + origin.x - e.clientX, RIGHT_MIN, Math.max(RIGHT_MIN, vw - leftW - 410)),
+            right: clamp(origin.w + origin.x - e.clientX, RIGHT_MIN, rightMax.value),
           };
         }
       },
@@ -335,6 +344,10 @@ export function DetailsHost(props: { store: PlannerStore }) {
     if (main) observer.observe(main);
     const left = document.getElementById("zwp-left");
     if (left) observer.observe(left);
+    const widthObserver = new ResizeObserver(() => {
+      if (mode.value === "right" && panel.current) panelWidth.value = panel.current.getBoundingClientRect().width;
+    });
+    if (panel.current) widthObserver.observe(panel.current);
 
     const onKeydown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) return;
@@ -356,6 +369,7 @@ export function DetailsHost(props: { store: PlannerStore }) {
       media.removeEventListener("change", onMedia);
       window.removeEventListener("resize", onResize);
       observer.disconnect();
+      widthObserver.disconnect();
       document.removeEventListener("keydown", onKeydown);
     };
   });
@@ -470,7 +484,14 @@ export function DetailsHost(props: { store: PlannerStore }) {
             <span class="zwp-details__handle" aria-hidden="true">
               <Glyph store={store} name="grip" />
             </span>
-            <strong class="zwp-details__title-text">{title}</strong>
+            {/* With several pages selected no page title follows, so this text is the main heading. */}
+            <strong
+              class="zwp-details__title-text"
+              role={computed(() => (several.value ? "heading" : null))}
+              aria-level={computed(() => (several.value ? 1 : null))}
+            >
+              {title}
+            </strong>
             <div class="zwp-details__docks" role="group" aria-label="ページ詳細の表示位置">
               {dockButtons}
             </div>
@@ -496,6 +517,9 @@ export function DetailsHost(props: { store: PlannerStore }) {
             tabindex={0}
             aria-label="ページ詳細の大きさを変更"
             aria-orientation={computed(() => (mode.value === "bottom" ? "horizontal" : "vertical"))}
+            aria-valuenow={computed(() => grip.value.now)}
+            aria-valuemin={computed(() => grip.value.min)}
+            aria-valuemax={computed(() => grip.value.max)}
             on:pointerdown={startGrip}
             on:keydown={onGripKey}
           />

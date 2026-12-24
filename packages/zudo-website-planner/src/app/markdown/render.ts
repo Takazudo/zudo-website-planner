@@ -46,6 +46,26 @@ function renderLink(this: { parser: { parseInline(tokens: Tokens.Generic[]): str
   return '<a href="' + escapeHtml(link.href) + '"' + title + target + ">" + label + "</a>";
 }
 
+/** A checkbox with the text of its list item, already escaped for an attribute. */
+type NamedCheckbox = Tokens.Checkbox & { label?: string };
+
+/** Gives the checkbox of a task the text of its line as a name; the checkbox token itself does not know it. */
+function nameTask(this: { parser: { parseInline(tokens: Tokens.Generic[]): string } }, item: Tokens.ListItem): false {
+  if (!item.task) return false;
+  // A tight item starts with the checkbox, a loose one with a paragraph that holds it.
+  const [first, second] = item.tokens as Tokens.Generic[];
+  const [box, ...line] =
+    first?.type === "checkbox" ? [first, ...((second?.type === "text" && second.tokens) || [])] : (first?.tokens ?? []);
+  // The rendered line is safe HTML, so what is left without its tags is escaped text.
+  if (box?.type === "checkbox")
+    (box as NamedCheckbox).label = this.parser
+      .parseInline(line)
+      .replace(/<[^>]*>/g, "")
+      .replace(/"/g, "&quot;")
+      .trim();
+  return false;
+}
+
 const marked = new Marked({
   gfm: true,
   breaks: false,
@@ -56,7 +76,9 @@ const marked = new Marked({
     link: renderLink,
     // Images are never fetched: only their alternative text is shown.
     image: ({ text }) => escapeHtml(text),
-    checkbox: ({ checked }) => '<input type="checkbox" disabled=""' + (checked ? ' checked=""' : "") + "> ",
+    listitem: nameTask,
+    checkbox: ({ checked, label }: NamedCheckbox) =>
+      '<input type="checkbox" disabled=""' + (checked ? ' checked=""' : "") + ' aria-label="' + (label || "チェック項目") + '"> ',
   },
 });
 

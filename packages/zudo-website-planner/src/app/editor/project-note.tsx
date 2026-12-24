@@ -53,6 +53,7 @@ function ProjectNote(props: { store: PlannerStore }) {
       area={area}
       label={LABEL}
       heading={computed(() => store.project.value.name)}
+      headingLevel={3}
       hint="このプロジェクトの目的や TODO などを書けます"
     />
   );

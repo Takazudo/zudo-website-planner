@@ -93,10 +93,13 @@ export function NoteSection(props: {
   /** Accessible name of the section. */
   label: string;
   heading: Child;
+  /** One level below the heading that the section belongs to. */
+  headingLevel: 2 | 3;
   /** Shown under the empty message while the note can be edited. */
   hint?: string;
 }) {
   const { store, target, area, hint } = props;
+  const Heading = `h${props.headingLevel}` as const;
   const scope = getScope();
   const key = computed(() => draftKey(store.activeFile.value, target.value.id));
   const body = computed(() => target.value.read() ?? "");
@@ -120,7 +123,7 @@ export function NoteSection(props: {
   return (
     <section class="zwp-note" aria-label={props.label}>
       <div class="zwp-note__head">
-        <h3 class="zwp-note__title">{props.heading}</h3>
+        <Heading class="zwp-note__title">{props.heading}</Heading>
         <Show when={showDraftBadge}>{() => <span class="zwp-note__badge">未確定の下書き</span>}</Show>
         <div class="zwp-spacer" />
         <Show when={showEditButton}>
