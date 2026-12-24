@@ -52,7 +52,6 @@ On a new branch from `origin/main`, change the old version to the new one in:
 - `packages/create-zudo-website-planner/bin/init.js` (`RUNTIME_VERSION`)
 - `apps/demo/package.json` (dependency on the runtime)
 - `package-lock.json`: run `npm install --package-lock-only --ignore-scripts`, then check that only our own three version lines changed
-- `docs/release.md` (the example command)
 - In `apps/docs/src/content/docs/` and `docs-ja/`: `getting-started/first-project.mdx`, `reference/cli.mdx`, `reference/initializer.mdx`, `reference/runtime-exports.mdx`
 
 Another dependency can have the same version number (`@takazudo/zudo-editor` was also at 0.1.5), so read the diff instead of trusting a blanket replacement. Then find leftovers with `git grep -nF "<old version>"`. Statements about the past (changelog pages, "0.1.3 and earlier reject it") keep the old version.

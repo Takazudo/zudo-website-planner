@@ -81,7 +81,7 @@ npm run preview
 The output is plain static files, so any static host works: an object storage bucket with website hosting, a static site service, or your own web server. Upload the contents of `dist/`.
 
 :::tip
-The zudo-website-planner repository publishes its own demo by copying only `index.html` and `assets/*.js|css` from the build into a separate folder and adding security headers (see `scripts/prepare-public.mjs` and [Building and deploying](../development/deployment.mdx)). You can apply the same idea to your project if your host serves everything in the folder.
+The zudo-website-planner repository publishes its own demo by copying only `index.html` and `assets/*.js|css` from the build into a separate folder and adding security headers (see `scripts/prepare-public.mjs`). You can apply the same idea to your project if your host serves everything in the folder.
 :::
 
 If the plan must not be public, put the site behind your host's access control. The planner itself has no login.

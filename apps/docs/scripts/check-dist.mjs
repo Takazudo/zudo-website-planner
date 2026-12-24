@@ -50,6 +50,7 @@ for (const f of [
   SOCIAL_CARD,
   "schema/sitemap-v2.schema.json",
   "_headers",
+  "_redirects",
   ".assetsignore",
 ]) {
   if (!fileSet.has(f)) fail(`missing required file: ${f}`);
