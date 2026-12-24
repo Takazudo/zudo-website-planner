@@ -25,7 +25,7 @@ The planner is a quiet working tool: square surfaces, thin lines, one accent col
 
 ## Workflow
 
-1. Look for an existing class before writing one: `ui/`, then the stylesheet of the area (`docs/architecture.md` has the table).
+1. Look for an existing class before writing one: `ui/`, then the stylesheet of the area (the files in `styles/` are named after the areas).
 2. Write the CSS in the stylesheet of that area, inside `@layer zwp-components`.
 3. Run `npm run lint:css`. An ignore comment needs a reason that a reviewer would accept; there are none today.
 4. Look at the result in light and dark, at 1440px and 390px. Unit tests do not see layout.

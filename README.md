@@ -38,7 +38,7 @@ npm run build     # 閲覧用の静的サイトを出力
 | `packages/create-zudo-website-planner` | `npm create` 用の初期化パッケージとテンプレート                                                      |
 | `apps/demo`                            | 公開デモ。Takazudo Modular の全公開ページ ([データの作り方](docs/demo-snapshot.md))                  |
 | `apps/docs`                            | ドキュメントサイト (zudo-doc、英語と日本語。Node 26.15、独自の package-lock.json)                    |
-| `docs/`                                | [アーキテクチャ](docs/architecture.md)、[デプロイ](docs/deployment.md)、[リリース](docs/release.md)  |
+| `docs/`                                | メンテナー向けのメモ: [デプロイ](docs/deployment.md)、[リリース](docs/release.md)  |
 
 ## 開発
 
