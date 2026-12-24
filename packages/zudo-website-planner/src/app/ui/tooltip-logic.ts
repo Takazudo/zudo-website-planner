@@ -1,9 +1,9 @@
 /** Delays, in milliseconds. */
-export const TIP_DELAY = 400;
+const TIP_DELAY = 400;
 /** Tips that name a page: they would flicker while the pointer crosses rows or cards. */
-export const TIP_DELAY_SLOW = 700;
+const TIP_DELAY_SLOW = 700;
 /** After a tip closes, the next one opens at once for this long. */
-export const TIP_WARM = 300;
+const TIP_WARM = 300;
 /** Time for the pointer to cross the gap between a control and its tip. */
 export const TIP_GRACE = 120;
 

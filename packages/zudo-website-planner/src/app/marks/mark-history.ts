@@ -1,7 +1,7 @@
 import type { MarkDefinition, PagePatchInput, PlannerProject, ProjectPatch, ProjectSettings } from "../../model/index.js";
 import { flattenCollections, flattenTree } from "../../model/index.js";
 
-export const MARK_HISTORY_LIMIT = 50;
+const MARK_HISTORY_LIMIT = 50;
 
 /** Everything about marks in a project, and nothing else, so restoring it never touches other edits. */
 export interface MarksSnapshot {

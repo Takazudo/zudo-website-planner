@@ -3,11 +3,12 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { computed } from "@takazudo/zfb/zudo-react";
 import { normalizeAppConfig } from "../src/config/index.js";
 import { createChangeSet, findNode, parseProject, type PlannerProject } from "../src/model/index.js";
-import { createPersistence, localController, pendingChanges } from "../src/app/data/persistence.js";
+import { createPersistence, localController, pendingChanges, rebaseProject } from "../src/app/data/persistence.js";
 import { draftEntries, projectFileName, reviewEntries } from "../src/app/data/review.js";
-import { createPlannerStore, type PlannerStore } from "../src/app/state/store.js";
+import { createPlannerStore, draftKey, type PersistenceAdapter, type PlannerStore } from "../src/app/state/store.js";
 import { createLocalApi } from "../src/zfb/local-api.js";
 
 const fixtureText = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
@@ -18,10 +19,14 @@ const expected = JSON.parse(fixtureText("expected-changes.json"));
 const FILE = "planner/sitemap.json";
 const HOST = "127.0.0.1:3401";
 
-function makeStore(environment: "local" | "published", project: PlannerProject, extra: { rev?: string; session?: string } = {}) {
+function makeStore(
+  environment: "local" | "published",
+  project: PlannerProject,
+  extra: { rev?: string; session?: string; allowEdit?: boolean } = {},
+) {
   const store = createPlannerStore({
     environment,
-    config: normalizeAppConfig({}),
+    config: normalizeAppConfig({ allowEdit: extra.allowEdit ?? true }),
     icons: { family: "rounded", icons: {} },
     uiIcons: {},
     projects: [{ file: FILE, project }],
@@ -40,6 +45,42 @@ function applyFixtureEdits(store: PlannerStore) {
   expect(store.commitPage({ id: "products", body: target.body })).toEqual({ ok: true });
   expect(store.commitPage({ id: "products", icon: null })).toEqual({ ok: true });
 }
+
+describe("note flush when leaving edit mode", () => {
+  function recordingStore(allowEdit: boolean) {
+    const writes: unknown[] = [];
+    const persistence: PersistenceAdapter = {
+      enqueue: (file, change) => writes.push({ file, change }),
+      flush: async () => {},
+      busy: computed(() => false),
+    };
+    const store = makeStore("local", zzmod(), { allowEdit });
+    store.setPersistence(persistence);
+    return { store, writes };
+  }
+
+  it("lets a closing editor save in read mode but never when editing is disallowed", () => {
+    const { store, writes } = recordingStore(true);
+    store.viewMode.value = "read";
+    expect(store.commitPage({ id: "products", body: "a" })).toMatchObject({ ok: false });
+    expect(store.commitPage({ id: "products", body: "a" }, { immediate: true, flush: true })).toEqual({ ok: true });
+    expect(writes).toHaveLength(1);
+    const locked = recordingStore(false);
+    expect(locked.store.commitPage({ id: "products", body: "a" }, { flush: true })).toMatchObject({ ok: false });
+    expect(locked.writes).toHaveLength(0);
+  });
+});
+
+describe("rebaseProject", () => {
+  it("drops drafts of the replaced project and bumps the rebase counter", () => {
+    const store = makeStore("local", zzmod());
+    store.setDraft("products", "draft text");
+    const before = store.rebases.value;
+    rebaseProject(store, FILE, zzmod());
+    expect(store.drafts.value.has(draftKey(FILE, "products"))).toBe(false);
+    expect(store.rebases.value).toBe(before + 1);
+  });
+});
 
 describe("published review data", () => {
   it("equals expected-changes.json after the fixture edits", async () => {

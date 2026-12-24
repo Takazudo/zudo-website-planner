@@ -9,7 +9,7 @@ let editorModule: Promise<EditorModule> | null = null;
 let vimModule: Promise<VimModule> | null = null;
 
 /** Loads zudo-editor on first use, so the planner's initial bundle stays small. */
-export function loadEditorModule(): Promise<EditorModule> {
+function loadEditorModule(): Promise<EditorModule> {
   editorModule ??= import("@takazudo/zudo-editor").catch((error) => {
     editorModule = null;
     throw error;
@@ -18,7 +18,7 @@ export function loadEditorModule(): Promise<EditorModule> {
 }
 
 /** Loads the Vim keymap only when a person turns Vim mode on. */
-export function loadVimModule(): Promise<VimModule> {
+function loadVimModule(): Promise<VimModule> {
   vimModule ??= import("@takazudo/zudo-editor/vim").catch((error) => {
     vimModule = null;
     throw error;

@@ -4,7 +4,7 @@ import { ProjectValidationError } from "./validate.js";
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 
 /**
- * Converts a legacy version 1 project (R01 summary/sections/type/status fields)
+ * Converts a legacy version 1 project (summary/sections/type/status fields)
  * into version 2. Any other input is returned unchanged.
  */
 export function upgradeProject(value: unknown): unknown {

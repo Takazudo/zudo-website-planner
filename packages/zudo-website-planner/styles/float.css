@@ -1,5 +1,5 @@
 /*
- * Details panel placement (R07 option A). Docked modes take a grid area of
+ * Details panel placement. Docked modes take a grid area of
  * .zwp-main; floating and minimized panels are fixed overlays that never change
  * the map's layout size, and only the window itself intercepts pointer input.
  */

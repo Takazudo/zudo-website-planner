@@ -18,7 +18,7 @@ export interface DevResponse {
 }
 
 export const LOCAL_API_BASE = "/__zwp/api";
-export const SESSION_HEADER = "x-zwp-session";
+const SESSION_HEADER = "x-zwp-session";
 /**
  * Upper bound for a patch or whole-project body (bytes). Sized for a project at the page and
  * collection limits (500 drawn nodes plus 5,000 collection pages), which an import or a property

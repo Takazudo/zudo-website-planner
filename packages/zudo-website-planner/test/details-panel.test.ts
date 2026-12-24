@@ -24,7 +24,7 @@ import { computed } from "@takazudo/zfb/zudo-react";
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as PlannerProject;
 
 describe("panel layout", () => {
-  it("maps Alt+1..Alt+4 exactly like R07", () => {
+  it("maps Alt+1..Alt+4 to float, right, bottom and minimized", () => {
     expect(DOCK_SHORTCUTS).toEqual(["float", "right", "bottom", "minimized"]);
   });
   it("validates stored layout field by field", () => {

@@ -4,7 +4,7 @@ Two lists. Pick a name from them; do not write a number and do not add 1 to a to
 
 **App layers** compete with each other across the window, lowest first:
 
-`--zwp-z-panel` → `-header` → `-float` (details window) → `-recall` (parked balloon) → `-drawer` (phone) → `-dialog` → `-toast`
+`--zwp-z-panel` → `-header` → `-float` (details window) → `-recall` (parked balloon) → `-drawer` (phone) → `-toast`
 
 **Local layers** compete only inside their own container:
 

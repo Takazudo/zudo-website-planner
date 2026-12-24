@@ -18,16 +18,16 @@ import { treeState } from "../tree/tree-state.js";
 import { markedNodes, MarkHistory, restorePatch, takeSnapshot } from "./mark-history.js";
 
 /** Whether all, some or none of the given nodes have a mark. Values of aria-checked. */
-export type MarkPresence = "true" | "mixed" | "false";
+type MarkPresence = "true" | "mixed" | "false";
 
-export interface MarkToast {
+interface MarkToast {
   /** Changes with every message, so a repeated text is announced and timed again. */
   key: number;
   text: string;
   undo: boolean;
 }
 
-export type LegendView = "list" | "edit" | "add";
+type LegendView = "list" | "edit" | "add";
 
 export interface MarksState {
   /** The project's marks in display order. */
@@ -93,7 +93,7 @@ export interface MarksState {
   openLegend(view?: LegendView): void;
 }
 
-export const HIDDEN_MARKS_KEY = "hidden-marks:v1";
+const HIDDEN_MARKS_KEY = "hidden-marks:v1";
 
 /** Accepts stored data of any shape and keeps only lists of mark ids by project file. */
 function readHiddenMarks(): ReadonlyMap<string, readonly string[]> {

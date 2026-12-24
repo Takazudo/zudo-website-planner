@@ -15,7 +15,7 @@ import {
 import { resolveProjectFile } from "./project-files.js";
 
 /** Strong entity tag of the exact bytes on disk. */
-export const revisionOf = (text: string) => '"' + createHash("sha256").update(text).digest("hex") + '"';
+const revisionOf = (text: string) => '"' + createHash("sha256").update(text).digest("hex") + '"';
 
 export class LocalStoreError extends Error {
   override name = "LocalStoreError";
@@ -145,5 +145,3 @@ export function createLocalStore(projectRoot: string) {
     },
   };
 }
-
-export type LocalStore = ReturnType<typeof createLocalStore>;

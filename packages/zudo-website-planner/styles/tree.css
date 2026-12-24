@@ -244,7 +244,7 @@
   .zwp-tree__row--active:hover .zwp-tree__entry {
     color: var(--zwp-color-accent-strong);
   }
-  /* R07 renders active branch rows at the branch weight; only active leaves turn bold. */
+  /* Active branch rows keep the branch weight; only active leaves turn bold. */
   .zwp-tree__row--active:not(.zwp-tree__row--branch) .zwp-tree__entry {
     font-weight: var(--zwp-weight-strong);
   }

@@ -19,7 +19,7 @@ export interface MapView {
   markNames: boolean;
 }
 
-export const MAP_VIEW_KEY = "map:v1";
+const MAP_VIEW_KEY = "map:v1";
 export const NODE_WIDTH_MIN = 140;
 export const NODE_WIDTH_MAX = 360;
 export const NODE_WIDTH_STEP = 10;

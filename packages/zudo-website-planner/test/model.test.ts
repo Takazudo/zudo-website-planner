@@ -111,6 +111,12 @@ describe("validateProject", () => {
     wide.root.children.push({ id: "over", title: "o", path: "/over" });
     expect(() => validateProject(wide)).toThrow(/500ページ/);
   });
+
+  it("rejects property keys with line breaks like the JSON Schema pattern", () => {
+    const project = fixture("zzmod.json");
+    findNode(project.root, "products")!.props = [{ key: "a\nb", value: "x" }];
+    expect(() => validateProject(project)).toThrow();
+  });
 });
 
 describe("JSON Schema", () => {

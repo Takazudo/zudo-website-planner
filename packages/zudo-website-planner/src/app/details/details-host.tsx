@@ -25,7 +25,7 @@ import {
 } from "./panel-layout.js";
 
 const NARROW_QUERY = "(max-width: 960px)";
-/** Recall balloon size and its gap from the screen edge (R07: 46px circle, 12px). */
+/** Recall balloon size and its gap from the screen edge (46px circle, 12px). */
 const RECALL_SIZE = 46;
 const RECALL_GAP = 12;
 const DOCK_GLYPHS: Record<DockMode, string> = { float: "copy", right: "panel-right", bottom: "panel-right", minimized: "minus" };
@@ -374,7 +374,7 @@ export function DetailsHost(props: { store: PlannerStore }) {
     ),
   );
 
-  // Reopening a floating window always brings it back into view (R07 behavior).
+  // Reopening a floating window always brings it back into view.
   let wasOpen = store.rightOpen.value;
   scope.effect(() => {
     const open = store.rightOpen.value;

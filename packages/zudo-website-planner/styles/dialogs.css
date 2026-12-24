@@ -1,5 +1,5 @@
 @layer zwp-components {
-  /* Header: local save state / published change count (R07 #saveState). */
+  /* Header: local save state / published change count. */
   .zwp-save-state {
     gap: var(--zwp-space-sm);
     color: var(--zwp-color-muted);
@@ -114,7 +114,7 @@
     color: var(--zwp-color-accent-fg);
   }
 
-  /* Review dialog (R07 #review). */
+  /* Review dialog. */
   .zwp-review {
     --zwp-dialog-width: 550px;
   }
@@ -188,7 +188,7 @@
     color: var(--zwp-color-accent-strong);
   }
 
-  /* Sitemap data dialog (R07 #editor). */
+  /* Sitemap data dialog. */
   .zwp-data__source {
     box-sizing: border-box;
     width: 100%;

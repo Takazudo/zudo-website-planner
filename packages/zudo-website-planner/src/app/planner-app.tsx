@@ -7,7 +7,7 @@ import { createPersistence } from "./data/persistence.js";
 import { AppShell } from "./shell/app-shell.js";
 import { createPlannerStore, type PlannerStore } from "./state/store.js";
 
-export const LOCAL_API_BASE = "/__zwp/api";
+const LOCAL_API_BASE = "/__zwp/api";
 
 interface LocalSession {
   session: string | null;

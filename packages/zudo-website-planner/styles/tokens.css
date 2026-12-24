@@ -70,7 +70,6 @@
     --zwp-color-root: var(--zwp-palette-gray-950);
     --zwp-color-root-fg: var(--zwp-palette-white);
     --zwp-color-danger: var(--zwp-palette-red-600);
-    --zwp-color-success: var(--zwp-palette-green-600);
     --zwp-color-mark-red: var(--zwp-palette-mark-red-light);
     --zwp-color-mark-yellow: var(--zwp-palette-mark-yellow-light);
     --zwp-color-mark-green: var(--zwp-palette-mark-green-light);
@@ -126,7 +125,6 @@
     --zwp-color-accent-pale: var(--zwp-palette-orange-950);
     --zwp-color-root: var(--zwp-palette-night-750);
     --zwp-color-danger: var(--zwp-palette-red-300);
-    --zwp-color-success: var(--zwp-palette-green-300);
     --zwp-color-mark-red: var(--zwp-palette-mark-red-dark);
     --zwp-color-mark-yellow: var(--zwp-palette-mark-yellow-dark);
     --zwp-color-mark-green: var(--zwp-palette-mark-green-dark);
@@ -197,7 +195,6 @@
     --zwp-z-float: 20;
     --zwp-z-recall: 21;
     --zwp-z-drawer: 30;
-    --zwp-z-dialog: 40;
     --zwp-z-toast: 50;
     /* Local layers: they only compete inside the map, the details panel or the tree. */
     --zwp-z-map-stack-back: -2;
@@ -214,12 +211,10 @@
     --zwp-z-tree-guide: 1;
   }
 
-  /* Component tokens for the application shell (R07 measurements). */
+  /* Component tokens for the application shell. */
   :root {
     --zwp-header-height: 62px;
     --zwp-left-width: clamp(245px, 19.5vw, 312px);
-    --zwp-right-width: clamp(300px, 23vw, 380px);
-    --zwp-node-width-default: 190px;
     /* Map card geometry. The layout measures the cards, so these keep exact values off the spacing scale. */
     --zwp-node-pad-block: 11px;
     --zwp-node-pad-inline: 14px;
@@ -233,8 +228,7 @@
     --zwp-map-caret-gap: 1.75px;
     --zwp-node-ring: 3px solid var(--zwp-color-accent);
     --zwp-node-ring-offset: 2px;
-    --zwp-recall-threshold: 32px;
-    /* Details panel (R07 inspector.css): docked width, recall balloon. */
+    /* Details panel: docked width, recall balloon. */
     --zwp-details-right-width: clamp(345px, 26.6vw, 425px);
     --zwp-details-head-height: 54px;
     --zwp-recall-size: 46px;
@@ -251,7 +245,7 @@
 }
 
 @layer zwp-tokens {
-  /* Compact desktop sidebars (R07: 226px tree panel at 1160px and below). */
+  /* Compact desktop sidebars (226px tree panel at 1160px and below). */
   @media (max-width: 1160px) {
     :root {
       --zwp-left-width: 226px;

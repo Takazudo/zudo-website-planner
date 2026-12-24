@@ -26,7 +26,7 @@ export async function buildIconCatalog(family: string): Promise<IconCatalog> {
 }
 
 /** Subject ids used by the application chrome. */
-export const UI_ICON_IDS = [
+const UI_ICON_IDS = [
   "sitemap",
   "notebook",
   "folder-tree",

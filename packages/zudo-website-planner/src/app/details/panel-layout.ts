@@ -15,7 +15,7 @@ export interface PanelLayout {
 
 export const PANEL_STORAGE_KEY = "panel:v1";
 export const DOCK_MODES: readonly DockMode[] = ["float", "right", "bottom", "minimized"];
-/** Alt+1..Alt+4 in R07 order: float, right, bottom, minimized. */
+/** Alt+1..Alt+4 in order: float, right, bottom, minimized. */
 export const DOCK_SHORTCUTS: readonly DockMode[] = DOCK_MODES;
 export const DOCK_LABELS: Record<DockMode, string> = {
   float: "フロート表示",
@@ -63,7 +63,7 @@ export function normalizeLayout(input: unknown): PanelLayout {
 export type DockAction = { kind: "restore" } | { kind: "set"; layout: PanelLayout };
 
 /**
- * Mode change rules from R07: choosing float while floating brings the window
+ * Mode change rules: choosing float while floating brings the window
  * back into view; choosing minimized while minimized returns to the last mode.
  */
 export function nextDock(layout: PanelLayout, requested: DockMode, open: boolean): DockAction {

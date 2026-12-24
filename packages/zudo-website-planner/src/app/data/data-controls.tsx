@@ -1,4 +1,4 @@
-import { computed, For, getScope, Show, signal, type Child } from "@takazudo/zfb/zudo-react";
+import { computed, For, getScope, signal, type Child } from "@takazudo/zfb/zudo-react";
 import {
   changeSetInstructions,
   countChanges,
@@ -56,7 +56,7 @@ const COPY_FAILED = "コピーできませんでした。ブラウザの権限�
 
 /**
  * Save status (local), change count (published), the review dialog and the sitemap data dialog.
- * `between` renders between the status and the data button, matching the R07 header order.
+ * `between` renders between the status and the data button.
  */
 export function DataControls(props: { store: PlannerStore; between?: Child }) {
   const { store } = props;
@@ -66,7 +66,7 @@ export function DataControls(props: { store: PlannerStore; between?: Child }) {
   const dataRef: DialogRef = { current: null };
 
   scope.effect(() => {
-    // Leaving edit mode sends whatever is still waiting (R07 setMode).
+    // Leaving edit mode sends whatever is still waiting.
     if (store.viewMode.value === "read") void store.persistence.flush();
   });
   scope.onActivate(() => {

@@ -12,7 +12,7 @@ import type {
 import { MARK_COLOR_LABELS } from "../marks/mark-colors.js";
 import { draftKey, type PlannerStore } from "../state/store.js";
 
-export interface ReviewField {
+interface ReviewField {
   label: "ノート" | "プロパティ" | "アイコン" | "マーク" | "プロパティ定義" | "マーク定義" | "定義にないキー";
   before: string;
   after: string;

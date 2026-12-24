@@ -3,7 +3,7 @@ import type { PlannerProject } from "../model/index.js";
 
 export type PlannerEnvironment = "local" | "published";
 
-export interface IconEntry {
+interface IconEntry {
   /** Japanese label from the zudo-icons catalog. */
   label: string;
   /** Lower-case search terms (English label and aliases). */
