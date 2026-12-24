@@ -4,6 +4,7 @@ import {
   mapNodes,
   nodeBoxes,
   openPlanner,
+  overlaps,
   projectSelect,
   setMode,
   test,
@@ -88,12 +89,8 @@ test("expands a 140-page branch on the map without overlapping cards", async ({ 
   await expect(mapNodes(page)).toHaveCount(155);
   await page.getByRole("button", { name: "全体を表示" }).click();
   const boxes = await nodeBoxes(page);
-  for (let i = 0; i < boxes.length; i++)
-    for (let j = i + 1; j < boxes.length; j++) {
-      const [a, b] = [boxes[i]!, boxes[j]!];
-      const overlap = a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
-      expect(overlap, `${a.id} / ${b.id}`).toBe(false);
-    }
+  expect(boxes).toHaveLength(155);
+  expect(overlaps(boxes)).toEqual([]);
 });
 
 test("opens with a legend and highlights the pages without an English version", async ({ page }) => {
