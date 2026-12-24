@@ -128,9 +128,9 @@ function Children(props: { store: PlannerStore; node: ReadonlySignal<PlannerNode
     <Show when={has}>
       {() => (
         <section class="zwp-details__block" aria-labelledby="zwp-details-children">
-          <h3 id="zwp-details-children" class="zwp-details__heading">
+          <h2 id="zwp-details-children" class="zwp-details__heading">
             下層ページ <span class="zwp-details__count">{count}</span>
-          </h3>
+          </h2>
           <For each={kids} by={(kid) => kid.id + "\u0000" + (kid.icon ?? "") + "\u0000" + kid.label}>
             {(kid) => (
               <button type="button" class="zwp-details__child" on:click={() => store.select(kid.value.id)}>
@@ -159,9 +159,9 @@ function Collections(props: { store: PlannerStore; node: ReadonlySignal<PlannerN
     <Show when={has}>
       {() => (
         <section class="zwp-details__block" aria-labelledby="zwp-details-collections">
-          <h3 id="zwp-details-collections" class="zwp-details__heading">
+          <h2 id="zwp-details-collections" class="zwp-details__heading">
             コレクション <span class="zwp-details__count">{count}</span>
-          </h3>
+          </h2>
           <For each={groups} by={(group) => group.id + "\u0000" + group.label + "\u0000" + group.count}>
             {(group) => (
               <button
@@ -280,7 +280,7 @@ function PageBody(props: { store: PlannerStore; pageId: string }) {
       </div>
       <div class="zwp-details__side">
         <div class="zwp-details__block zwp-details__note">
-          <NoteSection store={store} target={note} area={pageNoteArea(store)} label="ノート" heading="ノート" />
+          <NoteSection store={store} target={note} area={pageNoteArea(store)} label="ノート" heading="ノート" headingLevel={2} />
         </div>
         <Children store={store} node={node} />
         <Collections store={store} node={node} />

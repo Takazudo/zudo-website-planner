@@ -134,7 +134,7 @@ export function CollectionBody(props: { store: PlannerStore; collectionId: strin
         <MarkBlock store={store} ids={computed(() => [collectionId])} />
         <section class="zwp-details__block zwp-note" aria-label="ノート" hidden={noBody}>
           <div class="zwp-note__head">
-            <h3 class="zwp-note__title">ノート</h3>
+            <h2 class="zwp-note__title">ノート</h2>
           </div>
           <div class="zwp-markdown zwp-note__view" rawHtml={html} />
         </section>
@@ -144,9 +144,9 @@ export function CollectionBody(props: { store: PlannerStore; collectionId: strin
       </div>
       <div class="zwp-details__side">
         <section class="zwp-details__block zwp-collection__members" aria-labelledby="zwp-collection-members">
-          <h3 id="zwp-collection-members" class="zwp-details__heading">
+          <h2 id="zwp-collection-members" class="zwp-details__heading">
             ページ一覧 <span class="zwp-details__count">{computed(() => formatCount(total.value))}</span>
-          </h3>
+          </h2>
           <label class="zwp-collection__search">
             <Glyph store={store} name="search" />
             <input

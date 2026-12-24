@@ -141,7 +141,7 @@ export function MarkBlock(props: { store: PlannerStore; ids: ReadonlySignal<Iter
   return (
     <section class="zwp-details__block zwp-mark-block" aria-label="マーク" hidden={nothing}>
       <div class="zwp-details__block-head">
-        <h3 class="zwp-details__heading">マーク</h3>
+        <h2 class="zwp-details__heading">マーク</h2>
         <span class="zwp-spacer" />
         <button
           type="button"

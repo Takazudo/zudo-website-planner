@@ -271,3 +271,29 @@ test("stage resizes refit an auto-fitted map and keep a moved one", async ({ pag
   await stageSettled(page);
   expect(await cam(), "and panel toggles").toBe(panned);
 });
+
+test("the resize handle reports the panel size after dragging, arrow keys and a dock change", async ({ page }) => {
+  await openPlanner(page);
+  const handle = page.getByRole("separator", { name: "ページ詳細の大きさを変更" });
+  const expectSize = async (side: "width" | "height") => {
+    const size = Math.round((await details(page).boundingBox())![side]);
+    await expect(handle).toHaveAttribute("aria-valuenow", String(size));
+    expect(Number(await handle.getAttribute("aria-valuemin"))).toBeLessThanOrEqual(size);
+    expect(Number(await handle.getAttribute("aria-valuemax"))).toBeGreaterThanOrEqual(size);
+    return size;
+  };
+  const initial = await expectSize("width");
+
+  const box = (await handle.boundingBox())!;
+  const grab = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await drag(page, grab, { x: grab.x - 80, y: grab.y });
+  expect(await expectSize("width")).toBe(initial + 80);
+  await handle.press("ArrowRight");
+  expect(await expectSize("width")).toBe(initial + 64);
+
+  await page.keyboard.press("Alt+3");
+  await expect(handle).toHaveAttribute("aria-orientation", "horizontal");
+  const height = await expectSize("height");
+  await handle.press("ArrowUp");
+  expect(await expectSize("height")).toBe(height + 16);
+});
