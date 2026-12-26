@@ -99,8 +99,8 @@ describe("create-zudo-website-planner", () => {
       },
       dependencies: {
         "@takazudo/zudo-website-planner": RUNTIME_VERSION,
-        "@takazudo/zfb": "10.1.0",
-        "@takazudo/zfb-runtime": "10.1.0",
+        "@takazudo/zfb": "10.2.0",
+        "@takazudo/zfb-runtime": "10.2.0",
       },
     });
     expect(pkg.scripts.preview).toMatch(/^zfb preview/);
