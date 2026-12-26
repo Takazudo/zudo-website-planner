@@ -6,6 +6,18 @@ All notable changes to `@takazudo/create-zudo-website-planner` are documented in
 
 No unreleased changes yet.
 
+## [0.2.2] - 2026-12-26
+
+### Features
+
+- When the initializer cannot write, it explains why, says whether anything was written, and how to continue ([#84](https://github.com/Takazudo/zudo-website-planner/issues/84)).
+
+### Other Changes
+
+- New projects depend on ZFB 10.2.0 ([#95](https://github.com/Takazudo/zudo-website-planner/pull/95)).
+- A new project's `AGENTS.md` and `plan-sitemap` skill tell the agent to fix every validation error from one run, and to check the warnings ([#83](https://github.com/Takazudo/zudo-website-planner/issues/83)).
+- The npm page of this package lists a homepage, an issue tracker and keywords ([#86](https://github.com/Takazudo/zudo-website-planner/issues/86)).
+
 ## [0.2.1] - 2026-12-23
 
 ### Other Changes
@@ -61,6 +73,7 @@ No unreleased changes yet.
 - First npm release: `npm create @takazudo/zudo-website-planner` creates a planning project with the minimal or the `zzmod` sample ([Initializer](https://zudo-website-planner.zudolab.dev/docs/reference/initializer/)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.2.2]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0
 [0.1.6]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.6

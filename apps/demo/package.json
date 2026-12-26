@@ -10,7 +10,7 @@
   "dependencies": {
     "@takazudo/zfb": "10.2.0",
     "@takazudo/zfb-runtime": "10.2.0",
-    "@takazudo/zudo-website-planner": "0.2.1"
+    "@takazudo/zudo-website-planner": "0.2.2"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"

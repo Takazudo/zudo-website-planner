@@ -1,0 +1,27 @@
+---
+title: v0.2.2
+description: ZFB 10.2.0 に更新し、検証がすべての問題を一度に報告するようにし、エラーをわかりやすくし、支援技術への対応を改善しました。
+sidebar_position: 2
+---
+
+リリース日: 2026-12-26（[GitHub リリース](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.2)、[`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.2.2)、[`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.2.2)）
+
+### 機能
+
+- `zudo-website-planner validate` が、最初の 1 件で止まらず、すべての問題を場所つきで一度に報告するようになりました。存在しないアイコン ID と、`settings` のキーの打ち間違いも警告します。警告で終了コードは変わりません（[#83](https://github.com/Takazudo/zudo-website-planner/issues/83)、[検証ルール](../reference/validation.mdx#cli-だけが行うチェック-警告)）。
+- エラーから次に何をすればよいかわかるようになりました。ビルドは使えないプロジェクトファイルの名前をすべて示し、イニシャライザーは書き込めない理由を説明し、読めない `planner.config.json` は 1 行で報告します（[#84](https://github.com/Takazudo/zudo-website-planner/issues/84)、[プランナーでの検証](../reference/validation.mdx#プランナーでの検証)）。
+
+### バグ修正
+
+- 開いているノートの上でコマンドパレットなどのダイアログを閉じた直後に入力した文字が、失われなくなりました（[#78](https://github.com/Takazudo/zudo-website-planner/issues/78)）。
+- 支援技術への対応を改善しました。「ページ詳細」の大きさを変えるつまみが現在の値を伝え、見出しが順番どおりになり、ノートのチェックリストの項目に名前が付きます。ライトテーマのグレーの文字は、背景との差がはっきりしました（[#85](https://github.com/Takazudo/zudo-website-planner/issues/85)）。
+
+### その他の変更
+
+- プランナー、デモ、イニシャライザー、このドキュメントサイトが ZFB 10.2.0 を使います。ランタイムパッケージのピア依存関係は `@takazudo/zfb` 10.2.0 ちょうどです。既存のプロジェクトでは、プランナーと一緒に `@takazudo/zfb` と `@takazudo/zfb-runtime` を 10.2.0 に更新してください。`sitemap.json` は v0.2.1 とこのバージョンのどちらでもそのまま使えます（[#95](https://github.com/Takazudo/zudo-website-planner/pull/95)、[ランタイムのエクスポート](../reference/runtime-exports.mdx)）。
+- プランナーは `@takazudo/zudo-icons` 0.2.0 を使います。アイコンの ID とファミリーは変わりません（[#95](https://github.com/Takazudo/zudo-website-planner/pull/95)、[アイコン](../reference/icons.mdx)）。
+- `@takazudo/zudo-website-planner` の npm のページに、できることと始め方をまとめた README を加えました（[#86](https://github.com/Takazudo/zudo-website-planner/issues/86)）。
+- 依存パッケージを更新しました。ノートのエディターは `@codemirror/view` 6.44.5、このドキュメントサイトは zudo-doc 19.3.0 を使います（[#81](https://github.com/Takazudo/zudo-website-planner/issues/81)、[#95](https://github.com/Takazudo/zudo-website-planner/pull/95)）。
+- コントリビューター向け: Markdown の整形は `@takazudo/mdx-formatter` 2.0.0、CSS トークンの lint は `@takazudo/zudo-design-token-lint` 3.0.0 を使います（[#95](https://github.com/Takazudo/zudo-website-planner/pull/95)）。
+- コントリビューター向け: エンドツーエンドテストが再試行でだけ通った場合、CI が失敗するようになりました（[#81](https://github.com/Takazudo/zudo-website-planner/issues/81)、[テスト](../development/testing.mdx#変更に必要なテスト)）。
+- コントリビューター向け: 「開発」のセクションから、コードの内部の説明をなくしました。[ローカル開発](../development/local-development.mdx)と[テスト](../development/testing.mdx)を短くし、報告、プルリクエスト、チェックの案内は [CONTRIBUTING.md](https://github.com/Takazudo/zudo-website-planner/blob/main/CONTRIBUTING.md) にまとめました。以前の URL は転送されます（[#79](https://github.com/Takazudo/zudo-website-planner/issues/79)）。

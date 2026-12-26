@@ -6,6 +6,25 @@ All notable changes to `@takazudo/zudo-website-planner` are documented in this f
 
 No unreleased changes yet.
 
+## [0.2.2] - 2026-12-26
+
+### Features
+
+- `zudo-website-planner validate` reports every problem in one run, each with its location, instead of stopping at the first one. It also warns about icon IDs that do not exist and mistyped keys in `settings`, without changing the exit code ([#83](https://github.com/Takazudo/zudo-website-planner/issues/83), [Validation rules](https://zudo-website-planner.zudolab.dev/docs/reference/validation/#checks-only-the-cli-makes-warnings)).
+- Errors say what to do next. A build names every project file it cannot use, and an unreadable `planner.config.json` is reported in one line ([#84](https://github.com/Takazudo/zudo-website-planner/issues/84), [Validation in the planner](https://zudo-website-planner.zudolab.dev/docs/reference/validation/#validation-in-the-planner)).
+
+### Bug Fixes
+
+- Text typed right after closing the command palette or another dialog over an open note is no longer lost ([#78](https://github.com/Takazudo/zudo-website-planner/issues/78)).
+- Better support for assistive technology: the page details handle reports its size, headings follow in order, checklist items in notes have names, and gray text has more contrast in the light theme ([#85](https://github.com/Takazudo/zudo-website-planner/issues/85)).
+
+### Other Changes
+
+- The planner now uses ZFB 10.2.0, and the peer dependency is exactly `@takazudo/zfb` 10.2.0. Update `@takazudo/zfb` and `@takazudo/zfb-runtime` to 10.2.0 together with this package. `sitemap.json` files work in both directions between v0.2.1 and this version ([#95](https://github.com/Takazudo/zudo-website-planner/pull/95), [Runtime exports](https://zudo-website-planner.zudolab.dev/docs/reference/runtime-exports/)).
+- The planner uses `@takazudo/zudo-icons` 0.2.0. Icon IDs and families are unchanged ([#95](https://github.com/Takazudo/zudo-website-planner/pull/95), [Icons](https://zudo-website-planner.zudolab.dev/docs/reference/icons/)).
+- The npm page of this package has a README that says what the package does and how to start ([#86](https://github.com/Takazudo/zudo-website-planner/issues/86)).
+- The note editor uses `@codemirror/view` 6.44.5 ([#81](https://github.com/Takazudo/zudo-website-planner/issues/81)).
+
 ## [0.2.1] - 2026-12-23
 
 ### Other Changes
@@ -80,6 +99,7 @@ No unreleased changes yet.
 - Branches in the sidebar tree can be expanded, collapsed and focused ([#13](https://github.com/Takazudo/zudo-website-planner/pull/13)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.2.2]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0
 [0.1.6]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.1.6
