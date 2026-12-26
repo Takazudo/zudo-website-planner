@@ -16,11 +16,11 @@
     "check": "zfb check"
   },
   "dependencies": {
-    "@takazudo/zfb": "10.1.0",
-    "@takazudo/zfb-md-wasm": "10.1.0",
-    "@takazudo/zfb-runtime": "10.1.0",
-    "@takazudo/zudo-doc": "19.2.0",
-    "@takazudo/zudo-doc-history-server": "19.2.0",
+    "@takazudo/zfb": "10.2.0",
+    "@takazudo/zfb-md-wasm": "10.2.0",
+    "@takazudo/zfb-runtime": "10.2.0",
+    "@takazudo/zudo-doc": "19.3.0",
+    "@takazudo/zudo-doc-history-server": "19.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -6,6 +6,10 @@ sidebar_position: 1
 
 Changes since [v0.2.1](./v0.2.1.mdx):
 
+- The planner, demo, initializer and this documentation site use ZFB 10.2.0. The runtime package's peer dependency is exactly `@takazudo/zfb` 10.2.0. In an existing project, update `@takazudo/zfb` and `@takazudo/zfb-runtime` to 10.2.0 together with the planner ([Runtime exports](../reference/runtime-exports.mdx)).
+- The planner uses `@takazudo/zudo-icons` 0.2.0. Icon IDs and families are unchanged ([Icons](../reference/icons.mdx)).
+- This documentation site uses zudo-doc 19.3.0.
+- For contributors: Markdown formatting uses `@takazudo/mdx-formatter` 2.0.0, and CSS token lint uses `@takazudo/zudo-design-token-lint` 3.0.0.
 - Text typed right after closing the command palette or another dialog over an open note is no longer lost ([#78](https://github.com/Takazudo/zudo-website-planner/issues/78)).
 - The npm page of `@takazudo/zudo-website-planner` has a README that says what the package does and how to start ([#86](https://github.com/Takazudo/zudo-website-planner/issues/86)).
 - Better support for assistive technology: the page details handle reports its size, headings follow in order, checklist items in notes have names, and gray text has more contrast in the light theme ([#85](https://github.com/Takazudo/zudo-website-planner/issues/85)).

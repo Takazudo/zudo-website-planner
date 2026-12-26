@@ -40,10 +40,10 @@
     "CHANGELOG.md"
   ],
   "peerDependencies": {
-    "@takazudo/zfb": "10.1.0"
+    "@takazudo/zfb": "10.2.0"
   },
   "devDependencies": {
-    "@takazudo/zfb": "10.1.0",
+    "@takazudo/zfb": "10.2.0",
     "@types/node": "26.6.12",
     "ajv": "8.20.0",
     "typescript": "7.1.2",
@@ -58,7 +58,7 @@
     "@codemirror/view": "6.44.5",
     "@replit/codemirror-vim": "6.4.0",
     "@takazudo/zudo-editor": "0.1.5",
-    "@takazudo/zudo-icons": "0.1.1",
+    "@takazudo/zudo-icons": "0.2.0",
     "marked": "18.4.4"
   },
   "description": "AI-assisted website sitemap planner on ZFB: data model, validator, planner UI and ZFB integration.",
