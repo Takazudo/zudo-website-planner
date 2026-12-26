@@ -1,0 +1,27 @@
+---
+title: v0.2.2
+description: ZFB 10.2.0, validation that reports every problem at once, clearer errors, and better support for assistive technology.
+sidebar_position: 2
+---
+
+Released: 2026-12-26 ([GitHub release](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.2), [`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.2.2), [`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.2.2))
+
+### Features
+
+- `zudo-website-planner validate` reports every problem in one run, each with its location, instead of stopping at the first one. It also warns about icon IDs that do not exist and mistyped keys in `settings`, without changing the exit code ([#83](https://github.com/Takazudo/zudo-website-planner/issues/83), [Validation rules](../reference/validation.mdx#checks-only-the-cli-makes-warnings)).
+- Errors say what to do next. A build names every project file it cannot use, the initializer explains why it cannot write, and an unreadable `planner.config.json` is reported in one line ([#84](https://github.com/Takazudo/zudo-website-planner/issues/84), [Validation in the planner](../reference/validation.mdx#validation-in-the-planner)).
+
+### Bug Fixes
+
+- Text typed right after closing the command palette or another dialog over an open note is no longer lost ([#78](https://github.com/Takazudo/zudo-website-planner/issues/78)).
+- Better support for assistive technology: the page details handle reports its size, headings follow in order, checklist items in notes have names, and gray text has more contrast in the light theme ([#85](https://github.com/Takazudo/zudo-website-planner/issues/85)).
+
+### Other Changes
+
+- The planner, demo, initializer and this documentation site use ZFB 10.2.0. The runtime package's peer dependency is exactly `@takazudo/zfb` 10.2.0. In an existing project, update `@takazudo/zfb` and `@takazudo/zfb-runtime` to 10.2.0 together with the planner. `sitemap.json` files work in both directions between v0.2.1 and this version ([#95](https://github.com/Takazudo/zudo-website-planner/pull/95), [Runtime exports](../reference/runtime-exports.mdx)).
+- The planner uses `@takazudo/zudo-icons` 0.2.0. Icon IDs and families are unchanged ([#95](https://github.com/Takazudo/zudo-website-planner/pull/95), [Icons](../reference/icons.mdx)).
+- The npm page of `@takazudo/zudo-website-planner` has a README that says what the package does and how to start ([#86](https://github.com/Takazudo/zudo-website-planner/issues/86)).
+- Dependencies are up to date: the note editor uses `@codemirror/view` 6.44.5, and this documentation site uses zudo-doc 19.3.0 ([#81](https://github.com/Takazudo/zudo-website-planner/issues/81), [#95](https://github.com/Takazudo/zudo-website-planner/pull/95)).
+- For contributors: Markdown formatting uses `@takazudo/mdx-formatter` 2.0.0, and CSS token lint uses `@takazudo/zudo-design-token-lint` 3.0.0 ([#95](https://github.com/Takazudo/zudo-website-planner/pull/95)).
+- For contributors: CI now fails when an end-to-end test passes only on a retry ([#81](https://github.com/Takazudo/zudo-website-planner/issues/81), [Testing](../development/testing.mdx#which-test-a-change-needs)).
+- For contributors: the Development section no longer describes the internals of the code. [Local development](../development/local-development.mdx) and [Testing](../development/testing.mdx) are shorter, and [CONTRIBUTING.md](https://github.com/Takazudo/zudo-website-planner/blob/main/CONTRIBUTING.md) is the one guide for reports, pull requests and checks. Old addresses redirect ([#79](https://github.com/Takazudo/zudo-website-planner/issues/79)).
