@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Both packages always share one version. npm publication happens only in `.github/workflows/release.yml` through OIDC: never run `npm login`, `npm publish` or `npm dist-tag`, and never push a tag yourself. `docs/release.md` holds the background and the one-time npm setup.
 
-Only an explicit maintainer release invocation (including l-make-release) authorizes the full named round. A request for preparation or a version bump alone stops before merge and dispatch. Preserve --confirm and ask once immediately before dispatch with version and English notes. Use gh api with REPO=Takazudo/zudo-website-planner.
+Only an explicit maintainer release invocation (including l-make-release) authorizes the full named round. A request for preparation or a version bump alone stops before merge and dispatch. Only when --confirm was supplied, ask once immediately before dispatch with version and English notes. Otherwise proceed under the explicit authorization without another prompt. Use gh api with REPO=Takazudo/zudo-website-planner.
 
 ## 1. Freeze one round
 

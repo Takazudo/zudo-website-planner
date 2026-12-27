@@ -200,9 +200,11 @@ export async function plan({ dir = ".", filters = [], composite = false, dry = f
   for (const peer of review.filter((r) => r.section === "peerDependencies")) {
     for (const row of rows.filter((r) => r.name === peer.name)) {
       const proposed = (row.next ?? row.spec).replace(/^[~^]/, "");
-      peer.compatible = semver.satisfies(proposed, peer.spec);
-      if (!peer.compatible && row.next) {
-        row.reason += " (peer review required)";
+      const compatible = semver.satisfies(proposed, peer.spec);
+      (peer.candidates ??= []).push({ file: row.file, proposed, compatible });
+      if (!compatible && row.next) {
+        row.blocked = true;
+        row.reason += " (blocked by peer in " + peer.file + ")";
       }
     }
   }
@@ -212,6 +214,7 @@ export async function plan({ dir = ".", filters = [], composite = false, dry = f
     .digest("hex");
   if (apply && !dry) {
     assert.equal(apply, id, "review the current plan first");
+    assert(!rows.some((row) => row.blocked), "resolve peer conflicts with the owner and review a fresh plan");
     for (const { file, raw } of files) assert.equal(read(file), raw);
     for (const { file, data, raw } of changed)
       fs.writeFileSync(file, JSON.stringify(data, null, raw.match(/\n([ \t]+)"/)?.[1] ?? 2) + "\n");

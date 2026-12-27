@@ -1,7 +1,8 @@
-// Pure decision checks. Supply fresh remote evidence, never PR labels or body markers.
+// Supply fresh remote evidence, never PR labels or body markers.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { names, verifyProvenance } from "./registry.mjs";
 export const required = ["Verify planner and demo", "Verify documentation"];
 export const targets = ["runtime", "create", "github", "demo", "docs"];
 export function authorize(round, facts) {
@@ -23,14 +24,17 @@ export function authorize(round, facts) {
   assert.equal(facts.pushCI, facts.accepted);
   return true;
 }
-export function pending(ledger, sha, version) {
+export async function pending(ledger, sha, version, authenticate = verifyProvenance) {
   const todo = [];
   for (const name of targets) {
     const item = ledger[name];
     assert.equal(item.sha, sha);
     if (["runtime", "create", "github"].includes(name)) assert.equal(item.version, version);
     if (item.state === "verified") {
-      if (["runtime", "create"].includes(name)) assert(item.provenance === sha && item.tag === "latest");
+      if (["runtime", "create"].includes(name)) {
+        assert(item.provenance === sha && item.tag === "latest");
+        assert.equal(await authenticate(item.attestations, names[targets.indexOf(name)], version, item.integrity, sha), true);
+      }
       continue;
     }
     assert(item.state === "absent" && item.submitted === false, "unknown or possibly submitted " + name);

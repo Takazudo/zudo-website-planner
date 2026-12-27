@@ -115,6 +115,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      actions: read
     steps:
       # Trusted publishing needs npm >= 11.5.1; Node 26 from mise.toml bundles a newer npm.
       - uses: actions/checkout@v7
@@ -129,25 +130,15 @@ jobs:
       - name: Publish the runtime first, then the initializer
         env:
           VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          ACCEPTED: ${{ inputs.accepted }}
           REMAINING: ${{ inputs.remaining }}
         run: node scripts/agent-workflows/registry.mjs
-      # The registry can take minutes to list a new version after publish succeeds (0.1.5 took more than three).
-      - name: Confirm both versions on the registry
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          for name in @takazudo/zudo-website-planner @takazudo/create-zudo-website-planner; do
-            for i in $(seq 60); do
-              got="$(npm view "$name@$VERSION" version 2>/dev/null || true)"
-              [ "$got" = "$VERSION" ] && { echo "$name@$VERSION OK"; continue 2; }
-              sleep 10
-            done
-            echo "$name@$VERSION not visible on npm"; exit 1
-          done
-
       - name: Check both latest tags, provenance records and artifact integrities
         env:
           VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          ACCEPTED: ${{ inputs.accepted }}
           REMAINING: metadata
         run: node scripts/agent-workflows/registry.mjs
 

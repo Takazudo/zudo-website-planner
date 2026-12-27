@@ -8,7 +8,7 @@ import { load } from "js-yaml";
 import { check, names } from "./check.mjs";
 import { candidate, plan, auditReport } from "./resolve-bumps.mjs";
 import { required, targets, reserve, pending, authorize, verifyNotes } from "./release.mjs";
-import { status, expected, verifyProvenance } from "./registry.mjs";
+import { status, expected, verifyProvenance, deliver, npmVerifier } from "./registry.mjs";
 const read = (p) => fs.readFileSync(p, "utf8");
 function temp(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "planner-"));
@@ -83,6 +83,27 @@ test("offline registration, physical scopes, compatibility and regeneration", (t
     fs.unlinkSync(file);
     fs.renameSync(file + ".bak", file);
   }
+  const nested = root + "/packages/zudo-website-planner/.agents/skills/hidden";
+  const unrelated = "---\nname: l-unrelated\ndescription: Local helper\n---\n";
+  for (const dir of [
+    nested,
+    root + "/packages/create-zudo-website-planner/template/.agents/skills/sample",
+    root + "/tests/fixtures/.claude/skills/copied",
+  ]) {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(dir + "/SKILL.md", "---\nname: l-release\n---\n");
+  }
+  assert.throws(() => run());
+  for (const key of ['"name": l-release', "name: l-other\nname: l-release", "name: >-\n  l-release", "<<: {name: l-release}"]) {
+    fs.writeFileSync(nested + "/SKILL.md", "---\n" + key + "\n---\n");
+    assert.throws(() => run());
+  }
+  fs.writeFileSync(nested + "/SKILL.md", unrelated);
+  run("--write");
+  assert.equal(read(nested + "/SKILL.md"), unrelated);
+  fs.symlinkSync(nested, root + "/tests/.agents");
+  assert.throws(() => run());
+  fs.unlinkSync(root + "/tests/.agents");
   fs.mkdirSync(root + "/.codex/skills/other");
   fs.writeFileSync(root + "/.codex/skills/other/SKILL.md", "---\n'name': l-release\n---\n");
   assert.throws(() => run());
@@ -209,7 +230,15 @@ test("composite one inventory and one lookup per name, no dry-run writes or part
   await assert.rejects(plan({ ...opts, apply: result.id, fetchPackage: (n) => (n === "lib" ? null : meta) }));
   await assert.rejects(plan({ ...opts, apply: "wrong" }));
   assert.deepEqual(snapshot(), before);
-  await plan({ ...opts, apply: result.id });
+  assert(result.rows.find((row) => row.name === "lib").blocked);
+  await assert.rejects(plan({ ...opts, apply: result.id }), /resolve peer conflicts/);
+  assert.deepEqual(snapshot(), before);
+  const manifest = JSON.parse(read(dir + "/package.json"));
+  manifest.peerDependencies.lib = "^1.0.0";
+  write("package.json", manifest);
+  await assert.rejects(plan({ ...opts, apply: result.id }), /review the current plan/);
+  const revised = await plan(opts);
+  await plan({ ...opts, apply: revised.id });
   assert.equal(JSON.parse(read(dir + "/package.json")).dependencies.lib, "~1.2.0");
   const after = await plan({ ...opts, report: () => auditReport(report()) });
   assert.deepEqual(after.baseline[0].advisories, {});
@@ -231,7 +260,7 @@ test("npm-only repository has no pnpm policy. Reference 24h scope for pnpm roots
   assert(eligible("lib", 25));
 });
 const sha = (n) => String(n).repeat(40);
-test("create-only claim, frozen approval, bot revisions, separate partial recovery", () => {
+test("create-only claim, frozen approval, bot revisions, separate partial recovery", async () => {
   const refs = new Map();
   const claim = () =>
     reserve(
@@ -280,15 +309,16 @@ test("create-only claim, frozen approval, bot revisions, separate partial recove
   assert.deepEqual(writes, [sha(3)]);
   const done = { state: "verified", sha: facts.main, version: round.version, provenance: facts.main, tag: "latest" };
   const ledger = Object.fromEntries(targets.map((n) => [n, { ...done }]));
-  const todo = () => pending(ledger, facts.main, round.version);
+  await assert.rejects(pending(ledger, facts.main, round.version));
+  const todo = () => pending(ledger, facts.main, round.version, async () => true);
   ledger.github = { ...done, state: "absent", submitted: false };
-  assert.deepEqual(todo(), ["github"]);
+  assert.deepEqual(await todo(), ["github"]);
   ledger.create = { ...done, state: "absent" };
-  assert.throws(todo);
+  await assert.rejects(todo);
   ledger.create.submitted = false;
-  assert.deepEqual(todo(), ["create", "github"]);
+  assert.deepEqual(await todo(), ["create", "github"]);
   ledger.create.state = "unknown";
-  assert.throws(todo);
+  await assert.rejects(todo);
 });
 test("registry uncertainty and conflicting completed versions block submission", () => {
   const name = "pkg",
@@ -307,7 +337,8 @@ test("registry uncertainty and conflicting completed versions block submission",
   assert.deepEqual(expected("create"), ["present", "absent"]);
   assert.deepEqual(expected("metadata"), ["present", "present"]);
 });
-test("recovery compares attested artifact and accepted commit", () => {
+test("plausible payload with empty signature cannot prove provenance", async () => {
+  assert.equal(typeof npmVerifier().verify, "function");
   const repository = "https://github.com/Takazudo/zudo-website-planner";
   const predicateType = "https://slsa.dev/provenance/v1";
   const payload = Buffer.from(
@@ -322,8 +353,81 @@ test("recovery compares attested artifact and accepted commit", () => {
       },
     }),
   ).toString("base64");
-  const document = { attestations: [{ predicateType, bundle: { dsseEnvelope: { payload, signatures: [{}] } } }] };
+  const document = {
+    attestations: [{ predicateType, bundle: { dsseEnvelope: { payload, payloadType: "application/vnd.in-toto+json", signatures: [{}] } } }],
+  };
   const verify = (commit) => verifyProvenance(document, "@takazudo/example", "1.0.0", "sha512-AA==", commit);
-  verify(sha(1));
-  assert.throws(() => verify(sha(2)));
+  await assert.rejects(verify(sha(1)));
+  document.attestations[0].bundle.dsseEnvelope.signatures = [{ sig: "ZmFrZQ==" }];
+  await assert.rejects(verify(sha(1)));
+});
+test("actual delivery gates bind push jobs and both site steps before any submission", async () => {
+  const accepted = sha(6);
+  const run = {
+    id: 1,
+    run_attempt: 1,
+    head_sha: accepted,
+    event: "push",
+    head_branch: "main",
+    path: ".github/workflows/ci.yml",
+    conclusion: "success",
+  };
+  const jobs = [...required, "Deploy demo to Cloudflare", "Deploy documentation to Cloudflare"].map((name) => {
+    const site = name.split(" ")[1];
+    return {
+      name,
+      run_id: 1,
+      run_attempt: 1,
+      head_sha: accepted,
+      conclusion: "success",
+      steps: ["Deploy verified " + site + " output", "Smoke test " + site].map((name) => ({ name, conclusion: "success" })),
+    };
+  });
+  const facts = { run, jobs, main: accepted };
+  const inputs = { version: "1.0.0", remaining: "both", sha: accepted, accepted, attempt: "1" };
+  const writes = [],
+    registry = new Set();
+  const io = {
+    evidence: () => facts,
+    inspect: async (name) => ({ file: name, state: registry.has(name) ? "present" : "absent" }),
+    publish: async (name) => {
+      writes.push(name);
+      registry.add(name);
+    },
+  };
+  for (const mutate of [
+    (f) => (f.main = sha(7)),
+    (f) => (f.run.head_sha = sha(7)),
+    (f) => (f.run.event = "pull_request"),
+    (f) => f.jobs[1].run_attempt++,
+    (f) => (f.jobs[0].head_sha = sha(7)),
+    (f) => (f.jobs[1].conclusion = "skipped"),
+    (f) => (f.jobs[2].steps[0].conclusion = "skipped"),
+    (f) => (f.jobs[3].steps[1].conclusion = "skipped"),
+    (f) => (f.jobs[2].steps = []),
+  ]) {
+    const bad = structuredClone(facts);
+    mutate(bad);
+    await assert.rejects(deliver(inputs, { ...io, evidence: () => bad }));
+  }
+  await assert.rejects(deliver({ ...inputs, accepted: sha(7) }, io));
+  assert.deepEqual(writes, []);
+  const runtime = "@takazudo/zudo-website-planner",
+    create = "@takazudo/create-zudo-website-planner";
+  const unauthenticated = {
+    ...io,
+    inspect: async (name) => {
+      if (registry.has(name)) throw Error("unverified runtime signature");
+      return io.inspect(name);
+    },
+  };
+  await assert.rejects(deliver(inputs, unauthenticated), /unverified/);
+  assert.deepEqual(writes, [runtime]);
+  await assert.rejects(deliver({ ...inputs, remaining: "create" }, unauthenticated), /unverified/);
+  await assert.rejects(deliver(inputs, io));
+  assert.deepEqual(writes, [runtime]);
+  await deliver({ ...inputs, remaining: "create" }, io);
+  assert.deepEqual(writes, [runtime, create]);
+  await deliver({ ...inputs, remaining: "metadata" }, io);
+  assert.deepEqual(writes, [runtime, create]);
 });

@@ -49,27 +49,62 @@ export function check(write = false) {
     if (write && (!fs.existsSync(file) || read(file) !== body)) fs.writeFileSync(file, body);
     assert.equal(read(file), body, file);
   }
-  for (const client of clients) {
-    const root = client + "/skills";
-    assert(fs.lstatSync(client).isDirectory() && fs.lstatSync(root).isDirectory());
-    function visit(dir) {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const p = dir + "/" + entry.name;
-        if (p === ".codex/skills/l-design-system") {
-          const link = "../../.claude/skills/l-design-system";
-          assert.equal(entry.isSymbolicLink() ? fs.readlinkSync(p) : read(p), link);
-          continue;
-        }
-        assert(!entry.isSymbolicLink(), p);
-        if (entry.isDirectory()) visit(p);
-        else if (entry.name.toLowerCase() === "skill.md" && !expected.has(p)) {
-          assert.equal(p, ".claude/skills/l-design-system/SKILL.md", "unexpected registration " + p);
-          assert.match(read(p), /^---\nname: l-design-system\ndescription: >-\n(?:  [^\n]+\n)+---\n/);
-        }
-      }
+  // Inspect discovery roots even when the skill directory differs from its declared name.
+  const reserved = new Set([...names, legacy]);
+  function registration(p) {
+    physical(p);
+    const header = read(p)
+      .replaceAll("\r\n", "\n")
+      .match(/^---\n([\s\S]+?)\n---(?:\n|$)/);
+    assert(header, p);
+    let name;
+    let block = false;
+    for (const line of header[1].split("\n")) {
+      if (!line.trim() || line.trimStart().startsWith("#")) continue;
+      if (block && line.startsWith("  ")) continue;
+      // Accept a small unambiguous front matter subset. Reject quoted keys,
+      // merges, aliases, multiline names and duplicate declarations.
+      const field = line.match(/^([a-z][a-z0-9-]*): +(.+)$/);
+      assert(field, p);
+      block = /^[>|][-+]?$/.test(field[2]);
+      if (field[1] === "name") {
+        assert.equal(name, undefined, p);
+        assert.match(field[2], /^[a-z0-9][a-z0-9-]*$/, p);
+        name = field[2];
+      } else assert(block || /^[a-zA-Z0-9][^\n]*$/.test(field[2]), p);
     }
-    visit(root);
+    assert(name && !reserved.has(name) && !reserved.has(path.basename(path.dirname(p))), p);
+    if (p === ".claude/skills/l-design-system/SKILL.md") assert.equal(name, "l-design-system");
   }
+  function visit(dir, discovery = false) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name);
+      if (p === ".codex/skills/l-design-system") {
+        const link = "../../.claude/skills/l-design-system";
+        assert.equal(entry.isSymbolicLink() ? fs.readlinkSync(p) : read(p), link);
+        continue;
+      }
+      if (
+        !discovery &&
+        (/^(?:\.git|node_modules|dist|build|out|coverage|public-dist|\.cache|\.wrangler|\.zfb.*|test-results|playwright-report|fixtures?|fixture-site)$/.test(
+          entry.name,
+        ) ||
+          p === "packages/create-zudo-website-planner/template")
+      )
+        continue;
+      const client = clients.includes(entry.name);
+      if (entry.isSymbolicLink()) {
+        assert(!discovery && !client && entry.name !== "skills", p);
+        continue;
+      }
+      if (entry.isDirectory()) {
+        if (!discovery && fs.lstatSync(path.join(p, ".git"), { throwIfNoEntry: false })) continue;
+        visit(p, discovery || (clients.includes(path.basename(dir)) && entry.name === "skills"));
+      } else if (discovery && entry.name.toLowerCase() === "skill.md" && !expected.has(p)) registration(p);
+    }
+  }
+  physical(".claude/skills/l-design-system/SKILL.md");
+  visit(".");
   const scopes = [".", "packages/zudo-website-planner", "tests"];
   const bodies = new Set();
   for (const dir of scopes) {
