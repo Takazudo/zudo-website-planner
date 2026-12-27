@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  # All PR bases, including develop, release and sync PRs.
   pull_request:
   push:
     branches: [main]
@@ -27,11 +28,14 @@ jobs:
         with:
           cache: true
       - run: npm ci
+      - run: node scripts/agent-workflows/check.mjs
+      - run: node --test scripts/agent-workflows/contract.test.mjs
       - run: npm run format:check
       - run: npm run lint:css
       - run: npm run typecheck
       - run: npm test
       - run: npm run build:public
+      - run: node scripts/agent-workflows/artifacts.mjs
       - name: Check documented JSON examples against the planner
         run: npm run check:docs-examples
       - name: Check demo Worker config without credentials
@@ -82,6 +86,7 @@ jobs:
       - name: Check links, locale parity, category icons and metadata
         working-directory: apps/docs
         run: npm run check:dist
+      - run: node scripts/agent-workflows/artifacts.mjs docs
       - name: Check docs Worker config without credentials
         working-directory: apps/docs
         env:

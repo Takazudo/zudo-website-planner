@@ -15,8 +15,22 @@ Do not describe how the code works inside: it repeats the code and drifts from i
 
 # Releases
 
-Publish only with the maintainer's approval, through `/l-make-release` (`.claude/skills/l-make-release/SKILL.md`). Manifest versions and schema numbers are not releases: check both packages with `npm view` and compare the GitHub releases.
+Publish only with the maintainer's approval, through `/l-release` (`.agents/skills/l-release/SKILL.md`). Manifest versions and schema numbers are not releases: check both packages with `npm view` and compare the GitHub releases.
 
 # Checks
 
 Use the Node version from mise.toml. `CONTRIBUTING.md` lists the checks and when each is needed. After a docs change, also check both home links and locale switching in the built site.
+
+## Repository workflows
+
+Use npm with mise Node at the root and independently in apps/docs. Follow CONTRIBUTING.md, including build and docs checks. Feature, dependency and sync PRs target develop after cutover. Release PRs merge frozen develop into a branch from main and target main. Before develop exists use main. Only main pushes deploy both sites. Only the approved Release dispatch on main publishes both packages. See docs/release.md.
+
+Read the relevant repository file directly in clients without discovery. Invoke mutations explicitly. Claude and Grok wrappers forward arguments. The old l-make-release spelling aliases l-release.
+
+- `.agents/skills/l-release/SKILL.md` for reviewed delivery
+- `.agents/skills/l-release-audit/SKILL.md` for read-only review
+- `.agents/skills/l-release-recover/SKILL.md` for interrupted work
+- `.agents/skills/l-zudo-bump/SKILL.md` for first-party planning
+- `.agents/skills/l-deps-bump/SKILL.md` for combined updates
+
+Run `node scripts/agent-workflows/check.mjs` (add --write to regenerate wrappers) and `node --test scripts/agent-workflows/contract.test.mjs` after npm ci. Keep maintenance files out of the consumer template, packages and public docs.

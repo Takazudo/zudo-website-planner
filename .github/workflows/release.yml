@@ -5,6 +5,15 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
+      accepted:
+        description: Approved main merge SHA with successful push CI
+        required: true
+        type: string
+      remaining:
+        description: Confirm never submitted packages and verify provenance of completed packages
+        type: choice
+        required: true
+        options: [both, create, metadata]
       version:
         description: Version to publish. Must equal both package.json versions and RUNTIME_VERSION.
         required: true
@@ -12,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: npm-release
@@ -30,6 +40,13 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           cache: true
+      - name: Bind dispatch to the accepted commit
+        env:
+          ACCEPTED: ${{ inputs.accepted }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$ACCEPTED" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA" --jq '.workflow_runs[0].conclusion' | grep -Fx success
       - name: Check the requested version against the manifests
         env:
           VERSION: ${{ inputs.version }}
@@ -58,6 +75,8 @@ jobs:
           latest="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | cut -f1)"
           [ "$latest" = "$GITHUB_SHA" ] || { echo "main is at $latest, this run is $GITHUB_SHA"; exit 1; }
       - run: npm ci
+      - run: node scripts/agent-workflows/check.mjs
+      - run: node --test scripts/agent-workflows/contract.test.mjs
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
@@ -110,21 +129,8 @@ jobs:
       - name: Publish the runtime first, then the initializer
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          npm --version
-          publish() {
-            name="$1"; file="$2"
-            # npm 11 treats a bare "dir/file.tgz" as the GitHub shorthand owner/repo.
-            tarball="./release-pack/$file"
-            [ -f "$tarball" ] || { echo "missing $tarball"; ls -l release-pack; exit 1; }
-            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
-              echo "$name@$VERSION is already on npm, skipping"
-              return 0
-            fi
-            npm publish "$tarball" --access public
-          }
-          publish @takazudo/zudo-website-planner "takazudo-zudo-website-planner-$VERSION.tgz"
-          publish @takazudo/create-zudo-website-planner "takazudo-create-zudo-website-planner-$VERSION.tgz"
+          REMAINING: ${{ inputs.remaining }}
+        run: node scripts/agent-workflows/registry.mjs
       # The registry can take minutes to list a new version after publish succeeds (0.1.5 took more than three).
       - name: Confirm both versions on the registry
         env:
@@ -138,6 +144,12 @@ jobs:
             done
             echo "$name@$VERSION not visible on npm"; exit 1
           done
+
+      - name: Check both latest tags, provenance records and artifact integrities
+        env:
+          VERSION: ${{ inputs.version }}
+          REMAINING: metadata
+        run: node scripts/agent-workflows/registry.mjs
 
   github-release:
     name: Tag and GitHub release
@@ -156,6 +168,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: |
+          tag_sha="$(git ls-remote origin "refs/tags/v$VERSION")"
+          if [ -n "$tag_sha" ]; then
+            test "$(echo "$tag_sha" | cut -f1)" = "$GITHUB_SHA" || exit 1
+          fi
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release v$VERSION already exists"; exit 0
           fi

@@ -50,7 +50,7 @@ English pages are in `src/content/docs/`, Japanese pages in `src/content/docs-ja
 ## Commits and pull requests
 
 - For anything larger than a small fix, open an issue first so the approach can be agreed before you write code.
-- Branch from `main`, one topic per pull request, and a new branch name for each.
+- Branch from and target `develop` (use `main` until develop exists). Reserve `main` for release PRs after cutover. Use one topic per pull request, and a new branch name for each.
 - Write commit messages in Conventional Commits style with an optional scope, for example `feat(tree): ...`, `fix(map): ...`, `test(e2e): ...`, `docs: ...`.
 - Add or update tests with behavior changes. Update the template docs in `packages/create-zudo-website-planner/template/` when the data format or the agent workflow changes.
 - Describe what changed and how you verified it. Add screenshots for visible UI changes.
