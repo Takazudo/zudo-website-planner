@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { realpathSync, readFileSync } from "node:fs";
+import { existsSync, realpathSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 export const names = ["@takazudo/zudo-website-planner", "@takazudo/create-zudo-website-planner"];
 export function status(packument, name, version, integrity) {
@@ -31,7 +31,9 @@ export function status(packument, name, version, integrity) {
 }
 export function npmVerifier() {
   // Use the pinned Node distribution's npm verifier, never workspace packages in the OIDC job.
-  const cli = realpathSync(execFileSync("which", ["npm"], { encoding: "utf8" }).trim());
+  // mise can put an executable wrapper in bin/npm instead of the npm-cli.js symlink.
+  const bundled = path.resolve(path.dirname(process.execPath), "../lib/node_modules/npm/bin/npm-cli.js");
+  const cli = existsSync(bundled) ? bundled : realpathSync(execFileSync("which", ["npm"], { encoding: "utf8" }).trim());
   const sigstore = createRequire(import.meta.url)(path.resolve(path.dirname(cli), "../node_modules/sigstore"));
   assert.equal(typeof sigstore.verify, "function");
   return sigstore;
