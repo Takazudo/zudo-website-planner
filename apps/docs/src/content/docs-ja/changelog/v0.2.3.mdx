@@ -1,0 +1,17 @@
+---
+title: v0.2.3
+description: ZFB 10.2.1 に更新し、ページに使えるアイコンが 640 件に増えました。
+sidebar_position: 2
+---
+
+リリース日: 2026-12-29（[GitHub リリース](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.3)、[`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.2.3)、[`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.2.3)）
+
+### 機能
+
+- ページに使える[アイコン](../reference/icons.mdx)が 240 件から 640 件に増えました。新規プロジェクトの `docs/icon-ids.json` にも全件を収録しています。既存の ID はそのまま使え、サイトマップの変換は不要です（[#102](https://github.com/Takazudo/zudo-website-planner/pull/102)）。
+
+### その他の変更
+
+- プランナーの更新時は `@takazudo/zfb` と `@takazudo/zfb-runtime` をともに `10.2.1` に揃えてください。[初期化ツール](../reference/initializer.mdx)はこの組み合わせを指定します。検証とビルド時のアイコンの読み込みも速くなりました（[#102](https://github.com/Takazudo/zudo-website-planner/pull/102)）。
+- ドキュメントのサイドバーは現在のセクション内だけを表示します。別のセクションへはヘッダーから移動できます（[#102](https://github.com/Takazudo/zudo-website-planner/pull/102)）。
+- 通常のプルリクエストは `develop` に送ってください（[#98](https://github.com/Takazudo/zudo-website-planner/issues/98)）。

@@ -6,6 +6,16 @@ All notable changes to `@takazudo/zudo-website-planner` are documented in this f
 
 No unreleased changes yet.
 
+## [0.2.3] - 2026-12-29
+
+### Features
+
+- Choose from 640 [page icons](https://zudo-website-planner.zudolab.dev/docs/reference/icons/), up from 240. Existing IDs still work and sitemap files need no migration ([#102](https://github.com/Takazudo/zudo-website-planner/pull/102)).
+
+### Other Changes
+
+- The exact `@takazudo/zfb` peer is now `10.2.1`. Upgrade `@takazudo/zfb-runtime` to the same version. Validation and builds load icons faster ([#102](https://github.com/Takazudo/zudo-website-planner/pull/102)).
+
 ## [0.2.2] - 2026-12-26
 
 ### Features
@@ -99,6 +109,7 @@ No unreleased changes yet.
 - Branches in the sidebar tree can be expanded, collapsed and focused ([#13](https://github.com/Takazudo/zudo-website-planner/pull/13)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.2.3]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.3
 [0.2.2]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0
