@@ -8,7 +8,7 @@ sidebar_position: 7
 
 ## アイコンの出どころ
 
-アイコンはプランナーに同梱されている zudo-icons パッケージのものです。使える ID はこのパッケージのものだけで、独自の画像を追加する方法はありません。アイコンの題材は 240 種類あり、それぞれ日本語名と英語名を持っています。
+アイコンはプランナーに同梱されている zudo-icons パッケージのものです。使える ID はこのパッケージのものだけで、独自の画像を追加する方法はありません。アイコンの題材は 640 種類あり、それぞれ日本語名と英語名を持っています。
 
 プロジェクトから一覧を表示できます。
 
@@ -19,9 +19,9 @@ npm run icons
 ```text title="Output (excerpt)"
 accessibility     アクセシビリティ / Accessibility
 activity          監視 / Monitoring
-alert             注意事項 / Warnings
+airplane          飛行機 / Passenger airplane
 ...
-240件（rounded）。icon には左端の ID を指定します。
+640件（rounded）。icon には左端の ID を指定します。
 ```
 
 `npm run icons -- --json` で同じ一覧を JSON で出力します。新しいプロジェクトには `docs/icon-ids.json` にも一覧があり、AI エージェントにはアイコン ID の唯一の情報源としてこれを使うよう指示しています。

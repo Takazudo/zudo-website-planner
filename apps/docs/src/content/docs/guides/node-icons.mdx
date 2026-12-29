@@ -8,7 +8,7 @@ A page can have one optional icon. It appears on the map card, in the tree row a
 
 ## Where icons come from
 
-Icons come from the zudo-icons package, which the planner bundles. Only its IDs are valid; there is no way to add your own image. There are 240 icon subjects, each with a Japanese and an English name.
+Icons come from the zudo-icons package, which the planner bundles. Only its IDs are valid; there is no way to add your own image. There are 640 icon subjects, each with a Japanese and an English name.
 
 List them from a project:
 
@@ -19,12 +19,12 @@ npm run icons
 ```text title="Output (excerpt)"
 accessibility     アクセシビリティ / Accessibility
 activity          監視 / Monitoring
-alert             注意事項 / Warnings
+airplane          飛行機 / Passenger airplane
 ...
-240件（rounded）。icon には左端の ID を指定します。
+640件（rounded）。icon には左端の ID を指定します。
 ```
 
-The last line says "240 icons (rounded). Use the ID on the left for `icon`." `npm run icons -- --json` prints the same list as JSON. A new project also has the list in `docs/icon-ids.json`, which AI agents are told to use as the only source of icon IDs.
+The last line says "640 icons (rounded). Use the ID on the left for `icon`." `npm run icons -- --json` prints the same list as JSON. A new project also has the list in `docs/icon-ids.json`, which AI agents are told to use as the only source of icon IDs.
 
 ## Choosing an icon in the planner
 
