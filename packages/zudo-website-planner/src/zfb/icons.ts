@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import type { IconCatalog } from "../app/boot.js";
 
 /**
@@ -11,11 +10,12 @@ export async function buildIconCatalog(family: string): Promise<IconCatalog> {
   const { isFamily } = await import("@takazudo/zudo-icons/validate");
   if (!isFamily(family))
     throw new Error(`planner.config.json の icons.family を確認してください。zudo-icons に ${family} というファミリーはありません。`);
+  // Resolve the package export once. All drawings in a family are siblings,
+  // and resolving each ID separately repeatedly traverses the large exports map.
+  const familySvg = import.meta.resolve(`@takazudo/zudo-icons/styles/${family}/icons/home.svg`);
   const icons: IconCatalog["icons"] = {};
   for (const { id, label, aliases } of subjects) {
-    const svg = (
-      await readFile(fileURLToPath(import.meta.resolve(`@takazudo/zudo-icons/styles/${family}/icons/${id}.svg`)), "utf8")
-    ).trim();
+    const svg = (await readFile(new URL(`${id}.svg`, familySvg), "utf8")).trim();
     if (!svg.startsWith("<svg ")) throw new Error("Unexpected icon markup: " + id);
     icons[id] = {
       label: label.ja,

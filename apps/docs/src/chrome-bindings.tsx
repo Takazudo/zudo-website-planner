@@ -4,6 +4,14 @@ const DEMO_URL = "https://zudo-website-planner-demo.zudolab.dev/";
 const demoLabel = (locale: string | undefined) => (locale === "ja" ? "ライブデモ" : "Live Demo");
 
 export const chromeBindings = defineChromeBindings({
+  sidebarsConfig: {
+    "getting-started": { items: [], scopeRoot: "configured" },
+    guides: { items: [], scopeRoot: "configured" },
+    reference: { items: [], scopeRoot: "configured" },
+    recipes: { items: [], scopeRoot: "configured" },
+    development: { items: [], scopeRoot: "configured" },
+    changelog: { items: [], scopeRoot: "configured" },
+  },
   homeExtras: ({ locale }) => (
     <a href={DEMO_URL} class="text-fg underline hover:text-accent" target="_blank" rel="noopener">
       {locale === "ja" ? "ライブデモを開く" : "Open Live Demo"}
