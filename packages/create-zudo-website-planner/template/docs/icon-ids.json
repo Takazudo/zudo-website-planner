@@ -10,9 +10,29 @@
     "en": "Monitoring"
   },
   {
+    "id": "airplane",
+    "ja": "飛行機",
+    "en": "Passenger airplane"
+  },
+  {
+    "id": "alarm",
+    "ja": "アラーム",
+    "en": "Alarm clock"
+  },
+  {
     "id": "alert",
     "ja": "注意事項",
     "en": "Warnings"
+  },
+  {
+    "id": "align-baseline",
+    "ja": "ベースライン揃え",
+    "en": "Align baselines"
+  },
+  {
+    "id": "align-bottom",
+    "ja": "下揃え",
+    "en": "Align bottom"
   },
   {
     "id": "align-center",
@@ -25,9 +45,54 @@
     "en": "Align left"
   },
   {
+    "id": "align-middle",
+    "ja": "上下中央揃え",
+    "en": "Align vertically"
+  },
+  {
     "id": "align-right",
     "ja": "右揃え",
     "en": "Align right"
+  },
+  {
+    "id": "align-top",
+    "ja": "上揃え",
+    "en": "Align top"
+  },
+  {
+    "id": "alignment-guide",
+    "ja": "整列ガイド",
+    "en": "Alignment guide"
+  },
+  {
+    "id": "anchor-point",
+    "ja": "アンカーポイント",
+    "en": "Anchor point"
+  },
+  {
+    "id": "anonymous",
+    "ja": "匿名",
+    "en": "Anonymous user"
+  },
+  {
+    "id": "apartment",
+    "ja": "集合住宅",
+    "en": "Apartment building"
+  },
+  {
+    "id": "api-endpoint",
+    "ja": "接続先",
+    "en": "API endpoint"
+  },
+  {
+    "id": "apple",
+    "ja": "りんご",
+    "en": "Fresh apple"
+  },
+  {
+    "id": "arc",
+    "ja": "円弧",
+    "en": "Circular arc"
   },
   {
     "id": "archive",
@@ -55,9 +120,39 @@
     "en": "Up"
   },
   {
+    "id": "attendance",
+    "ja": "出欠確認",
+    "en": "Attendance"
+  },
+  {
+    "id": "auction",
+    "ja": "オークション",
+    "en": "Auction"
+  },
+  {
+    "id": "audience",
+    "ja": "聴衆",
+    "en": "Audience"
+  },
+  {
     "id": "audio",
     "ja": "オーディオ",
     "en": "Audio"
+  },
+  {
+    "id": "audio-balance",
+    "ja": "左右の音量バランス",
+    "en": "Stereo balance"
+  },
+  {
+    "id": "backlog",
+    "ja": "未着手一覧",
+    "en": "Task backlog"
+  },
+  {
+    "id": "backup-schedule",
+    "ja": "定期バックアップ",
+    "en": "Scheduled backup"
   },
   {
     "id": "badge",
@@ -70,6 +165,46 @@
     "en": "Restrictions"
   },
   {
+    "id": "bank",
+    "ja": "銀行",
+    "en": "Bank branch"
+  },
+  {
+    "id": "barcode",
+    "ja": "バーコード",
+    "en": "Product barcode"
+  },
+  {
+    "id": "basket",
+    "ja": "買い物かご",
+    "en": "Shopping basket"
+  },
+  {
+    "id": "battery",
+    "ja": "電池残量",
+    "en": "Battery level"
+  },
+  {
+    "id": "battery-charging",
+    "ja": "充電中",
+    "en": "Battery charging"
+  },
+  {
+    "id": "battery-low",
+    "ja": "電池切れ間近",
+    "en": "Low battery"
+  },
+  {
+    "id": "beach",
+    "ja": "海水浴場",
+    "en": "Swimming beach"
+  },
+  {
+    "id": "bed",
+    "ja": "ベッド",
+    "en": "Sleeping bed"
+  },
+  {
     "id": "bell",
     "ja": "通知",
     "en": "Notifications"
@@ -78,6 +213,31 @@
     "id": "bezier",
     "ja": "パス",
     "en": "Paths"
+  },
+  {
+    "id": "bibliography",
+    "ja": "参考文献",
+    "en": "Bibliography"
+  },
+  {
+    "id": "bicycle",
+    "ja": "自転車",
+    "en": "Bicycle"
+  },
+  {
+    "id": "binary",
+    "ja": "二進数",
+    "en": "Binary digits"
+  },
+  {
+    "id": "bluetooth",
+    "ja": "近距離無線",
+    "en": "Short-range wireless"
+  },
+  {
+    "id": "blur",
+    "ja": "ぼかし",
+    "en": "Blur"
   },
   {
     "id": "bold",
@@ -100,6 +260,21 @@
     "en": "Bookmarks"
   },
   {
+    "id": "boolean-exclude",
+    "ja": "重なり除外",
+    "en": "Exclude overlap"
+  },
+  {
+    "id": "boolean-intersect",
+    "ja": "交差部分",
+    "en": "Intersect shapes"
+  },
+  {
+    "id": "boolean-subtract",
+    "ja": "型抜き",
+    "en": "Subtract shapes"
+  },
+  {
     "id": "boolean-union",
     "ja": "合体",
     "en": "Boolean union"
@@ -108,6 +283,16 @@
     "id": "bot",
     "ja": "AIアシスタント",
     "en": "AI assistant"
+  },
+  {
+    "id": "bottle",
+    "ja": "ボトル",
+    "en": "Drink bottle"
+  },
+  {
+    "id": "bowl",
+    "ja": "お椀",
+    "en": "Serving bowl"
   },
   {
     "id": "box",
@@ -125,9 +310,39 @@
     "en": "Knowledge"
   },
   {
+    "id": "bread",
+    "ja": "パン",
+    "en": "Bread loaf"
+  },
+  {
+    "id": "breadcrumbs",
+    "ja": "パンくず",
+    "en": "Breadcrumbs"
+  },
+  {
+    "id": "breakpoint",
+    "ja": "ブレークポイント",
+    "en": "Debug breakpoint"
+  },
+  {
+    "id": "bridge",
+    "ja": "橋",
+    "en": "Bridge crossing"
+  },
+  {
     "id": "briefcase",
     "ja": "仕事",
     "en": "Work"
+  },
+  {
+    "id": "brightness",
+    "ja": "明るさ",
+    "en": "Brightness"
+  },
+  {
+    "id": "bring-front",
+    "ja": "最前面へ",
+    "en": "Bring to front"
   },
   {
     "id": "brush",
@@ -145,9 +360,29 @@
     "en": "Organization"
   },
   {
+    "id": "bus",
+    "ja": "バス",
+    "en": "City bus"
+  },
+  {
+    "id": "butterfly",
+    "ja": "蝶",
+    "en": "Butterfly"
+  },
+  {
     "id": "cable",
     "ja": "パッチング",
     "en": "Patching"
+  },
+  {
+    "id": "cactus",
+    "ja": "サボテン",
+    "en": "Desert cactus"
+  },
+  {
+    "id": "cafe",
+    "ja": "喫茶店",
+    "en": "Coffee shop"
   },
   {
     "id": "calculator",
@@ -160,9 +395,44 @@
     "en": "Calendar"
   },
   {
+    "id": "calendar-add",
+    "ja": "予定追加",
+    "en": "Add event"
+  },
+  {
+    "id": "calendar-cancel",
+    "ja": "予定取消",
+    "en": "Cancel event"
+  },
+  {
+    "id": "calendar-check",
+    "ja": "予定確定",
+    "en": "Confirmed event"
+  },
+  {
+    "id": "calendar-clock",
+    "ja": "日時指定",
+    "en": "Set date and time"
+  },
+  {
+    "id": "calendar-day",
+    "ja": "日表示",
+    "en": "Day view"
+  },
+  {
     "id": "calendar-range",
     "ja": "日程",
     "en": "Schedule"
+  },
+  {
+    "id": "calendar-repeat",
+    "ja": "繰り返し予定",
+    "en": "Recurring event"
+  },
+  {
+    "id": "call-end",
+    "ja": "通話終了",
+    "en": "End call"
   },
   {
     "id": "camera",
@@ -170,9 +440,24 @@
     "en": "Photography"
   },
   {
+    "id": "campus",
+    "ja": "校舎",
+    "en": "School building"
+  },
+  {
     "id": "canvas",
     "ja": "キャンバス",
     "en": "Canvas"
+  },
+  {
+    "id": "car",
+    "ja": "自動車",
+    "en": "Passenger car"
+  },
+  {
+    "id": "cargo-ship",
+    "ja": "貨物船",
+    "en": "Cargo vessel"
   },
   {
     "id": "cart",
@@ -180,9 +465,49 @@
     "en": "Cart"
   },
   {
+    "id": "cart-add",
+    "ja": "カートに追加",
+    "en": "Add to cart"
+  },
+  {
+    "id": "cart-remove",
+    "ja": "カートから削除",
+    "en": "Remove from cart"
+  },
+  {
+    "id": "cash",
+    "ja": "紙幣",
+    "en": "Banknote"
+  },
+  {
+    "id": "cassette",
+    "ja": "カセット",
+    "en": "Cassette tape"
+  },
+  {
+    "id": "charging-station",
+    "ja": "充電スタンド",
+    "en": "Vehicle charging station"
+  },
+  {
+    "id": "chart-area",
+    "ja": "面グラフ",
+    "en": "Area chart"
+  },
+  {
     "id": "chart-bar",
     "ja": "レポート",
     "en": "Reports"
+  },
+  {
+    "id": "chart-candlestick",
+    "ja": "ローソク足",
+    "en": "Candlestick chart"
+  },
+  {
+    "id": "chart-donut",
+    "ja": "ドーナツグラフ",
+    "en": "Doughnut chart"
   },
   {
     "id": "chart-line",
@@ -195,9 +520,34 @@
     "en": "Breakdown"
   },
   {
+    "id": "chart-radar",
+    "ja": "レーダー図",
+    "en": "Radar chart"
+  },
+  {
+    "id": "chart-scatter",
+    "ja": "散布図",
+    "en": "Scatter plot"
+  },
+  {
+    "id": "chart-tree-map",
+    "ja": "ツリーマップ",
+    "en": "Treemap"
+  },
+  {
+    "id": "chat-typing",
+    "ja": "入力中",
+    "en": "Typing indicator"
+  },
+  {
     "id": "check",
     "ja": "確認",
     "en": "Confirm"
+  },
+  {
+    "id": "chef-hat",
+    "ja": "調理",
+    "en": "Chef’s hat"
   },
   {
     "id": "chevron-down",
@@ -240,9 +590,29 @@
     "en": "Electronics"
   },
   {
+    "id": "clap",
+    "ja": "拍手",
+    "en": "Applause"
+  },
+  {
+    "id": "clapperboard",
+    "ja": "撮影開始",
+    "en": "Film clapperboard"
+  },
+  {
+    "id": "clear-format",
+    "ja": "書式解除",
+    "en": "Clear formatting"
+  },
+  {
     "id": "clipboard",
     "ja": "クリップボード",
     "en": "Clipboard"
+  },
+  {
+    "id": "clipboard-history",
+    "ja": "クリップボード履歴",
+    "en": "Clipboard history"
   },
   {
     "id": "clipboard-list",
@@ -260,6 +630,11 @@
     "en": "Close"
   },
   {
+    "id": "close-path",
+    "ja": "パスを閉じる",
+    "en": "Close path"
+  },
+  {
     "id": "cloud",
     "ja": "クラウド",
     "en": "Cloud"
@@ -270,9 +645,24 @@
     "en": "Restore"
   },
   {
+    "id": "cloud-off",
+    "ja": "クラウド切断",
+    "en": "Cloud disconnected"
+  },
+  {
+    "id": "cloud-sync",
+    "ja": "クラウド同期",
+    "en": "Synchronize cloud"
+  },
+  {
     "id": "cloud-upload",
     "ja": "公開処理",
     "en": "Publication"
+  },
+  {
+    "id": "cloudy",
+    "ja": "曇り",
+    "en": "Overcast sky"
   },
   {
     "id": "code",
@@ -283,6 +673,41 @@
     "id": "code-block",
     "ja": "コードブロック",
     "en": "Code blocks"
+  },
+  {
+    "id": "code-format",
+    "ja": "コード整形",
+    "en": "Format source code"
+  },
+  {
+    "id": "code-search",
+    "ja": "コード検索",
+    "en": "Search source code"
+  },
+  {
+    "id": "coffee",
+    "ja": "コーヒー",
+    "en": "Hot coffee"
+  },
+  {
+    "id": "coins",
+    "ja": "硬貨",
+    "en": "Coin stack"
+  },
+  {
+    "id": "collapse-all",
+    "ja": "全折りたたみ",
+    "en": "Collapse all"
+  },
+  {
+    "id": "color-vision",
+    "ja": "色覚シミュレーション",
+    "en": "Color vision preview"
+  },
+  {
+    "id": "color-wheel",
+    "ja": "色相環",
+    "en": "Color wheel"
   },
   {
     "id": "columns",
@@ -300,6 +725,11 @@
     "en": "Comments"
   },
   {
+    "id": "compare-versions",
+    "ja": "版の比較",
+    "en": "Compare versions"
+  },
+  {
     "id": "compass",
     "ja": "探索",
     "en": "Explore"
@@ -310,14 +740,54 @@
     "en": "Components"
   },
   {
+    "id": "console-log",
+    "ja": "実行ログ",
+    "en": "Console output"
+  },
+  {
     "id": "contact",
     "ja": "連絡先",
     "en": "Directory"
   },
   {
+    "id": "contact-card",
+    "ja": "名刺",
+    "en": "Business card"
+  },
+  {
+    "id": "continuous-integration",
+    "ja": "継続的統合",
+    "en": "Continuous integration"
+  },
+  {
+    "id": "contrast",
+    "ja": "コントラスト",
+    "en": "Contrast"
+  },
+  {
     "id": "copy",
     "ja": "コピー",
     "en": "Copy"
+  },
+  {
+    "id": "corner-radius",
+    "ja": "角丸",
+    "en": "Corner radius"
+  },
+  {
+    "id": "coupon",
+    "ja": "クーポン",
+    "en": "Discount coupon"
+  },
+  {
+    "id": "cpu",
+    "ja": "プロセッサー",
+    "en": "Processor chip"
+  },
+  {
+    "id": "crayon",
+    "ja": "クレヨン",
+    "en": "Wax crayon"
   },
   {
     "id": "credit-card",
@@ -330,9 +800,34 @@
     "en": "Crop"
   },
   {
+    "id": "crop-marks",
+    "ja": "トンボ",
+    "en": "Crop marks"
+  },
+  {
+    "id": "crosshair",
+    "ja": "十字照準",
+    "en": "Crosshair"
+  },
+  {
+    "id": "crown",
+    "ja": "所有者",
+    "en": "Owner crown"
+  },
+  {
     "id": "cube",
     "ja": "立体モデル",
     "en": "3D models"
+  },
+  {
+    "id": "cup-water",
+    "ja": "飲料水",
+    "en": "Drinking water"
+  },
+  {
+    "id": "currency-exchange",
+    "ja": "両替",
+    "en": "Currency exchange"
   },
   {
     "id": "cursor",
@@ -340,9 +835,34 @@
     "en": "Select"
   },
   {
+    "id": "curve-handle",
+    "ja": "曲線ハンドル",
+    "en": "Bézier handle"
+  },
+  {
+    "id": "customs",
+    "ja": "通関",
+    "en": "Customs clearance"
+  },
+  {
+    "id": "cut",
+    "ja": "切り取り",
+    "en": "Cut selection"
+  },
+  {
     "id": "dashboard",
     "ja": "ダッシュボード",
     "en": "Dashboard"
+  },
+  {
+    "id": "dashed-line",
+    "ja": "破線",
+    "en": "Dashed line"
+  },
+  {
+    "id": "data-import",
+    "ja": "データ取込",
+    "en": "Import data"
   },
   {
     "id": "database",
@@ -350,9 +870,49 @@
     "en": "Database"
   },
   {
+    "id": "database-backup",
+    "ja": "データベース退避",
+    "en": "Database backup"
+  },
+  {
+    "id": "deadline",
+    "ja": "締切",
+    "en": "Due date"
+  },
+  {
+    "id": "dependency",
+    "ja": "前提タスク",
+    "en": "Task dependency"
+  },
+  {
+    "id": "deselect",
+    "ja": "選択解除",
+    "en": "Clear selection"
+  },
+  {
+    "id": "desk",
+    "ja": "机",
+    "en": "Work desk"
+  },
+  {
+    "id": "diamond",
+    "ja": "ひし形",
+    "en": "Diamond"
+  },
+  {
     "id": "dictionary",
     "ja": "用語集",
     "en": "Glossary"
+  },
+  {
+    "id": "disc",
+    "ja": "光ディスク",
+    "en": "Optical disc"
+  },
+  {
+    "id": "dispatch",
+    "ja": "出荷指示",
+    "en": "Dispatch goods"
   },
   {
     "id": "distribute",
@@ -360,9 +920,19 @@
     "en": "Distribute"
   },
   {
+    "id": "dock-bottom",
+    "ja": "下部パネル",
+    "en": "Bottom panel"
+  },
+  {
     "id": "download",
     "ja": "ダウンロード",
     "en": "Download"
+  },
+  {
+    "id": "draft",
+    "ja": "メール下書き",
+    "en": "Email draft"
   },
   {
     "id": "drive",
@@ -370,9 +940,64 @@
     "en": "Local storage"
   },
   {
+    "id": "drop-shadow",
+    "ja": "影",
+    "en": "Drop shadow"
+  },
+  {
+    "id": "dumbbell",
+    "ja": "筋力トレーニング",
+    "en": "Strength training"
+  },
+  {
+    "id": "elevator",
+    "ja": "エレベーター",
+    "en": "Elevator access"
+  },
+  {
+    "id": "emergency-exit",
+    "ja": "非常口",
+    "en": "Emergency exit"
+  },
+  {
+    "id": "envelope-open",
+    "ja": "開封済みメール",
+    "en": "Opened email"
+  },
+  {
+    "id": "equalizer",
+    "ja": "イコライザー",
+    "en": "Audio equalizer"
+  },
+  {
+    "id": "eraser",
+    "ja": "消しゴム",
+    "en": "Eraser"
+  },
+  {
     "id": "error",
     "ja": "エラー",
     "en": "Errors"
+  },
+  {
+    "id": "estimated-time",
+    "ja": "所要時間",
+    "en": "Time estimate"
+  },
+  {
+    "id": "ethernet",
+    "ja": "有線LAN",
+    "en": "Wired network"
+  },
+  {
+    "id": "evergreen",
+    "ja": "針葉樹",
+    "en": "Evergreen tree"
+  },
+  {
+    "id": "expand-all",
+    "ja": "全展開",
+    "en": "Expand all"
   },
   {
     "id": "external-link",
@@ -395,6 +1020,66 @@
     "en": "Color picker"
   },
   {
+    "id": "factory",
+    "ja": "工場",
+    "en": "Industrial factory"
+  },
+  {
+    "id": "fast-forward",
+    "ja": "早送り",
+    "en": "Fast forward"
+  },
+  {
+    "id": "fast-rewind",
+    "ja": "早戻し",
+    "en": "Rewind playback"
+  },
+  {
+    "id": "ferry",
+    "ja": "フェリー",
+    "en": "Passenger ferry"
+  },
+  {
+    "id": "file-add",
+    "ja": "新規ファイル",
+    "en": "New file"
+  },
+  {
+    "id": "file-archive",
+    "ja": "圧縮ファイル",
+    "en": "Compressed file"
+  },
+  {
+    "id": "file-audio",
+    "ja": "音声ファイル",
+    "en": "Audio file"
+  },
+  {
+    "id": "file-check",
+    "ja": "確認済み文書",
+    "en": "Verified document"
+  },
+  {
+    "id": "file-code",
+    "ja": "ソースファイル",
+    "en": "Source file"
+  },
+  {
+    "id": "file-image",
+    "ja": "画像ファイル",
+    "en": "Image file"
+  },
+  {
+    "id": "file-lock",
+    "ja": "保護ファイル",
+    "en": "Locked file"
+  },
+  {
+    "id": "file-scan",
+    "ja": "文書スキャン",
+    "en": "Scan document"
+  },
+  {
     "id": "file-signature",
     "ja": "契約",
     "en": "Contracts"
@@ -405,9 +1090,49 @@
     "en": "Document"
   },
   {
+    "id": "file-video",
+    "ja": "動画ファイル",
+    "en": "Video file"
+  },
+  {
+    "id": "file-warning",
+    "ja": "要確認文書",
+    "en": "Document warning"
+  },
+  {
+    "id": "film-reel",
+    "ja": "フィルムリール",
+    "en": "Film reel"
+  },
+  {
     "id": "filter",
     "ja": "フィルター",
     "en": "Filters"
+  },
+  {
+    "id": "fingerprint",
+    "ja": "指紋認証",
+    "en": "Fingerprint scan"
+  },
+  {
+    "id": "firewall",
+    "ja": "ファイアウォール",
+    "en": "Network firewall"
+  },
+  {
+    "id": "first-aid",
+    "ja": "救急箱",
+    "en": "First aid kit"
+  },
+  {
+    "id": "fit-page",
+    "ja": "全体を収める",
+    "en": "Fit whole page"
+  },
+  {
+    "id": "fit-width",
+    "ja": "幅に合わせる",
+    "en": "Fit to width"
   },
   {
     "id": "flag",
@@ -425,9 +1150,34 @@
     "en": "Flip"
   },
   {
+    "id": "flower",
+    "ja": "花",
+    "en": "Flower bloom"
+  },
+  {
+    "id": "focus-mode",
+    "ja": "集中モード",
+    "en": "Focus mode"
+  },
+  {
+    "id": "fog",
+    "ja": "霧",
+    "en": "Foggy weather"
+  },
+  {
     "id": "folder",
     "ja": "フォルダー",
     "en": "Folder"
+  },
+  {
+    "id": "folder-add",
+    "ja": "新規フォルダ",
+    "en": "New folder"
+  },
+  {
+    "id": "folder-move",
+    "ja": "フォルダ移動",
+    "en": "Move folder"
   },
   {
     "id": "folder-open",
@@ -440,9 +1190,54 @@
     "en": "Directory tree"
   },
   {
+    "id": "font-size",
+    "ja": "文字サイズ",
+    "en": "Font size"
+  },
+  {
+    "id": "footnote",
+    "ja": "脚注",
+    "en": "Footnote"
+  },
+  {
+    "id": "forklift",
+    "ja": "フォークリフト",
+    "en": "Forklift vehicle"
+  },
+  {
+    "id": "formula",
+    "ja": "数式",
+    "en": "Spreadsheet formula"
+  },
+  {
+    "id": "forward-mail",
+    "ja": "メール転送",
+    "en": "Forward email"
+  },
+  {
+    "id": "fragile",
+    "ja": "割れ物",
+    "en": "Fragile goods"
+  },
+  {
     "id": "frame",
     "ja": "フレーム",
     "en": "Frame"
+  },
+  {
+    "id": "free-shipping",
+    "ja": "送料無料",
+    "en": "Free shipping"
+  },
+  {
+    "id": "fuel-pump",
+    "ja": "給油所",
+    "en": "Fuel station"
+  },
+  {
+    "id": "fulfillment-center",
+    "ja": "物流拠点",
+    "en": "Fulfillment center"
   },
   {
     "id": "fullscreen",
@@ -450,9 +1245,34 @@
     "en": "Full screen"
   },
   {
+    "id": "funnel-chart",
+    "ja": "ファネル図",
+    "en": "Funnel chart"
+  },
+  {
     "id": "gallery",
     "ja": "ギャラリー",
     "en": "Gallery"
+  },
+  {
+    "id": "gamepad",
+    "ja": "ゲームパッド",
+    "en": "Game controller"
+  },
+  {
+    "id": "gantt-chart",
+    "ja": "ガントチャート",
+    "en": "Gantt chart"
+  },
+  {
+    "id": "gift",
+    "ja": "贈り物",
+    "en": "Wrapped gift"
+  },
+  {
+    "id": "gift-card",
+    "ja": "ギフト券",
+    "en": "Gift voucher"
   },
   {
     "id": "git-branch",
@@ -460,9 +1280,24 @@
     "en": "Branches"
   },
   {
+    "id": "git-commit",
+    "ja": "コミット",
+    "en": "Git commit"
+  },
+  {
     "id": "git-compare",
     "ja": "差分",
     "en": "Differences"
+  },
+  {
+    "id": "git-conflict",
+    "ja": "マージ競合",
+    "en": "Merge conflict"
+  },
+  {
+    "id": "git-fork",
+    "ja": "フォーク",
+    "en": "Fork repository"
   },
   {
     "id": "git-merge",
@@ -475,9 +1310,19 @@
     "en": "Pull requests"
   },
   {
+    "id": "git-rebase",
+    "ja": "リベース",
+    "en": "Git rebase"
+  },
+  {
     "id": "globe",
     "ja": "公開",
     "en": "Public"
+  },
+  {
+    "id": "globe-shipping",
+    "ja": "海外配送",
+    "en": "International shipping"
   },
   {
     "id": "gradient",
@@ -500,14 +1345,39 @@
     "en": "Drag handle"
   },
   {
+    "id": "group-objects",
+    "ja": "図形のグループ化",
+    "en": "Group objects"
+  },
+  {
+    "id": "halftone",
+    "ja": "網点",
+    "en": "Halftone"
+  },
+  {
     "id": "hammer",
     "ja": "ビルド",
     "en": "Build"
   },
   {
+    "id": "hand",
+    "ja": "手のひら移動",
+    "en": "Pan by hand"
+  },
+  {
+    "id": "hand-raise",
+    "ja": "挙手",
+    "en": "Raise hand"
+  },
+  {
     "id": "handshake",
     "ja": "協力",
     "en": "Partnerships"
+  },
+  {
+    "id": "hatching",
+    "ja": "ハッチング",
+    "en": "Hatching"
   },
   {
     "id": "heading",
@@ -520,14 +1390,29 @@
     "en": "Listening"
   },
   {
+    "id": "headset",
+    "ja": "ヘッドセット",
+    "en": "Headset with microphone"
+  },
+  {
     "id": "heart",
     "ja": "いいね",
     "en": "Likes"
   },
   {
+    "id": "helicopter",
+    "ja": "ヘリコプター",
+    "en": "Helicopter"
+  },
+  {
     "id": "hexagon",
     "ja": "六角形",
     "en": "Hexagon"
+  },
+  {
+    "id": "histogram",
+    "ja": "ヒストグラム",
+    "en": "Frequency histogram"
   },
   {
     "id": "history",
@@ -540,9 +1425,29 @@
     "en": "Home"
   },
   {
+    "id": "horizontal-rule",
+    "ja": "水平線",
+    "en": "Horizontal rule"
+  },
+  {
+    "id": "hospital",
+    "ja": "病院",
+    "en": "Hospital building"
+  },
+  {
+    "id": "hotel",
+    "ja": "宿泊施設",
+    "en": "Hotel lodging"
+  },
+  {
     "id": "hourglass",
     "ja": "保留",
     "en": "Pending"
+  },
+  {
+    "id": "identity-card",
+    "ja": "身分証",
+    "en": "Identity card"
   },
   {
     "id": "image",
@@ -555,14 +1460,44 @@
     "en": "Inbox"
   },
   {
+    "id": "indent",
+    "ja": "字下げ",
+    "en": "Increase indent"
+  },
+  {
     "id": "info",
     "ja": "概要",
     "en": "About"
   },
   {
+    "id": "inventory-check",
+    "ja": "棚卸し",
+    "en": "Inventory count"
+  },
+  {
+    "id": "invite-link",
+    "ja": "招待リンク",
+    "en": "Invitation link"
+  },
+  {
+    "id": "invoice-document",
+    "ja": "請求書",
+    "en": "Invoice document"
+  },
+  {
+    "id": "island",
+    "ja": "島",
+    "en": "Island"
+  },
+  {
     "id": "italic",
     "ja": "斜体",
     "en": "Italic"
+  },
+  {
+    "id": "join-path",
+    "ja": "パス連結",
+    "en": "Join paths"
   },
   {
     "id": "kanban",
@@ -580,14 +1515,64 @@
     "en": "Keyboard"
   },
   {
+    "id": "keyboard-shortcut",
+    "ja": "ショートカットキー",
+    "en": "Keyboard shortcut"
+  },
+  {
+    "id": "keyhole",
+    "ja": "鍵穴",
+    "en": "Keyhole"
+  },
+  {
     "id": "knob",
     "ja": "パラメーター",
     "en": "Parameters"
   },
   {
+    "id": "lamp",
+    "ja": "照明",
+    "en": "Desk lamp"
+  },
+  {
+    "id": "landmark",
+    "ja": "名所",
+    "en": "Local landmark"
+  },
+  {
     "id": "languages",
     "ja": "言語",
     "en": "Languages"
+  },
+  {
+    "id": "laptop",
+    "ja": "ノートPC",
+    "en": "Laptop computer"
+  },
+  {
+    "id": "lasso",
+    "ja": "投げ縄選択",
+    "en": "Lasso selection"
+  },
+  {
+    "id": "latency",
+    "ja": "応答遅延",
+    "en": "Network latency"
+  },
+  {
+    "id": "laundry",
+    "ja": "洗濯",
+    "en": "Laundry cycle"
+  },
+  {
+    "id": "layer-down",
+    "ja": "一段後ろへ",
+    "en": "Lower one layer"
+  },
+  {
+    "id": "layer-up",
+    "ja": "一段前へ",
+    "en": "Raise one layer"
   },
   {
     "id": "layers",
@@ -598,6 +1583,11 @@
     "id": "leaf",
     "ja": "環境",
     "en": "Environment"
+  },
+  {
+    "id": "letter-spacing",
+    "ja": "字間",
+    "en": "Letter spacing"
   },
   {
     "id": "library",
@@ -615,14 +1605,39 @@
     "en": "Tips"
   },
   {
+    "id": "lighthouse",
+    "ja": "灯台",
+    "en": "Coastal lighthouse"
+  },
+  {
+    "id": "lightning",
+    "ja": "雷",
+    "en": "Lightning bolt"
+  },
+  {
     "id": "line",
     "ja": "直線",
     "en": "Line"
   },
   {
+    "id": "line-height",
+    "ja": "行間",
+    "en": "Line spacing"
+  },
+  {
     "id": "link",
     "ja": "リンク",
     "en": "Link"
+  },
+  {
+    "id": "link-off",
+    "ja": "リンク解除",
+    "en": "Unlink"
+  },
+  {
+    "id": "lint",
+    "ja": "静的検査",
+    "en": "Lint source code"
   },
   {
     "id": "list",
@@ -640,9 +1655,24 @@
     "en": "Numbered list"
   },
   {
+    "id": "live-captions",
+    "ja": "リアルタイム字幕",
+    "en": "Live captions"
+  },
+  {
+    "id": "live-stream",
+    "ja": "ライブ配信",
+    "en": "Live broadcast"
+  },
+  {
     "id": "lock",
     "ja": "非公開",
     "en": "Private"
+  },
+  {
+    "id": "lock-layer",
+    "ja": "レイヤー固定",
+    "en": "Lock layer"
   },
   {
     "id": "login",
@@ -655,9 +1685,29 @@
     "en": "Sign out"
   },
   {
+    "id": "loop-one",
+    "ja": "一曲リピート",
+    "en": "Repeat one track"
+  },
+  {
     "id": "mail",
     "ja": "メール",
     "en": "Email"
+  },
+  {
+    "id": "mail-box",
+    "ja": "郵便受け",
+    "en": "Postal mailbox"
+  },
+  {
+    "id": "mail-schedule",
+    "ja": "予約送信",
+    "en": "Schedule email"
+  },
+  {
+    "id": "mail-unread",
+    "ja": "未読",
+    "en": "Unread email"
   },
   {
     "id": "map",
@@ -670,6 +1720,11 @@
     "en": "Locations"
   },
   {
+    "id": "margin",
+    "ja": "外余白",
+    "en": "Outer margin"
+  },
+  {
     "id": "markdown",
     "ja": "Markdown",
     "en": "Markdown"
@@ -680,9 +1735,19 @@
     "en": "Mask"
   },
   {
+    "id": "medal",
+    "ja": "メダル",
+    "en": "Award medal"
+  },
+  {
     "id": "megaphone",
     "ja": "お知らせ",
     "en": "Announcements"
+  },
+  {
+    "id": "mention",
+    "ja": "メンション",
+    "en": "Mention someone"
   },
   {
     "id": "menu",
@@ -705,6 +1770,11 @@
     "en": "Mind map"
   },
   {
+    "id": "minimize",
+    "ja": "最小化",
+    "en": "Minimize window"
+  },
+  {
     "id": "minus",
     "ja": "取り除く",
     "en": "Remove"
@@ -713,6 +1783,11 @@
     "id": "mixer",
     "ja": "ミキサー",
     "en": "Mixer"
+  },
+  {
+    "id": "moderator",
+    "ja": "管理担当者",
+    "en": "Moderator"
   },
   {
     "id": "monitor",
@@ -730,9 +1805,39 @@
     "en": "More actions"
   },
   {
+    "id": "mosaic",
+    "ja": "モザイク",
+    "en": "Mosaic"
+  },
+  {
+    "id": "motorcycle",
+    "ja": "オートバイ",
+    "en": "Motorcycle"
+  },
+  {
+    "id": "mountain",
+    "ja": "山",
+    "en": "Mountain range"
+  },
+  {
+    "id": "mouse",
+    "ja": "マウス",
+    "en": "Computer mouse"
+  },
+  {
     "id": "move",
     "ja": "移動",
     "en": "Move"
+  },
+  {
+    "id": "museum",
+    "ja": "博物館",
+    "en": "Museum building"
+  },
+  {
+    "id": "mushroom",
+    "ja": "きのこ",
+    "en": "Wild mushroom"
   },
   {
     "id": "music",
@@ -745,9 +1850,19 @@
     "en": "Mute"
   },
   {
+    "id": "muted-notifications",
+    "ja": "通知停止",
+    "en": "Mute notifications"
+  },
+  {
     "id": "network",
     "ja": "ネットワーク",
     "en": "Network"
+  },
+  {
+    "id": "new-window",
+    "ja": "新規ウィンドウ",
+    "en": "Open new window"
   },
   {
     "id": "newspaper",
@@ -765,14 +1880,79 @@
     "en": "Notes"
   },
   {
+    "id": "ocean",
+    "ja": "海",
+    "en": "Open sea"
+  },
+  {
+    "id": "octagon",
+    "ja": "八角形",
+    "en": "Octagon"
+  },
+  {
+    "id": "open-in-tab",
+    "ja": "新規タブ",
+    "en": "Open new tab"
+  },
+  {
+    "id": "out-of-stock",
+    "ja": "在庫切れ",
+    "en": "Sold out"
+  },
+  {
+    "id": "outage",
+    "ja": "障害発生",
+    "en": "Service outage"
+  },
+  {
+    "id": "outdent",
+    "ja": "字下げ解除",
+    "en": "Decrease indent"
+  },
+  {
+    "id": "outline-stroke",
+    "ja": "線の面化",
+    "en": "Outline stroke"
+  },
+  {
     "id": "package",
     "ja": "パッケージ",
     "en": "Packages"
   },
   {
+    "id": "package-track",
+    "ja": "荷物追跡",
+    "en": "Track package"
+  },
+  {
+    "id": "padding",
+    "ja": "内余白",
+    "en": "Inner padding"
+  },
+  {
+    "id": "page-break",
+    "ja": "改ページ",
+    "en": "Page break"
+  },
+  {
+    "id": "paint-bucket",
+    "ja": "塗りつぶし",
+    "en": "Paint bucket"
+  },
+  {
+    "id": "paint-roller",
+    "ja": "ローラー",
+    "en": "Paint roller"
+  },
+  {
     "id": "palette",
     "ja": "カラー",
     "en": "Colors"
+  },
+  {
+    "id": "pallet",
+    "ja": "荷台",
+    "en": "Shipping pallet"
   },
   {
     "id": "panel-left",
@@ -795,6 +1975,46 @@
     "en": "Paragraphs"
   },
   {
+    "id": "parcel-open",
+    "ja": "荷ほどき",
+    "en": "Unpack parcel"
+  },
+  {
+    "id": "park",
+    "ja": "公園",
+    "en": "Public park"
+  },
+  {
+    "id": "parking",
+    "ja": "駐車場",
+    "en": "Parking area"
+  },
+  {
+    "id": "partnership-end",
+    "ja": "提携解除",
+    "en": "End partnership"
+  },
+  {
+    "id": "passkey",
+    "ja": "パスキー",
+    "en": "Sign in with passkey"
+  },
+  {
+    "id": "password-reset",
+    "ja": "パスワード再設定",
+    "en": "Reset password"
+  },
+  {
+    "id": "paste-plain",
+    "ja": "書式なし貼付",
+    "en": "Paste as plain text"
+  },
+  {
+    "id": "path-offset",
+    "ja": "輪郭オフセット",
+    "en": "Offset path"
+  },
+  {
     "id": "pattern",
     "ja": "パターン",
     "en": "Pattern"
@@ -805,9 +2025,24 @@
     "en": "Pause"
   },
   {
+    "id": "paw",
+    "ja": "ペット",
+    "en": "Pet paw"
+  },
+  {
     "id": "pen",
     "ja": "執筆",
     "en": "Writing"
+  },
+  {
+    "id": "pentagon",
+    "ja": "五角形",
+    "en": "Pentagon"
+  },
+  {
+    "id": "percent",
+    "ja": "パーセント",
+    "en": "Percentage"
   },
   {
     "id": "phone",
@@ -815,14 +2050,54 @@
     "en": "Phone"
   },
   {
+    "id": "piano",
+    "ja": "鍵盤楽器",
+    "en": "Piano keyboard"
+  },
+  {
+    "id": "pickup-point",
+    "ja": "受取所",
+    "en": "Pickup location"
+  },
+  {
+    "id": "picture-in-picture",
+    "ja": "小窓再生",
+    "en": "Picture in picture"
+  },
+  {
+    "id": "pilcrow",
+    "ja": "編集記号",
+    "en": "Paragraph marks"
+  },
+  {
     "id": "pin",
     "ja": "ピン留め",
     "en": "Pinned"
   },
   {
+    "id": "pivot-table",
+    "ja": "ピボット集計",
+    "en": "Pivot table"
+  },
+  {
+    "id": "pizza",
+    "ja": "ピザ",
+    "en": "Pizza slice"
+  },
+  {
     "id": "play",
     "ja": "再生",
     "en": "Playback"
+  },
+  {
+    "id": "playground",
+    "ja": "遊び場",
+    "en": "Playground"
+  },
+  {
+    "id": "playlist",
+    "ja": "再生リスト",
+    "en": "Music playlist"
   },
   {
     "id": "plug",
@@ -835,9 +2110,39 @@
     "en": "Add"
   },
   {
+    "id": "pointer-click",
+    "ja": "クリック操作",
+    "en": "Pointer click"
+  },
+  {
+    "id": "poll",
+    "ja": "投票",
+    "en": "Opinion poll"
+  },
+  {
+    "id": "power",
+    "ja": "電源",
+    "en": "Power switch"
+  },
+  {
+    "id": "presence-online",
+    "ja": "オンライン状態",
+    "en": "Online presence"
+  },
+  {
     "id": "presentation",
     "ja": "プレゼンテーション",
     "en": "Presentation"
+  },
+  {
+    "id": "presenter",
+    "ja": "発表者",
+    "en": "Presenter"
+  },
+  {
+    "id": "price-tag",
+    "ja": "値札",
+    "en": "Price label"
   },
   {
     "id": "printer",
@@ -845,9 +2150,39 @@
     "en": "Printing"
   },
   {
+    "id": "profile-edit",
+    "ja": "プロフィール編集",
+    "en": "Edit profile"
+  },
+  {
+    "id": "profit",
+    "ja": "利益",
+    "en": "Business profit"
+  },
+  {
+    "id": "progress-ring",
+    "ja": "進捗率",
+    "en": "Progress ring"
+  },
+  {
+    "id": "projector",
+    "ja": "プロジェクター",
+    "en": "Projector"
+  },
+  {
+    "id": "pull-request-review",
+    "ja": "変更承認",
+    "en": "Approve pull request"
+  },
+  {
     "id": "puzzle",
     "ja": "拡張機能",
     "en": "Extensions"
+  },
+  {
+    "id": "qr-code",
+    "ja": "二次元コード",
+    "en": "QR code"
   },
   {
     "id": "question",
@@ -860,9 +2195,39 @@
     "en": "Quotes"
   },
   {
+    "id": "radial-symmetry",
+    "ja": "回転対称",
+    "en": "Rotational symmetry"
+  },
+  {
+    "id": "radio",
+    "ja": "ラジオ",
+    "en": "Radio receiver"
+  },
+  {
+    "id": "rain",
+    "ja": "雨",
+    "en": "Rainfall"
+  },
+  {
+    "id": "ram",
+    "ja": "メモリーモジュール",
+    "en": "Memory module"
+  },
+  {
+    "id": "reaction",
+    "ja": "リアクション",
+    "en": "Add reaction"
+  },
+  {
     "id": "receipt",
     "ja": "領収書",
     "en": "Receipts"
+  },
+  {
+    "id": "record",
+    "ja": "録音開始",
+    "en": "Start recording"
   },
   {
     "id": "redo",
@@ -875,6 +2240,26 @@
     "en": "Refresh"
   },
   {
+    "id": "refund",
+    "ja": "返金",
+    "en": "Payment refund"
+  },
+  {
+    "id": "regex",
+    "ja": "正規表現",
+    "en": "Regular expression"
+  },
+  {
+    "id": "release-version",
+    "ja": "リリース版",
+    "en": "Software release"
+  },
+  {
+    "id": "rename",
+    "ja": "名前変更",
+    "en": "Rename item"
+  },
+  {
     "id": "repeat",
     "ja": "繰り返し",
     "en": "Repeat"
@@ -885,9 +2270,49 @@
     "en": "Replace"
   },
   {
+    "id": "reply",
+    "ja": "個別返信",
+    "en": "Reply to sender"
+  },
+  {
+    "id": "reply-all",
+    "ja": "全員に返信",
+    "en": "Reply to all"
+  },
+  {
+    "id": "repository",
+    "ja": "リポジトリ",
+    "en": "Code repository"
+  },
+  {
+    "id": "restaurant",
+    "ja": "食堂",
+    "en": "Dining venue"
+  },
+  {
+    "id": "restock",
+    "ja": "再入荷",
+    "en": "Replenish stock"
+  },
+  {
+    "id": "restroom",
+    "ja": "お手洗い",
+    "en": "Public restroom"
+  },
+  {
+    "id": "return-box",
+    "ja": "返品",
+    "en": "Return package"
+  },
+  {
     "id": "rocket",
     "ja": "開始",
     "en": "Launch"
+  },
+  {
+    "id": "rollback",
+    "ja": "ロールバック",
+    "en": "Roll back release"
   },
   {
     "id": "rotate",
@@ -900,6 +2325,11 @@
     "en": "Roadmap"
   },
   {
+    "id": "router",
+    "ja": "ルーター",
+    "en": "Network router"
+  },
+  {
     "id": "rows",
     "ja": "行レイアウト",
     "en": "Rows"
@@ -910,9 +2340,24 @@
     "en": "Feed"
   },
   {
+    "id": "ruby-text",
+    "ja": "ふりがな",
+    "en": "Ruby annotation"
+  },
+  {
     "id": "ruler",
     "ja": "寸法",
     "en": "Measurements"
+  },
+  {
+    "id": "sale",
+    "ja": "セール",
+    "en": "Special sale"
+  },
+  {
+    "id": "saturation",
+    "ja": "彩度",
+    "en": "Saturation"
   },
   {
     "id": "save",
@@ -925,14 +2370,64 @@
     "en": "Policies"
   },
   {
+    "id": "scanner",
+    "ja": "スキャナー",
+    "en": "Flatbed scanner"
+  },
+  {
+    "id": "scooter",
+    "ja": "キックボード",
+    "en": "Kick scooter"
+  },
+  {
+    "id": "screen-share",
+    "ja": "画面共有",
+    "en": "Share screen"
+  },
+  {
+    "id": "sd-card",
+    "ja": "SDカード",
+    "en": "SD memory card"
+  },
+  {
     "id": "search",
     "ja": "検索",
     "en": "Search"
   },
   {
+    "id": "search-replace",
+    "ja": "検索置換",
+    "en": "Search and substitute"
+  },
+  {
+    "id": "section-break",
+    "ja": "セクション区切り",
+    "en": "Section break"
+  },
+  {
+    "id": "sector",
+    "ja": "扇形",
+    "en": "Circular sector"
+  },
+  {
+    "id": "seedling",
+    "ja": "芽生え",
+    "en": "Young seedling"
+  },
+  {
+    "id": "select-all",
+    "ja": "全選択",
+    "en": "Select all"
+  },
+  {
     "id": "send",
     "ja": "送信",
     "en": "Send"
+  },
+  {
+    "id": "send-back",
+    "ja": "最背面へ",
+    "en": "Send to back"
   },
   {
     "id": "sequencer",
@@ -943,6 +2438,16 @@
     "id": "server",
     "ja": "サーバー",
     "en": "Server"
+  },
+  {
+    "id": "server-off",
+    "ja": "サーバー停止",
+    "en": "Server offline"
+  },
+  {
+    "id": "server-rack",
+    "ja": "サーバーラック",
+    "en": "Server rack"
   },
   {
     "id": "settings",
@@ -960,6 +2465,16 @@
     "en": "Sharing"
   },
   {
+    "id": "shared-folder",
+    "ja": "共有フォルダ",
+    "en": "Shared folder"
+  },
+  {
+    "id": "sharpen",
+    "ja": "鮮鋭化",
+    "en": "Sharpen"
+  },
+  {
     "id": "sheet",
     "ja": "表計算",
     "en": "Spreadsheets"
@@ -970,9 +2485,64 @@
     "en": "Security"
   },
   {
+    "id": "shield-alert",
+    "ja": "セキュリティ警告",
+    "en": "Security alert"
+  },
+  {
+    "id": "shield-check",
+    "ja": "安全確認",
+    "en": "Security verified"
+  },
+  {
+    "id": "shipping-label",
+    "ja": "送り状",
+    "en": "Shipping label"
+  },
+  {
+    "id": "shopping-bag",
+    "ja": "買い物袋",
+    "en": "Shopping bag"
+  },
+  {
+    "id": "shower",
+    "ja": "シャワー",
+    "en": "Shower head"
+  },
+  {
+    "id": "shred",
+    "ja": "完全削除",
+    "en": "Shred document"
+  },
+  {
+    "id": "shuffle",
+    "ja": "シャッフル",
+    "en": "Shuffle playback"
+  },
+  {
+    "id": "sigma",
+    "ja": "合計",
+    "en": "Sum values"
+  },
+  {
+    "id": "simplify-path",
+    "ja": "パス簡略化",
+    "en": "Simplify path"
+  },
+  {
     "id": "sitemap",
     "ja": "組織図",
     "en": "Organization chart"
+  },
+  {
+    "id": "skip-back",
+    "ja": "前の曲",
+    "en": "Previous track"
+  },
+  {
+    "id": "skip-forward",
+    "ja": "次の曲",
+    "en": "Next track"
   },
   {
     "id": "sliders",
@@ -985,9 +2555,44 @@
     "en": "Mobile"
   },
   {
+    "id": "smartwatch",
+    "ja": "スマートウォッチ",
+    "en": "Smartwatch"
+  },
+  {
+    "id": "snap-to-grid",
+    "ja": "格子吸着",
+    "en": "Snap to grid"
+  },
+  {
+    "id": "snowflake",
+    "ja": "雪",
+    "en": "Snow crystal"
+  },
+  {
+    "id": "sofa",
+    "ja": "ソファ",
+    "en": "Sofa seating"
+  },
+  {
+    "id": "software-container",
+    "ja": "コンテナ",
+    "en": "Software container"
+  },
+  {
     "id": "sort",
     "ja": "並び替え",
     "en": "Sort"
+  },
+  {
+    "id": "sort-ascending",
+    "ja": "昇順に並べ替え",
+    "en": "Sort ascending"
+  },
+  {
+    "id": "sort-descending",
+    "ja": "降順に並べ替え",
+    "en": "Sort descending"
   },
   {
     "id": "sparkles",
@@ -1000,9 +2605,64 @@
     "en": "Proofreading"
   },
   {
+    "id": "sphere",
+    "ja": "球体",
+    "en": "Sphere"
+  },
+  {
+    "id": "spiral",
+    "ja": "らせん",
+    "en": "Spiral"
+  },
+  {
+    "id": "split-path",
+    "ja": "パス分割",
+    "en": "Split path"
+  },
+  {
+    "id": "split-view",
+    "ja": "分割表示",
+    "en": "Split view"
+  },
+  {
+    "id": "sponge",
+    "ja": "スポンジ",
+    "en": "Sponge"
+  },
+  {
+    "id": "spray-can",
+    "ja": "スプレー",
+    "en": "Spray can"
+  },
+  {
+    "id": "sprint",
+    "ja": "スプリント",
+    "en": "Sprint cycle"
+  },
+  {
     "id": "square",
     "ja": "正方形",
     "en": "Square"
+  },
+  {
+    "id": "square-brackets",
+    "ja": "角括弧",
+    "en": "Square brackets"
+  },
+  {
+    "id": "stadium",
+    "ja": "競技場",
+    "en": "Sports stadium"
+  },
+  {
+    "id": "stairs",
+    "ja": "階段",
+    "en": "Stairway"
+  },
+  {
+    "id": "stamp",
+    "ja": "スタンプ",
+    "en": "Rubber stamp"
   },
   {
     "id": "star",
@@ -1020,9 +2680,49 @@
     "en": "Stop"
   },
   {
+    "id": "stopwatch",
+    "ja": "ストップウォッチ",
+    "en": "Stopwatch"
+  },
+  {
     "id": "store",
     "ja": "ストア",
     "en": "Store"
+  },
+  {
+    "id": "store-hours",
+    "ja": "営業時間",
+    "en": "Store hours"
+  },
+  {
+    "id": "strikethrough",
+    "ja": "取り消し線",
+    "en": "Strikethrough"
+  },
+  {
+    "id": "stroller",
+    "ja": "ベビーカー",
+    "en": "Baby stroller"
+  },
+  {
+    "id": "stylus",
+    "ja": "タッチペン",
+    "en": "Digital stylus"
+  },
+  {
+    "id": "subscript",
+    "ja": "下付き文字",
+    "en": "Subscript"
+  },
+  {
+    "id": "subtitles",
+    "ja": "字幕",
+    "en": "Video subtitles"
+  },
+  {
+    "id": "subway",
+    "ja": "地下鉄",
+    "en": "Subway station"
   },
   {
     "id": "success",
@@ -1030,9 +2730,39 @@
     "en": "Success"
   },
   {
+    "id": "suitcase",
+    "ja": "旅行かばん",
+    "en": "Travel suitcase"
+  },
+  {
     "id": "sun",
     "ja": "ライトモード",
     "en": "Light mode"
+  },
+  {
+    "id": "sun-cloud",
+    "ja": "晴れ時々曇り",
+    "en": "Partly cloudy"
+  },
+  {
+    "id": "sunrise",
+    "ja": "日の出",
+    "en": "Sunrise"
+  },
+  {
+    "id": "sunset",
+    "ja": "日没",
+    "en": "Sunset"
+  },
+  {
+    "id": "superscript",
+    "ja": "上付き文字",
+    "en": "Superscript"
+  },
+  {
+    "id": "surround-sound",
+    "ja": "立体音響",
+    "en": "Surround sound"
   },
   {
     "id": "synth",
@@ -1045,6 +2775,31 @@
     "en": "Tables"
   },
   {
+    "id": "table-add-column",
+    "ja": "列追加",
+    "en": "Insert table column"
+  },
+  {
+    "id": "table-add-row",
+    "ja": "行追加",
+    "en": "Insert table row"
+  },
+  {
+    "id": "table-merge-cells",
+    "ja": "セル結合",
+    "en": "Merge table cells"
+  },
+  {
+    "id": "table-split-cells",
+    "ja": "セル分割",
+    "en": "Split table cells"
+  },
+  {
+    "id": "tablet",
+    "ja": "タブレット",
+    "en": "Tablet computer"
+  },
+  {
     "id": "tabs",
     "ja": "タブ",
     "en": "Tabs"
@@ -1055,9 +2810,34 @@
     "en": "Tags"
   },
   {
+    "id": "tape-measure",
+    "ja": "巻尺",
+    "en": "Measuring tape"
+  },
+  {
     "id": "target",
     "ja": "目標",
     "en": "Goals"
+  },
+  {
+    "id": "task-add",
+    "ja": "タスク追加",
+    "en": "Add task"
+  },
+  {
+    "id": "task-blocked",
+    "ja": "作業停止",
+    "en": "Blocked task"
+  },
+  {
+    "id": "task-done",
+    "ja": "タスク完了",
+    "en": "Completed task"
+  },
+  {
+    "id": "taxi",
+    "ja": "タクシー",
+    "en": "Taxi service"
   },
   {
     "id": "team",
@@ -1070,9 +2850,19 @@
     "en": "Templates"
   },
   {
+    "id": "tent",
+    "ja": "キャンプ場",
+    "en": "Camping site"
+  },
+  {
     "id": "terminal",
     "ja": "コマンドライン",
     "en": "Command line"
+  },
+  {
+    "id": "test-coverage",
+    "ja": "テスト網羅率",
+    "en": "Test coverage"
   },
   {
     "id": "test-tube",
@@ -1080,9 +2870,54 @@
     "en": "Tests"
   },
   {
+    "id": "text-direction",
+    "ja": "文字方向",
+    "en": "Text direction"
+  },
+  {
+    "id": "text-highlight",
+    "ja": "蛍光マーカー",
+    "en": "Highlight text"
+  },
+  {
+    "id": "text-justify",
+    "ja": "両端揃え",
+    "en": "Justify text"
+  },
+  {
+    "id": "thermometer",
+    "ja": "気温",
+    "en": "Air temperature"
+  },
+  {
+    "id": "thread",
+    "ja": "返信ツリー",
+    "en": "Reply thread"
+  },
+  {
+    "id": "thread-spool",
+    "ja": "糸巻き",
+    "en": "Spool of thread"
+  },
+  {
+    "id": "thumbs-down",
+    "ja": "反対",
+    "en": "Disapprove"
+  },
+  {
+    "id": "thumbs-up",
+    "ja": "賛成",
+    "en": "Approve"
+  },
+  {
     "id": "timer",
     "ja": "タイマー",
     "en": "Timer"
+  },
+  {
+    "id": "timezone",
+    "ja": "タイムゾーン",
+    "en": "Time zone"
   },
   {
     "id": "toc",
@@ -1090,9 +2925,29 @@
     "en": "Contents"
   },
   {
+    "id": "traffic-signal",
+    "ja": "信号機",
+    "en": "Traffic signal"
+  },
+  {
+    "id": "train",
+    "ja": "鉄道",
+    "en": "Railway train"
+  },
+  {
+    "id": "tram",
+    "ja": "路面電車",
+    "en": "Streetcar"
+  },
+  {
     "id": "transparency",
     "ja": "不透明度",
     "en": "Opacity"
+  },
+  {
+    "id": "trapezoid",
+    "ja": "台形",
+    "en": "Trapezoid"
   },
   {
     "id": "trash",
@@ -1100,9 +2955,24 @@
     "en": "Trash"
   },
   {
+    "id": "trash-restore",
+    "ja": "ごみ箱から復元",
+    "en": "Restore from trash"
+  },
+  {
     "id": "tree",
     "ja": "ページツリー",
     "en": "Page tree"
+  },
+  {
+    "id": "trend-down",
+    "ja": "下降傾向",
+    "en": "Downward trend"
+  },
+  {
+    "id": "trend-up",
+    "ja": "上昇傾向",
+    "en": "Upward trend"
   },
   {
     "id": "triangle",
@@ -1110,14 +2980,29 @@
     "en": "Triangle"
   },
   {
+    "id": "trophy",
+    "ja": "優勝杯",
+    "en": "Winner’s cup"
+  },
+  {
     "id": "truck",
     "ja": "配送",
     "en": "Delivery"
   },
   {
+    "id": "two-factor",
+    "ja": "二要素認証",
+    "en": "Two-factor authentication"
+  },
+  {
     "id": "type",
     "ja": "タイポグラフィ",
     "en": "Typography"
+  },
+  {
+    "id": "umbrella",
+    "ja": "傘",
+    "en": "Rain umbrella"
   },
   {
     "id": "underline",
@@ -1130,9 +3015,29 @@
     "en": "Undo"
   },
   {
+    "id": "ungroup",
+    "ja": "グループ解除",
+    "en": "Ungroup objects"
+  },
+  {
+    "id": "unlock",
+    "ja": "解錠",
+    "en": "Open padlock"
+  },
+  {
     "id": "upload",
     "ja": "アップロード",
     "en": "Upload"
+  },
+  {
+    "id": "urgent",
+    "ja": "緊急",
+    "en": "Urgent priority"
+  },
+  {
+    "id": "usb",
+    "ja": "USB接続",
+    "en": "USB connection"
   },
   {
     "id": "user",
@@ -1140,9 +3045,34 @@
     "en": "Profile"
   },
   {
+    "id": "user-block",
+    "ja": "ユーザーブロック",
+    "en": "Block user"
+  },
+  {
+    "id": "user-check",
+    "ja": "承認済みユーザー",
+    "en": "Approved user"
+  },
+  {
     "id": "user-plus",
     "ja": "招待",
     "en": "Invitations"
+  },
+  {
+    "id": "user-remove",
+    "ja": "メンバー削除",
+    "en": "Remove member"
+  },
+  {
+    "id": "user-switch",
+    "ja": "アカウント切替",
+    "en": "Switch accounts"
+  },
+  {
+    "id": "utensils",
+    "ja": "食器",
+    "en": "Table utensils"
   },
   {
     "id": "video",
@@ -1150,9 +3080,34 @@
     "en": "Video"
   },
   {
+    "id": "video-call",
+    "ja": "ビデオ通話",
+    "en": "Video call"
+  },
+  {
+    "id": "vinyl",
+    "ja": "レコード",
+    "en": "Vinyl record"
+  },
+  {
+    "id": "voicemail",
+    "ja": "留守番電話",
+    "en": "Voicemail"
+  },
+  {
     "id": "volume",
     "ja": "音量",
     "en": "Volume"
+  },
+  {
+    "id": "vpn",
+    "ja": "仮想専用網",
+    "en": "Virtual private network"
+  },
+  {
+    "id": "walking",
+    "ja": "徒歩",
+    "en": "Walking route"
   },
   {
     "id": "wallet",
@@ -1165,14 +3120,54 @@
     "en": "Waves"
   },
   {
+    "id": "webcam",
+    "ja": "ウェブカメラ",
+    "en": "Web camera"
+  },
+  {
+    "id": "webhook",
+    "ja": "ウェブフック",
+    "en": "Webhook trigger"
+  },
+  {
+    "id": "weighing-scale",
+    "ja": "重量計",
+    "en": "Weighing platform"
+  },
+  {
+    "id": "wheelchair",
+    "ja": "車椅子",
+    "en": "Wheelchair access"
+  },
+  {
     "id": "wifi",
     "ja": "無線",
     "en": "Wireless"
   },
   {
+    "id": "wifi-off",
+    "ja": "無線切断",
+    "en": "Wireless disabled"
+  },
+  {
+    "id": "wind",
+    "ja": "風",
+    "en": "Wind gusts"
+  },
+  {
     "id": "window",
     "ja": "ウィンドウ",
     "en": "Window"
+  },
+  {
+    "id": "window-restore",
+    "ja": "ウィンドウ復元",
+    "en": "Restore window"
+  },
+  {
+    "id": "wishlist",
+    "ja": "欲しい物",
+    "en": "Wish list"
   },
   {
     "id": "workflow",
@@ -1198,5 +3193,10 @@
     "id": "zoom-out",
     "ja": "縮小",
     "en": "Zoom out"
+  },
+  {
+    "id": "zoom-reset",
+    "ja": "等倍",
+    "en": "Actual size"
   }
 ]
