@@ -6,6 +6,16 @@ All notable changes to `@takazudo/create-zudo-website-planner` are documented in
 
 No unreleased changes yet.
 
+## [0.2.3] - 2026-12-29
+
+### Features
+
+- New projects list all 640 [page icons](https://zudo-website-planner.zudolab.dev/docs/reference/icons/) in `docs/icon-ids.json`, including all previous IDs ([#102](https://github.com/Takazudo/zudo-website-planner/pull/102)).
+
+### Other Changes
+
+- The [initializer](https://zudo-website-planner.zudolab.dev/docs/reference/initializer/) pins the planner to `0.2.3` and both ZFB and ZFB Runtime to `10.2.1`. The sitemap format is unchanged ([#102](https://github.com/Takazudo/zudo-website-planner/pull/102)).
+
 ## [0.2.2] - 2026-12-26
 
 ### Features
@@ -73,6 +83,7 @@ No unreleased changes yet.
 - First npm release: `npm create @takazudo/zudo-website-planner` creates a planning project with the minimal or the `zzmod` sample ([Initializer](https://zudo-website-planner.zudolab.dev/docs/reference/initializer/)).
 
 [Unreleased]: https://github.com/Takazudo/zudo-website-planner/commits/main
+[0.2.3]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.3
 [0.2.2]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.0

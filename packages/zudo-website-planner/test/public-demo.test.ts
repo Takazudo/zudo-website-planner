@@ -54,6 +54,10 @@ describe("public demo projects", () => {
 
   it("uses only rounded zudo-icons ids", async () => {
     const { icons } = await buildIconCatalog("rounded");
+    const { subjects } = await import("@takazudo/zudo-icons/metadata");
+    expect(Object.keys(icons)).toEqual(subjects.map(({ id }) => id));
+    const airplane = readFileSync(new URL(import.meta.resolve("@takazudo/zudo-icons/styles/rounded/icons/airplane.svg")), "utf8").trim();
+    expect(icons.airplane.svg).toBe(airplane.replace("<svg ", '<svg class="zwp-icon-svg" aria-hidden="true" focusable="false" '));
     for (const { project } of projects)
       for (const { node } of flatten(project.root))
         if (node.icon) expect(Object.hasOwn(icons, node.icon), `${node.id}: ${node.icon}`).toBe(true);

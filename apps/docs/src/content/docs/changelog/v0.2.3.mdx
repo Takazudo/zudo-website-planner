@@ -1,0 +1,17 @@
+---
+title: v0.2.3
+description: ZFB 10.2.1 and 640 page icons, with faster icon loading for validation and builds.
+sidebar_position: 2
+---
+
+Released: 2026-12-29 ([GitHub release](https://github.com/Takazudo/zudo-website-planner/releases/tag/v0.2.3), [`@takazudo/zudo-website-planner`](https://www.npmjs.com/package/@takazudo/zudo-website-planner/v/0.2.3), [`@takazudo/create-zudo-website-planner`](https://www.npmjs.com/package/@takazudo/create-zudo-website-planner/v/0.2.3))
+
+### Features
+
+- Choose from 640 [page icons](../reference/icons.mdx), up from 240. New projects list all of them in `docs/icon-ids.json`. Existing IDs still work and sitemap files need no migration ([#102](https://github.com/Takazudo/zudo-website-planner/pull/102)).
+
+### Other Changes
+
+- When upgrading the planner, set both `@takazudo/zfb` and `@takazudo/zfb-runtime` to `10.2.1`. The [initializer](../reference/initializer.mdx) pins this pair. Validation and builds also load icons faster ([#102](https://github.com/Takazudo/zudo-website-planner/pull/102)).
+- The docs sidebar stays within the current section. Use the header to switch sections ([#102](https://github.com/Takazudo/zudo-website-planner/pull/102)).
+- Target `develop` for regular pull requests ([#98](https://github.com/Takazudo/zudo-website-planner/issues/98)).

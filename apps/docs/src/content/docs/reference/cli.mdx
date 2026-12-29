@@ -78,7 +78,7 @@ npx zudo-website-planner icons --family solid --json
 | `--family <name>` | zudo-icons family to list. Defaults to `icons.family` from `planner.config.json` in the current directory, or `rounded`.    |
 | `--json`          | Print a JSON array of `{ "id", "ja", "en" }` objects to standard output instead of the text list.                         |
 
-The text list prints one `id  日本語 / English` line per icon to standard output and a count line, `240件（rounded）。icon には左端の ID を指定します。` ("240 icons (rounded). Use the ID at the left for icon."), to standard error. With `--json`, nothing else is printed.
+The text list prints one `id  日本語 / English` line per icon to standard output and a count line, `640件（rounded）。icon には左端の ID を指定します。` ("640 icons (rounded). Use the ID at the left for icon."), to standard error. With `--json`, nothing else is printed.
 
 An unknown family fails with `✗ zudo-icons に <name> というファミリーはありません。` ("zudo-icons has no family named ...") and exit code 1. Positional arguments and unknown options are errors. See [Icon families and IDs](./icons.mdx).
 
@@ -86,7 +86,7 @@ An unknown family fails with `✗ zudo-icons に <name> というファミリー
 
 - `zudo-website-planner --help`, `-h` or `help` prints the usage and exits with 0. `--help` after a subcommand does the same.
 - Running the command with no arguments prints the usage and exits with 1.
-- `--version` or `-v` prints the package version, for example `0.2.2`.
+- `--version` or `-v` prints the package version, for example `0.2.3`.
 - An unknown subcommand prints `不明なコマンドです: <name>` ("unknown command") and exits with 1.
 
 ## Exit codes
